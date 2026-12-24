@@ -139,6 +139,7 @@
   "src/shared/components/navigation/DashboardShell.tsx",
   "src/shared/components/navigation/SiteFooter.tsx",
   "src/shared/components/navigation/SiteHeader.tsx",
+  "src/shared/hooks/use-confirm-dialog.tsx",
   "src/shared/hooks/use-document-title.ts",
   "src/shared/navigation/app-link.ts",
   "src/shared/state/pagination/pagination.types.ts",

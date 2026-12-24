@@ -33,7 +33,7 @@
   "--yes"
  ],
  "manifest": {
-  "generatorVersion": "4.0.0",
+  "generatorVersion": "1.1.0",
   "projectName": "NexusApp",
   "paths": {
    "backend": "Backend",
@@ -117,6 +117,7 @@
   "Backend/API/DependencyInjection/ApiServiceExtensions.cs",
   "Backend/API/GlobalUsings.cs",
   "Backend/API/Middleware/GlobalExceptionHandler.cs",
+  "Backend/API/Middleware/TrustedOriginMiddleware.cs",
   "Backend/API/Program.cs",
   "Backend/API/Properties/launchSettings.json",
   "Backend/API/Services/CurrentUserService.cs",
@@ -208,6 +209,7 @@
   "Frontend/src/i18n/messages/ar.json",
   "Frontend/src/i18n/messages/en.json",
   "Frontend/src/i18n/request.ts",
+  "Frontend/src/lib/api/access-token.ts",
   "Frontend/src/lib/api/api-client.auth.ts",
   "Frontend/src/lib/api/api-client.ts",
   "Frontend/src/lib/api/server-api.ts",
@@ -241,6 +243,7 @@
   "Frontend/src/shared/components/loaders",
   "Frontend/src/shared/components/marketing",
   "Frontend/src/shared/components/navigation",
+  "Frontend/src/shared/hooks/use-confirm-dialog.tsx",
   "Frontend/src/shared/hooks/use-document-title.ts",
   "Frontend/src/shared/navigation/app-link.ts",
   "Frontend/src/shared/state/pagination",

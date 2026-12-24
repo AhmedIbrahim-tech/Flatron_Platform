@@ -20,7 +20,7 @@
   "--yes"
  ],
  "manifest": {
-  "generatorVersion": "4.0.0",
+  "generatorVersion": "1.1.0",
   "projectName": "NexusApp",
   "paths": {
    "backend": ".",

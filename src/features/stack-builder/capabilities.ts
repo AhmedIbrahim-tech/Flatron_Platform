@@ -1277,7 +1277,7 @@ export function generateStackSummary(config: StackConfiguration): SummaryChip[] 
 
 /** Version of the CLI that writes the manifest. */
 export const CLI_GENERATOR_VERSION = "1.1.0";
-/** Installing any application module stamps the manifest with this version. */
+/** Version recorded for each installed application module. */
 export const MODULE_GENERATOR_VERSION = "4.0.0";
 
 export { toProjectPascalCase as toPascalCase };
@@ -1454,8 +1454,7 @@ export function buildManifest(config: StackConfiguration): ProjectManifest {
   ) as Record<ManifestModuleKey, ManifestModule>;
 
   return {
-    generatorVersion:
-      installed.length > 0 ? MODULE_GENERATOR_VERSION : CLI_GENERATOR_VERSION,
+    generatorVersion: CLI_GENERATOR_VERSION,
     projectName:
       toProjectPascalCase(config.projectName || "nexus-app") || "NexusApp",
     paths: {

@@ -35,7 +35,7 @@
   "--yes"
  ],
  "manifest": {
-  "generatorVersion": "4.0.0",
+  "generatorVersion": "1.1.0",
   "projectName": "NexusApp",
   "paths": {
    "backend": "Backend",
@@ -106,6 +106,7 @@
   "Backend/API/Contracts/Router.cs",
   "Backend/API/Controllers/ApiControllerBase.cs",
   "Backend/API/DependencyInjection/ApiServiceExtensions.cs",
+  "Backend/API/Filters/HangfireDashboardAuthorizationFilter.cs",
   "Backend/API/GlobalUsings.cs",
   "Backend/API/Hubs/AppHub.cs",
   "Backend/API/Middleware/GlobalExceptionHandler.cs",

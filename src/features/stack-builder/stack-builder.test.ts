@@ -240,8 +240,8 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     );
 
     const manifest = JSON.parse(buildManifestJson(config));
-    // Installing the auth module stamps the module generator's version.
-    expect(manifest.generatorVersion).toBe("4.0.0");
+    // The manifest keeps the CLI version; each module records its own.
+    expect(manifest.generatorVersion).toBe("1.1.0");
     expect(manifest.modules.auth).toEqual({ enabled: true, version: "4.0.0" });
     expect(manifest.backend.enabled).toBe(true);
     expect(manifest.backend.dotnet).toBe("10");
@@ -266,8 +266,8 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     );
 
     const manifest = JSON.parse(buildManifestJson(config));
-    // Installing the auth module stamps the module generator's version.
-    expect(manifest.generatorVersion).toBe("4.0.0");
+    // The manifest keeps the CLI version; each module records its own.
+    expect(manifest.generatorVersion).toBe("1.1.0");
     expect(manifest.modules.auth).toEqual({ enabled: true, version: "4.0.0" });
     expect(manifest.backend.enabled).toBe(true);
     expect(manifest.backend.architecture).toBe("cqrs-mediatr");

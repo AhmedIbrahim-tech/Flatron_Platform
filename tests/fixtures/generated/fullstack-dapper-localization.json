@@ -33,7 +33,7 @@
   "--yes"
  ],
  "manifest": {
-  "generatorVersion": "4.0.0",
+  "generatorVersion": "1.1.0",
   "projectName": "NexusApp",
   "paths": {
    "backend": "Backend",
@@ -135,6 +135,7 @@
   "Backend/Infrastructure/Infrastructure.csproj",
   "Backend/Infrastructure/Persistence/Configurations/.gitkeep",
   "Backend/Infrastructure/Persistence/DbConnectionFactory.cs",
+  "Backend/Infrastructure/Persistence/SqliteTypeHandlers.cs",
   "Backend/Infrastructure/Seeders/DatabaseSeeder.cs",
   "Backend/NexusApp.slnx",
   "Frontend/.env.example",
@@ -150,8 +151,11 @@
   "Frontend/src/app/layouts/AuthLayout.tsx",
   "Frontend/src/app/layouts/DashboardLayout.tsx",
   "Frontend/src/app/layouts/WebsiteLayout.tsx",
+  "Frontend/src/app/navigation/app-link.tsx",
+  "Frontend/src/app/pages/CategoryDetailsRoutePage.tsx",
   "Frontend/src/app/pages/DashboardOverviewPage.tsx",
   "Frontend/src/app/pages/DashboardPage.tsx",
+  "Frontend/src/app/pages/EditCategoryRoutePage.tsx",
   "Frontend/src/app/pages/ForgotPasswordPage.tsx",
   "Frontend/src/app/pages/HomePage.tsx",
   "Frontend/src/app/pages/LoginPage.tsx",
@@ -189,6 +193,7 @@
   "Frontend/src/shared/components/loaders",
   "Frontend/src/shared/components/marketing",
   "Frontend/src/shared/components/navigation",
+  "Frontend/src/shared/hooks/use-confirm-dialog.tsx",
   "Frontend/src/shared/hooks/use-document-title.ts",
   "Frontend/src/shared/navigation/app-link.ts",
   "Frontend/src/shared/state/pagination",
