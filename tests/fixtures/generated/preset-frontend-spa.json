@@ -1,0 +1,161 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "frontend",
+  "--frontend",
+  "react",
+  "--frontend-tooling",
+  "vite",
+  "--language",
+  "typescript",
+  "--styling",
+  "tailwind",
+  "--state",
+  "zustand",
+  "--http",
+  "axios",
+  "--forms",
+  "rhf-zod",
+  "--ui",
+  "none",
+  "--localization",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": null,
+   "frontend": "."
+  },
+  "backend": {
+   "enabled": false,
+   "dotnet": null,
+   "targetFramework": null,
+   "presentation": null,
+   "architecture": null,
+   "orm": null,
+   "database": null,
+   "mapping": null,
+   "authentication": null,
+   "realtime": null
+  },
+  "frontend": {
+   "enabled": true,
+   "library": "react",
+   "framework": "vite",
+   "language": "typescript",
+   "styling": "tailwind",
+   "state": "zustand",
+   "httpClient": "axios",
+   "forms": "react-hook-form-zod",
+   "componentSystem": "none",
+   "localization": true,
+   "realtime": "none"
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": false
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".env.example",
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  "README.md",
+  "eslint.config.js",
+  "index.html",
+  "package-lock.json",
+  "package.json",
+  "public/favicon.svg",
+  "public/icons.svg",
+  "src/app/App.tsx",
+  "src/app/layouts/AuthLayout.tsx",
+  "src/app/layouts/DashboardLayout.tsx",
+  "src/app/layouts/WebsiteLayout.tsx",
+  "src/app/pages/DashboardPage.tsx",
+  "src/app/pages/ForgotPasswordPage.tsx",
+  "src/app/pages/HomePage.tsx",
+  "src/app/pages/LoginPage.tsx",
+  "src/app/pages/RegisterPage.tsx",
+  "src/app/providers.tsx",
+  "src/app/router/app-router.tsx",
+  "src/app/router/generated-routes.tsx",
+  "src/assets/hero.png",
+  "src/assets/react.svg",
+  "src/assets/vite.svg",
+  "src/i18n/index.ts",
+  "src/i18n/messages/ar.json",
+  "src/i18n/messages/en.json",
+  "src/index.css",
+  "src/lib/api/api-client.ts",
+  "src/lib/config/env.ts",
+  "src/main.tsx",
+  "src/modules/category/components/CategoryCard.tsx",
+  "src/modules/category/hooks/useCategoriesController.ts",
+  "src/modules/category/index.ts",
+  "src/modules/category/pages/CategoriesPage.tsx",
+  "src/modules/category/pages/CategoryDetailsPage.tsx",
+  "src/modules/category/pages/CreateCategoryPage.tsx",
+  "src/modules/category/pages/EditCategoryPage.tsx",
+  "src/modules/category/schemas/category.schema.ts",
+  "src/modules/category/services/category.service.ts",
+  "src/modules/category/types/category.types.ts",
+  "src/navigation/generated-dashboard-nav.ts",
+  "src/shared/components/ConfirmDialog.tsx",
+  "src/shared/components/PageShell.tsx",
+  "src/shared/components/auth/AuthForgotPasswordForm.tsx",
+  "src/shared/components/auth/AuthFrame.tsx",
+  "src/shared/components/auth/AuthRegisterForm.tsx",
+  "src/shared/components/auth/AuthSignInForm.tsx",
+  "src/shared/components/cards/StatCard.tsx",
+  "src/shared/components/common/PageHeader.tsx",
+  "src/shared/components/empty-state/EmptyState.tsx",
+  "src/shared/components/empty-state/ErrorState.tsx",
+  "src/shared/components/loaders/LoadingState.tsx",
+  "src/shared/components/marketing/DashboardHome.tsx",
+  "src/shared/components/marketing/HomeLanding.tsx",
+  "src/shared/components/navigation/Breadcrumbs.tsx",
+  "src/shared/components/navigation/DashboardShell.tsx",
+  "src/shared/components/navigation/SiteFooter.tsx",
+  "src/shared/components/navigation/SiteHeader.tsx",
+  "src/shared/hooks/use-document-title.ts",
+  "src/shared/navigation/app-link.ts",
+  "src/shared/state/pagination/pagination.types.ts",
+  "src/shared/types/index.ts",
+  "src/shared/utils/get-error-message.ts",
+  "src/shared/utils/toast.ts",
+  "src/store/use-app-store.ts",
+  "src/styles/app-shell.css",
+  "src/vite-env.d.ts",
+  "tsconfig.app.json",
+  "tsconfig.json",
+  "tsconfig.node.json",
+  "vite.config.ts"
+ ]
+}

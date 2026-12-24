@@ -1,0 +1,126 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "backend",
+  "--backend-type",
+  "minimal-api",
+  "--architecture",
+  "services",
+  "--mapping",
+  "manual",
+  "--orm",
+  "dapper",
+  "--db",
+  "postgresql",
+  "--auth",
+  "none",
+  "--no-swagger",
+  "--no-health-checks",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": ".",
+   "frontend": null
+  },
+  "backend": {
+   "enabled": true,
+   "dotnet": "10",
+   "targetFramework": "net10.0",
+   "presentation": "minimal-api",
+   "architecture": "services",
+   "orm": "dapper",
+   "database": "postgresql",
+   "mapping": "manual",
+   "authentication": "none",
+   "realtime": "none",
+   "logging": "serilog",
+   "backgroundJobs": "none"
+  },
+  "frontend": {
+   "enabled": false,
+   "library": null,
+   "framework": null,
+   "language": null,
+   "styling": null,
+   "state": null,
+   "httpClient": null,
+   "forms": null,
+   "componentSystem": null,
+   "localization": false,
+   "realtime": null
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": false
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  "API/API.csproj",
+  "API/API.http",
+  "API/Contracts/Router.cs",
+  "API/DependencyInjection/ApiServiceExtensions.cs",
+  "API/Endpoints/.gitkeep",
+  "API/GlobalUsings.cs",
+  "API/Middleware/GlobalExceptionHandler.cs",
+  "API/Program.cs",
+  "API/Properties/launchSettings.json",
+  "API/appsettings.Development.json",
+  "API/appsettings.json",
+  "Application/Abstractions/Persistence/IDbConnectionFactory.cs",
+  "Application/Application.csproj",
+  "Application/Common/Exceptions/ApplicationValidationException.cs",
+  "Application/Common/Models/PaginationRequest.cs",
+  "Application/Common/Models/PaginationResult.cs",
+  "Application/Common/Models/SearchRequest.cs",
+  "Application/Common/Results/Error.cs",
+  "Application/Common/Results/ErrorType.cs",
+  "Application/Common/Results/Result.cs",
+  "Application/Common/Results/ResultOfT.cs",
+  "Application/DependencyInjection/ApplicationServiceExtensions.cs",
+  "Application/GlobalUsings.cs",
+  "Application/Modules/.gitkeep",
+  "Domain/Common/BaseEntity.cs",
+  "Domain/Domain.csproj",
+  "Domain/Entities/.gitkeep",
+  "Domain/Exceptions/DomainException.cs",
+  "Domain/GlobalUsings.cs",
+  "Infrastructure/DependencyInjection/InfrastructureServiceExtensions.cs",
+  "Infrastructure/GlobalUsings.cs",
+  "Infrastructure/Infrastructure.csproj",
+  "Infrastructure/Persistence/Configurations/.gitkeep",
+  "Infrastructure/Persistence/DbConnectionFactory.cs",
+  "Infrastructure/Seeders/DatabaseSeeder.cs",
+  "NexusApp.slnx",
+  "README.md"
+ ]
+}
