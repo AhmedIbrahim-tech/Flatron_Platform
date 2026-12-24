@@ -1,26 +1,37 @@
-import React, { useState, useMemo } from "react";
+import { useState } from "react";
 import { Search, Filter, Boxes } from "lucide-react";
+import { buildManifest } from "@/features/stack-builder/capabilities";
+import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
+import { validateModuleCompatibility } from "../module-compatibility";
 import { MODULE_LIST, MODULE_CATEGORIES } from "../modules-data";
 import type { ModuleCategory, ModuleDefinition } from "../types";
 import { ModuleCard } from "./ModuleCard";
 import { ModuleDetailsPanel } from "./ModuleDetailsPanel";
 
-export const ModuleExplorer: React.FC = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<ModuleCategory | "All">("All");
-  const [selectedModule, setSelectedModule] = useState<ModuleDefinition>(MODULE_LIST[0]);
+const CATEGORY_FILTERS: (ModuleCategory | "All")[] = [
+  "All",
+  ...MODULE_CATEGORIES,
+];
 
-  const filteredModules = useMemo(() => {
-    return MODULE_LIST.filter((mod) => {
-      const matchesSearch =
-        mod.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        mod.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        mod.id.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory =
-        selectedCategory === "All" || mod.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [searchQuery, selectedCategory]);
+export const ModuleExplorer = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<
+    ModuleCategory | "All"
+  >("All");
+  const [selectedModule, setSelectedModule] = useState<ModuleDefinition>(
+    MODULE_LIST[0],
+  );
+  const config = useStackBuilderStore((state) => state.config);
+  const manifest = buildManifest(config);
+
+  const query = searchQuery.trim().toLowerCase();
+  const filteredModules = MODULE_LIST.filter(
+    (mod) =>
+      (selectedCategory === "All" || mod.category === selectedCategory) &&
+      [mod.name, mod.description, mod.id, ...mod.includes].some((text) =>
+        text.toLowerCase().includes(query),
+      ),
+  );
 
   return (
     <div className="w-full space-y-6">
@@ -42,45 +53,47 @@ export const ModuleExplorer: React.FC = () => {
       <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+          <Search aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search modules"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search modules by name, id, or feature..."
-            className="w-full rounded-xl border border-border-subtle bg-surface-secondary py-2 pl-10 pr-3.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none focus:bg-surface transition-all"
+            className="w-full rounded-xl border border-border-subtle bg-surface-secondary py-2 pl-10 pr-3.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:bg-surface transition-all"
           />
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("All")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-              selectedCategory === "All"
-                ? "bg-accent text-white shadow-xs"
-                : "bg-surface-secondary border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-hover"
-            }`}
-          >
-            All
-          </button>
-          {MODULE_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                selectedCategory === cat
-                  ? "bg-accent text-white shadow-xs"
-                  : "bg-surface-secondary border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-hover"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {CATEGORY_FILTERS.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(category)}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  active
+                    ? "bg-accent-solid text-white shadow-xs"
+                    : "border border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      <p role="status" className="sr-only">
+        {`${filteredModules.length} modules shown`}
+      </p>
 
       {/* Main 2-Column Layout (66% catalog / 34% inspector rail) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
@@ -98,8 +111,11 @@ export const ModuleExplorer: React.FC = () => {
                 <ModuleCard
                   key={mod.id}
                   module={mod}
-                  isSelected={selectedModule?.id === mod.id}
-                  onSelect={(m) => setSelectedModule(m)}
+                  isSelected={selectedModule.id === mod.id}
+                  isCompatible={
+                    validateModuleCompatibility(mod.id, manifest).compatible
+                  }
+                  onSelect={setSelectedModule}
                 />
               ))}
             </div>
@@ -108,13 +124,7 @@ export const ModuleExplorer: React.FC = () => {
 
         {/* Right: Selected Module Details Inspector */}
         <div className="lg:sticky lg:top-20 lg:col-span-4">
-          {selectedModule ? (
-            <ModuleDetailsPanel module={selectedModule} />
-          ) : (
-            <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-center text-xs text-text-muted shadow-xs">
-              Select a module from the catalog to inspect details.
-            </div>
-          )}
+          <ModuleDetailsPanel module={selectedModule} />
         </div>
       </div>
     </div>

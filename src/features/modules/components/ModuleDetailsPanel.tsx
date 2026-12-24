@@ -1,149 +1,148 @@
-import React, { useState } from "react";
-import {
-  Copy,
-  Check,
-  CheckCircle2,
-  AlertTriangle,
-  Terminal,
-} from "lucide-react";
-import type { ModuleDefinition } from "../types";
+import type { ReactNode } from "react";
+import { AlertTriangle, CheckCircle2, Database } from "lucide-react";
+import { CodeBlock } from "@/shared/components/ui/CodeBlock";
+import { buildManifest } from "@/features/stack-builder/capabilities";
 import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
-import { toast } from "sonner";
+import {
+  isModuleInstalled,
+  validateModuleCompatibility,
+} from "../module-compatibility";
+import { getModuleRequirements } from "../module-requirements";
+import { CLI_MODULES } from "../modules-data";
+import type { ModuleDefinition } from "../types";
 
-interface ModuleDetailsPanelProps {
-  module: ModuleDefinition;
-}
+const PACKAGE_GROUPS = [
+  { key: "backend", label: "NuGet" },
+  { key: "react", label: "npm (React)" },
+  { key: "angular", label: "npm (Angular)" },
+] as const;
 
-export const ModuleDetailsPanel: React.FC<ModuleDetailsPanelProps> = ({
-  module,
-}) => {
-  const [copied, setCopied] = useState(false);
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section>
+    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-text-muted">
+      {title}
+    </h3>
+    <div className="mt-2 text-xs leading-relaxed text-text-secondary">
+      {children}
+    </div>
+  </section>
+);
 
-  // Stack Builder selected context
-  const projectType = useStackBuilderStore((state) => state.config.projectType);
-  const orm = useStackBuilderStore((state) => state.config.backend?.orm);
-
-  const installCommand = `flatron create module ${module.id}`;
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(installCommand);
-      setCopied(true);
-      toast.success("Command copied to clipboard");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Failed to copy command");
-    }
-  };
-
-  // Compatibility evaluation
-  const compatibilityIssues: string[] = [];
-  if (module.requiresBackend && projectType === "frontend") {
-    compatibilityIssues.push(
-      `Requires .NET backend (current stack is Frontend-Only).`,
-    );
-  }
-  if (module.requiresFrontend && projectType === "backend") {
-    compatibilityIssues.push(
-      `Requires frontend SPA (current stack is Backend-Only).`,
-    );
-  }
-  if (module.requiresEfCore && orm === "Dapper" && projectType !== "frontend") {
-    compatibilityIssues.push(
-      `Requires EF Core persistence (current stack is Dapper-only).`,
-    );
-  }
+export const ModuleDetailsPanel = ({ module }: { module: ModuleDefinition }) => {
+  const config = useStackBuilderStore((state) => state.config);
+  const manifest = buildManifest(config);
+  const compatibility = validateModuleCompatibility(module.id, manifest);
+  const installed = isModuleInstalled(manifest, module.id);
+  const packageGroups = PACKAGE_GROUPS.filter(
+    ({ key }) => module.packages?.[key]?.length,
+  );
 
   return (
     <aside
-      key={module.id}
-      className="flex flex-col rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-card animate-fade-in space-y-4"
+      aria-label={`${module.name} details`}
+      className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface p-5 shadow-card sm:p-6"
     >
-      {/* Header */}
       <div className="border-b border-border-subtle pb-4">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs font-bold text-accent">
             {module.id}
           </span>
-          <span className="text-[10px] font-mono text-info bg-info/10 px-2 py-0.5 rounded-md border border-info/20 font-semibold uppercase">
+          <span className="rounded-md border border-info/20 bg-info/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-info">
             {module.category}
           </span>
         </div>
-        <h2 className="font-heading mt-2 text-lg font-bold text-text-primary tracking-tight">
+        <h2 className="mt-2 font-heading text-lg font-bold tracking-tight text-text-primary">
           {module.name}
         </h2>
-        <p className="mt-1.5 text-xs text-text-secondary leading-relaxed font-sans">
+        <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
           {module.summary}
         </p>
       </div>
 
-      {/* CLI Installation Command */}
-      <div>
-        <span className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-          <Terminal className="h-3.5 w-3.5 text-accent" />
-          <span>Install Command</span>
-        </span>
-        <div className="mt-2 flex items-center justify-between rounded-xl border border-[var(--bg-code-border)] bg-[var(--bg-code)] px-3.5 py-2.5 font-mono text-xs shadow-xs">
-          <div className="flex items-center gap-2 overflow-x-auto min-w-0 flex-1">
-            <span className="select-none text-accent font-bold">$</span>
-            <span className="text-slate-200 truncate">{installCommand}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="ml-2 flex shrink-0 items-center gap-1 rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-700 hover:text-white transition-all cursor-pointer shadow-xs"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-success" />
-                <span className="text-success text-xs font-medium font-sans">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-xs font-medium font-sans">Copy</span>
-              </>
-            )}
-          </button>
+      {!compatibility.compatible ? (
+        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+          <p className="flex items-center gap-1.5 font-heading font-bold">
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Not available for the current stack
+          </p>
+          <p className="mt-1 leading-relaxed">{compatibility.reason}</p>
         </div>
-      </div>
+      ) : (
+        <p className="flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-secondary/70 p-2.5 text-xs text-text-secondary">
+          <CheckCircle2
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-success"
+          />
+          {installed
+            ? "Included when you create the current stack"
+            : "Compatible with the current stack"}
+        </p>
+      )}
 
-      {/* Included Capabilities */}
-      <div>
-        <h4 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider">
-          Included Capabilities
-        </h4>
-        <ul className="mt-2.5 space-y-2 text-xs text-text-secondary">
-          {module.includes.map((item, idx) => (
-            <li key={idx} className="flex items-start gap-2.5">
-              <span className="text-accent font-bold text-sm leading-none mt-0.5">•</span>
-              <span className="leading-relaxed font-sans">{item}</span>
+      <CodeBlock
+        code={`npx flatron create module ${module.id}`}
+        filename="Install command"
+      />
+
+      <Section title="Requirements">
+        <ul className="list-disc space-y-1 pl-4">
+          {getModuleRequirements(module).map((requirement) => (
+            <li key={requirement}>{requirement}</li>
+          ))}
+          {module.requires.map((id) => (
+            <li key={id}>
+              {CLI_MODULES[id].name} module (
+              <code className="font-mono text-accent">{id}</code>), installed
+              first if missing
             </li>
           ))}
         </ul>
-      </div>
+      </Section>
 
-      {/* Compatibility Notice */}
-      <div className="border-t border-border-subtle pt-4">
-        {compatibilityIssues.length > 0 ? (
-          <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-warning font-heading">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
-              <span>Stack Notice</span>
-            </div>
-            {compatibilityIssues.map((issue, idx) => (
-              <p key={idx} className="mt-1 pl-5 text-warning leading-relaxed font-sans text-[11px]">
-                {issue}
-              </p>
+      <Section title="Included capabilities">
+        <ul className="list-disc space-y-1.5 pl-4 marker:text-accent">
+          {module.includes.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </Section>
+
+      {packageGroups.length > 0 && (
+        <Section title="Packages added">
+          <dl className="space-y-2">
+            {packageGroups.map(({ key, label }) => (
+              <div key={key}>
+                <dt className="font-semibold text-text-primary">{label}</dt>
+                {module.packages?.[key]?.map((name) => (
+                  <dd key={name} className="break-all font-mono text-[11px]">
+                    {name}
+                  </dd>
+                ))}
+              </div>
             ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-xs text-text-muted font-mono bg-surface-secondary/70 p-2.5 rounded-xl border border-border-subtle">
-            <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-            <span className="text-[11px]">Compatible with current Stack Builder config</span>
-          </div>
-        )}
-      </div>
+          </dl>
+        </Section>
+      )}
+
+      <p className="flex items-start gap-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-secondary">
+        <Database
+          aria-hidden="true"
+          className={`mt-0.5 h-4 w-4 shrink-0 ${module.changesDatabase ? "text-warning" : "text-text-muted"}`}
+        />
+        <span>
+          {module.changesDatabase ? (
+            <>
+              Changes the database schema. Add{" "}
+              <code className="whitespace-nowrap font-mono text-accent">
+                --migration
+              </code>{" "}
+              to create the EF Core migration, then apply it yourself.
+            </>
+          ) : (
+            "Does not change the database."
+          )}
+        </span>
+      </p>
     </aside>
   );
 };
