@@ -1,12 +1,3 @@
-/**
- * Generates every stack in tests/fixtures/stacks.ts with the real CLI and
- * records the manifest and file list. The preview tests compare against these
- * recordings, so run this after changing the CLI's output.
- *
- * Usage: npm run fixtures:capture [-- <stack id>...]
- * FLATRON_CLI_PATH selects the CLI checkout (default: ../flatron).
- * FLATRON_FIXTURE_DIR keeps the generated projects there for inspection.
- */
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,7 +7,6 @@ import { resolveCliPath } from "./cli-path.mjs";
 
 const CONCURRENCY = 3;
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "bin", "obj", ".git", ".next", ".angular"]);
-/** Deep enough for every previewed path, shallow enough to keep files small. */
 const MAX_DEPTH = 5;
 
 const root = path.resolve(import.meta.dirname, "..");

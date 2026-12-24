@@ -29,10 +29,6 @@ const presets = Object.fromEntries(
   ]),
 );
 
-/**
- * Stacks generated with the real CLI by `npm run fixtures:capture`. Together
- * they use every value of every option at least once.
- */
 export const FIXTURE_STACKS: Record<string, StackConfiguration> = {
   ...presets,
   "fullstack-next-javascript-shadcn": stack(

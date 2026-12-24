@@ -127,6 +127,28 @@ describe("feature builder", () => {
   });
 });
 
+describe("field editor", () => {
+  it("ties a rejected name to its input and leaves the input alone for other errors", async () => {
+    const user = userEvent.setup();
+    render(<FeatureBuilder />, { wrapper: MemoryRouter });
+    await user.click(screen.getAllByRole("button", { name: "Add Field" })[0]);
+    const dialog = within(screen.getByRole("dialog"));
+    const name = dialog.getByLabelText(/^Field Name/);
+
+    await user.type(name, "1x{Enter}");
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    expect(name.getAttribute("aria-describedby")).toBe(dialog.getByRole("alert").id);
+
+    await user.clear(name);
+    await user.type(name, "Weight");
+    await user.type(dialog.getByLabelText("Min Length"), "9");
+    await user.clear(dialog.getByLabelText("Max Length"));
+    await user.type(dialog.getByLabelText("Max Length"), "2{Enter}");
+    expect(dialog.getByRole("alert").textContent).toContain("min length cannot exceed max length");
+    expect(name.getAttribute("aria-invalid")).toBe("false");
+  });
+});
+
 describe("modal", () => {
   it("is labelled, focuses the marked control and closes on Escape", () => {
     const onClose = vi.fn();

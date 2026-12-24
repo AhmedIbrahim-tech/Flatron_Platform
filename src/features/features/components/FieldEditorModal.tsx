@@ -151,6 +151,14 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
   const [error, setError] = useState<string | null>(null);
 
+  const isNameInvalid =
+    error !== null &&
+    !validateFeatureField(
+      { kind: "richText", name: name.trim(), required: false },
+      existingFields,
+      editingIndex,
+    ).isValid;
+
   const isCollectionField =
     (kind === "relationship" && (relType === "many-to-many" || relType === "one-to-many")) ||
     (kind === "media" && cardinality === "multiple");
@@ -332,7 +340,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
       onClose={onClose}
     >
         {error && (
-          <div role="alert" className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger shadow-xs">
+          <div id="field-error" role="alert" className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger shadow-xs">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span className="font-sans">{error}</span>
           </div>
@@ -385,6 +393,8 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Title, Price, Category"
+                aria-invalid={isNameInvalid}
+                aria-describedby={isNameInvalid ? "field-error" : undefined}
                 className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:bg-surface transition-all"
                 required
               />

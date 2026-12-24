@@ -65,7 +65,7 @@ The builders must only offer what the CLI accepts, and their previews must match
 | `npm run contract:sync` | `src/contract/cli-contract.json` | Options, modules, field types and manifest values |
 | `npm run fixtures:capture` | `tests/fixtures/generated/` | Manifests and file lists of generated projects (needs the .NET SDK and network access) |
 
-Both read the CLI from `../flatron`, or from `FLATRON_CLI_PATH`. Run them after changing the CLI, then run the tests.
+Both read the CLI from `../flatron`, or from `FLATRON_CLI_PATH`. `npm run fixtures:capture -- <stack id>` records only the given stacks, and `FLATRON_FIXTURE_DIR` keeps the generated projects in that folder. Run them after changing the CLI, then run the tests.
 
 Tests in `tests/cli/` also call the CLI directly. Without a checkout they are skipped with a message; when `CI` or `REQUIRE_FLATRON_CLI` is set they fail instead.
 
