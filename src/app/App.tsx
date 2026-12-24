@@ -1,6 +1,8 @@
 import { RouterProvider } from "react-router-dom";
-import { appRouter } from "@/app/router/app-router";
+import { createAppRouter } from "@/app/router/app-router";
+
+const router = createAppRouter();
 
 export function App() {
-  return <RouterProvider router={appRouter} />;
+  return <RouterProvider router={router} />;
 }

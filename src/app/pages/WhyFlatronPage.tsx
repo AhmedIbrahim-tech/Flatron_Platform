@@ -5,7 +5,7 @@ import { ExtendYourProjectSection } from "@/features/extend/components/ExtendYou
 export const WhyFlatronPage: React.FC = () => {
   return (
     <div className="w-full animate-fade-in-up">
-      <ManualSetupComparison />
+      <ManualSetupComparison heading="h1" />
       <ExtendYourProjectSection />
     </div>
   );
