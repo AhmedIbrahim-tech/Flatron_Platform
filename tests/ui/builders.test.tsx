@@ -144,10 +144,10 @@ describe("modal", () => {
 });
 
 describe("feature builder public pages", () => {
-  it("warns that the API needs sign-in only when the project has authentication", async () => {
+  it("warns that visitors can read the data only when the project has authentication", async () => {
     const user = userEvent.setup();
     render(<FeatureBuilder />, { wrapper: MemoryRouter });
-    const warning = () => screen.queryByText(/visitors cannot load the public pages/);
+    const warning = () => screen.queryByText(/Visitors can read all fields/);
 
     expect(warning()).toBeNull();
     const surface = screen.getByRole("combobox", { name: /surface/i });
@@ -158,6 +158,11 @@ describe("feature builder public pages", () => {
 
     await user.click(screen.getByRole("radio", { name: /Frontend Only/ }));
     expect(warning()).toBeNull();
+    expect(screen.queryByText(/only if the backend of this feature/)).not.toBeNull();
+    // The surface also decides who may read the API, so it stays visible and editable.
+    await user.click(screen.getByRole("radio", { name: /Backend Only/ }));
+    expect(warning()).not.toBeNull();
+    expect((surface as HTMLSelectElement).disabled).toBe(false);
     await user.click(screen.getByRole("radio", { name: /Full Stack/ }));
     expect(warning()).not.toBeNull();
 

@@ -582,9 +582,11 @@ export function validateFeatureDefinition(
       'The Permissions module must be installed first (npx flatron create module permissions).',
     );
   }
-  if (projectHasAuth && feature.surface !== "dashboard" && feature.mode !== "frontend") {
+  if (projectHasAuth && feature.surface !== "dashboard") {
     warnings.push(
-      "The API still requires sign-in, so visitors cannot load the public pages. To make this data public, add [AllowAnonymous] (or .AllowAnonymous()) to the feature's Search and ById endpoints.",
+      feature.mode === "frontend"
+        ? "Visitors can load the public pages only if the backend of this feature was also generated with a public surface."
+        : "Visitors can read all fields, files and related names of this feature without signing in. Creating, updating, deleting and restoring still require sign-in. Keep private data in a separate dashboard feature.",
     );
   }
   if (

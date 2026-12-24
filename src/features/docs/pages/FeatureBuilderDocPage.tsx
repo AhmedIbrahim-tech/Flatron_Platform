@@ -57,7 +57,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl border border-border-subtle bg-surface p-4">
               <div className="font-heading font-bold text-text-primary mb-1">Layers &amp; Surface</div>
-              <div className="text-text-muted">Full-stack, backend-only or frontend-only, with dashboard pages, public pages or both. When the project has authentication, the API still requires sign-in for public pages until you add <code className="font-mono text-accent">[AllowAnonymous]</code> to the Search and ById endpoints.</div>
+              <div className="text-text-muted">Full-stack, backend-only or frontend-only, with dashboard pages, public pages or both. With a public surface, visitors can read the data and its files without signing in. Changing data always requires sign-in when the project has authentication.</div>
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-4">
               <div className="font-heading font-bold text-text-primary mb-1">Feature Type &amp; CRUD</div>

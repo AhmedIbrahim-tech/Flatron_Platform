@@ -184,18 +184,17 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-surface`} className="text-xs font-semibold text-text-secondary">
-              Frontend Surface
+              Surface
             </label>
             <select
               id={`${id}-surface`}
-              disabled={feature.mode === "backend"}
               value={feature.surface}
               onChange={(e) => onChange({ surface: e.target.value as FeatureSurface })}
               className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="dashboard">Dashboard shell (--surface dashboard)</option>
-              <option value="public">Public site (--surface public)</option>
-              <option value="both">Both surfaces (--surface both)</option>
+              <option value="public">Public, visitors can read (--surface public)</option>
+              <option value="both">Dashboard and public (--surface both)</option>
             </select>
           </div>
 
