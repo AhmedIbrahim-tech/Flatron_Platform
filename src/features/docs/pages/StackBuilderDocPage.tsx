@@ -79,7 +79,7 @@ export const StackBuilderDocPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl border border-border-subtle bg-surface p-3.5">
               <div className="font-heading font-bold text-text-primary mb-1">Architecture</div>
-              <div className="text-text-muted">Clean Architecture (MediatR CQRS) or Vertical Slices.</div>
+              <div className="text-text-muted">Clean Architecture (CQRS + MediatR) or Application Services.</div>
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-3.5">
               <div className="font-heading font-bold text-text-primary mb-1">ORM / Data Access</div>
@@ -112,7 +112,7 @@ export const StackBuilderDocPage: React.FC = () => {
                 <li>• Tooling: Vite, Next.js</li>
                 <li>• State: Zustand, Redux Toolkit, None</li>
                 <li>• Forms: React Hook Form + Zod</li>
-                <li>• UI: shadcn/ui, Material UI, Ant Design</li>
+                <li>• UI: Material UI, Ant Design, None</li>
                 <li>• Styling: Tailwind CSS, Bootstrap</li>
               </ul>
             </div>
@@ -123,7 +123,7 @@ export const StackBuilderDocPage: React.FC = () => {
                 <li>• Tooling: Angular CLI</li>
                 <li>• State: NgRx, None</li>
                 <li>• Forms: Angular Reactive Forms</li>
-                <li>• UI: Angular Material, Ant Design Angular</li>
+                <li>• UI: Ant Design Angular, None</li>
                 <li>• Styling: Tailwind CSS, Bootstrap</li>
               </ul>
             </div>

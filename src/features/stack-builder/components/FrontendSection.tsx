@@ -301,6 +301,7 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
                       selected={f.ui === ui.value}
                       disabled={disabledState.disabled}
                       disabledReason={disabledState.reason}
+                      badge={disabledState.badge}
                       onClick={() => onSetUi(ui.value)}
                       label={ui.label}
                     />
@@ -384,14 +385,22 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
                 UI Library / Design System
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {angularUis.map((ui) => (
-                  <OptionPill
-                    key={ui.value}
-                    selected={f.ui === ui.value}
-                    onClick={() => onSetUi(ui.value)}
-                    label={ui.label}
-                  />
-                ))}
+                {angularUis.map((ui) => {
+                  const disabledState = ui.getDisabledState?.(config) || {
+                    disabled: false,
+                  };
+                  return (
+                    <OptionPill
+                      key={ui.value}
+                      selected={f.ui === ui.value}
+                      disabled={disabledState.disabled}
+                      disabledReason={disabledState.reason}
+                      badge={disabledState.badge}
+                      onClick={() => onSetUi(ui.value)}
+                      label={ui.label}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>

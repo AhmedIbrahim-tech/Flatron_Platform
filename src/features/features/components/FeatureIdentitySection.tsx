@@ -1,21 +1,26 @@
 import React from "react";
-import { Globe, ShieldCheck, Workflow } from "lucide-react";
+import { AlertOctagon, Globe, ShieldCheck, Workflow } from "lucide-react";
 import type {
   FeatureMode,
   FeatureSurface,
   FeatureCrudType,
   FeatureDefinition,
 } from "../types";
+import type { FeatureValidationResult } from "../command-builder";
 
 interface FeatureIdentitySectionProps {
   feature: FeatureDefinition;
+  validation?: FeatureValidationResult;
   onChange: (updated: Partial<FeatureDefinition>) => void;
 }
 
 export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
   feature,
+  validation,
   onChange,
 }) => {
+  const nameError = validation?.nameError;
+  const pluralError = validation?.pluralError;
   return (
     <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-xs">
       <div className="flex items-center gap-3 border-b border-border-subtle pb-3.5">
@@ -44,11 +49,23 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
               value={feature.name}
               onChange={(e) => onChange({ name: e.target.value })}
               placeholder="e.g. Product, Order"
-              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none focus:bg-surface transition-all"
+              aria-invalid={Boolean(nameError)}
+              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:outline-none focus:bg-surface transition-all ${
+                nameError
+                  ? "border-danger focus:border-danger focus:ring-danger/30"
+                  : "border-border-subtle focus:border-accent focus:ring-accent/30"
+              }`}
             />
-            <p className="mt-1.5 text-[11px] text-text-muted">
-              Used for C# domain model, repository, and TypeScript interfaces.
-            </p>
+            {nameError ? (
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
+                <AlertOctagon className="h-3 w-3 shrink-0" />
+                <span>{nameError}</span>
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] text-text-muted">
+                Used for C# domain model, repository, and TypeScript interfaces.
+              </p>
+            )}
           </div>
 
           <div>
@@ -60,11 +77,23 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
               value={feature.plural || ""}
               onChange={(e) => onChange({ plural: e.target.value })}
               placeholder={feature.name ? `${feature.name}s` : "e.g. Products"}
-              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none focus:bg-surface transition-all"
+              aria-invalid={Boolean(pluralError)}
+              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:outline-none focus:bg-surface transition-all ${
+                pluralError
+                  ? "border-danger focus:border-danger focus:ring-danger/30"
+                  : "border-border-subtle focus:border-accent focus:ring-accent/30"
+              }`}
             />
-            <p className="mt-1.5 text-[11px] text-text-muted">
-              Used in API endpoints, route segments, and database tables.
-            </p>
+            {pluralError ? (
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
+                <AlertOctagon className="h-3 w-3 shrink-0" />
+                <span>{pluralError}</span>
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] text-text-muted">
+                Used in API endpoints, route segments, and database tables.
+              </p>
+            )}
           </div>
         </div>
 

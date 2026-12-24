@@ -39,7 +39,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
             ))}
           </div>
           <p className="text-sm text-text-secondary leading-relaxed">
-            When you generate a feature, Flatron creates the entire vertical slice: C# domain entities, EF Core configurations, MediatR CQRS commands/queries, FluentValidation schemas, controller endpoints, and frontend TypeScript tables and dialogs.
+            When you generate a feature, Flatron creates the complete end-to-end domain feature: C# domain entities, EF Core configurations, MediatR CQRS commands/queries (or Application Services), FluentValidation schemas, controller endpoints (or Minimal APIs), and frontend TypeScript tables and dialogs.
           </p>
         </section>
 
@@ -85,7 +85,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
               <tbody className="divide-y divide-border-subtle text-text-secondary">
                 <tr>
                   <td className="p-3 font-semibold text-text-primary font-heading">Scalar</td>
-                  <td className="p-3 font-mono">string, int, long, decimal, double, bool, datetime, guid</td>
+                  <td className="p-3 font-mono">string, int, long, decimal, double, boolean, Guid, DateTime, DateTimeOffset</td>
                   <td className="p-3">Required/optional, min/max length, min/max value, decimal precision/scale</td>
                 </tr>
                 <tr>
@@ -100,7 +100,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold text-text-primary font-heading">Media</td>
-                  <td className="p-3 font-mono">image, pdf, document</td>
+                  <td className="p-3 font-mono">file, image</td>
                   <td className="p-3">Single or multiple files, max file size in MB, max attachments limit</td>
                 </tr>
                 <tr>

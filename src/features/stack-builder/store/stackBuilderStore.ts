@@ -52,8 +52,6 @@ interface StackBuilderState {
   setBackendLogging: (logging: BackendLogging) => void;
   toggleSignalR: () => void;
   toggleHangfire: () => void;
-  toggleDocker: () => void;
-  toggleSwagger: () => void;
 
   setFrontendFramework: (framework: FrontendFramework) => void;
   setFrontendTooling: (tooling: FrontendTooling) => void;
@@ -257,36 +255,6 @@ export const useStackBuilderStore = create<StackBuilderState>((set) => ({
       };
     }),
 
-  toggleDocker: () =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: {
-          ...state.config.backend,
-          includeDocker: !state.config.backend.includeDocker,
-        },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  toggleSwagger: () =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: {
-          ...state.config.backend,
-          includeSwagger: !state.config.backend.includeSwagger,
-        },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
   setFrontendFramework: (framework) =>
     set((state) => {
       if (state.config.frontend.framework === framework) {
@@ -334,14 +302,9 @@ export const useStackBuilderStore = create<StackBuilderState>((set) => ({
 
   setFrontendLanguage: (language) =>
     set((state) => {
-      let ui = state.config.frontend.ui;
-      if (language === "JavaScript" && ui === "shadcn/ui") {
-        ui = "Material UI";
-      }
-
       const nextConfig = reconcileCompleteStack({
         ...state.config,
-        frontend: { ...state.config.frontend, language, ui },
+        frontend: { ...state.config.frontend, language },
       });
 
       return {
@@ -352,15 +315,9 @@ export const useStackBuilderStore = create<StackBuilderState>((set) => ({
 
   setFrontendStyling: (styling) =>
     set((state) => {
-      let ui = state.config.frontend.ui;
-      if (styling === "Bootstrap" && ui === "shadcn/ui") {
-        ui = state.config.frontend.framework === "React" ? "Material UI" : "None";
-        toast.info("shadcn/ui requires Tailwind CSS. Switched UI library.");
-      }
-
       const nextConfig = reconcileCompleteStack({
         ...state.config,
-        frontend: { ...state.config.frontend, styling, ui },
+        frontend: { ...state.config.frontend, styling },
       });
 
       return {
@@ -407,16 +364,9 @@ export const useStackBuilderStore = create<StackBuilderState>((set) => ({
 
   setFrontendUi: (ui) =>
     set((state) => {
-      let styling = state.config.frontend.styling;
-      let language = state.config.frontend.language;
-      if (ui === "shadcn/ui") {
-        styling = "Tailwind CSS";
-        language = "TypeScript";
-      }
-
       const nextConfig = reconcileCompleteStack({
         ...state.config,
-        frontend: { ...state.config.frontend, ui, styling, language },
+        frontend: { ...state.config.frontend, ui },
       });
 
       return {

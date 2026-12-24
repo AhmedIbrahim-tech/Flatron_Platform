@@ -21,6 +21,7 @@ import {
   generateStackSummary,
   buildManifestJson,
   BACKEND_PRESENTATIONS,
+  FRONTEND_UIS,
 } from "./capabilities";
 import type { StackConfiguration } from "./types";
 
@@ -41,16 +42,22 @@ describe(".NET Runtime Version & Builder Stack Tests", () => {
     }
   });
 
-  it("3. Project name is validated", () => {
+  it("3. Project name is validated identically to Flatron CLI", () => {
     const emptyValidation = validateProjectName("");
     expect(emptyValidation.isValid).toBe(false);
-    expect(emptyValidation.errors).toContain("Project name is required.");
+    expect(emptyValidation.errors).toContain("Project name cannot be empty.");
 
     const invalidCharValidation = validateProjectName("My App!");
     expect(invalidCharValidation.isValid).toBe(false);
     expect(
-      invalidCharValidation.errors.some((e) => e.includes("can only contain")),
+      invalidCharValidation.errors.some((e) => e.includes("unsupported symbols")),
     ).toBe(true);
+
+    expect(validateProjectName("123app").isValid).toBe(false);
+    expect(validateProjectName("CON").isValid).toBe(false);
+    expect(validateProjectName("my..app").isValid).toBe(false);
+    expect(validateProjectName(".hidden").isValid).toBe(false);
+    expect(validateProjectName("app.").isValid).toBe(false);
 
     const validValidation = validateProjectName("nexus-app");
     expect(validValidation.isValid).toBe(true);
@@ -92,12 +99,12 @@ describe(".NET Runtime Version & Builder Stack Tests", () => {
 });
 
 describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
-  // Case A: Full Stack React + Vite + TypeScript + Tailwind + Zustand + Axios + RHF + Zod + shadcn
-  it("A. Full Stack React + Vite + Tailwind + shadcn is fully valid and synchronized", () => {
+  // Case A: Full Stack React + Vite + TypeScript + Tailwind + Zustand + Axios + RHF + Zod + None
+  it("A. Full Stack React + Vite + Tailwind is fully valid and synchronized", () => {
     const config = getPresetConfig("fullstack-react")!;
     expect(config.frontend.framework).toBe("React");
     expect(config.frontend.tooling).toBe("Vite");
-    expect(config.frontend.ui).toBe("shadcn/ui");
+    expect(config.frontend.ui).toBe("None");
 
     const validation = validateCompleteStack(config);
     expect(validation.isValid).toBe(true);
@@ -105,17 +112,19 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     const cli = buildCliCommand(config);
     expect(cli).toContain("--frontend react");
     expect(cli).toContain("--frontend-tooling vite");
-    expect(cli).toContain("--ui shadcn");
+    expect(cli).toContain("--ui none");
     expect(cli).toContain("--forms rhf-zod");
+    expect(cli).not.toContain("--ui shadcn");
+    expect(cli).not.toContain("--no-swagger");
 
     const summary = generateStackSummary(config);
     expect(summary.some((c) => c.label === "React")).toBe(true);
-    expect(summary.some((c) => c.label === "shadcn/ui")).toBe(true);
+    expect(summary.some((c) => c.label === "shadcn/ui")).toBe(false);
     expect(summary.some((c) => c.label === "Angular")).toBe(false);
   });
 
-  // Case B: Full Stack React + Vite + TypeScript + Bootstrap (shadcn invalid, MUI/None valid)
-  it("B. Full Stack React + Vite + Bootstrap rejects shadcn/ui and accepts Material UI", () => {
+  // Case B: Full Stack React + Vite + TypeScript + Bootstrap (shadcn unsupported, MUI/AntD/None valid)
+  it("B. Full Stack React + Vite + Bootstrap rejects unsupported shadcn/ui and accepts Material UI", () => {
     const config: StackConfiguration = {
       ...getPresetConfig("fullstack-react")!,
       frontend: {
@@ -128,7 +137,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     const invalidResult = validateCompleteStack(config);
     expect(invalidResult.isValid).toBe(false);
     expect(
-      invalidResult.errors.some((e) => e.includes("shadcn/ui requires Tailwind CSS")),
+      invalidResult.errors.some((e) => e.includes("shadcn/ui") && e.includes("not supported yet")),
     ).toBe(true);
 
     // Now change UI to Material UI
@@ -155,7 +164,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
   });
 
   // Case D: Full Stack Angular (CRITICAL ACCEPTANCE BUG CHECK)
-  it("D. Full Stack Angular preset contains ZERO React/Vite/Zustand artifacts across all surfaces", () => {
+  it("D. Full Stack Angular preset contains ZERO React/Vite/Zustand/unsupported-UI artifacts across all surfaces", () => {
     const angularPreset = STACK_PRESETS["fullstack-angular"];
     const config = getPresetConfig("fullstack-angular")!;
 
@@ -168,41 +177,43 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     expect(config.frontend.state).toBe("NgRx");
     expect(config.frontend.httpClient).toBe("Angular Http");
     expect(config.frontend.forms).toBe("Angular Reactive Forms");
-    expect(config.frontend.ui).toBe("Angular Material");
+    expect(config.frontend.ui).toBe("None");
 
     // 3. Validation is valid
     const validation = validateCompleteStack(config);
     expect(validation.isValid).toBe(true);
     expect(validation.errors).toHaveLength(0);
 
-    // 4. Summary displays ONLY Angular items, zero React/Vite/Zustand
+    // 4. Summary displays ONLY Angular items, zero React/Vite/Zustand/phantom UI
     const summary = generateStackSummary(config);
     const summaryLabels = summary.map((s) => s.label);
     expect(summaryLabels).toContain("Angular");
     expect(summaryLabels).toContain("NgRx");
     expect(summaryLabels).toContain("Angular Http");
-    expect(summaryLabels).toContain("Angular Material");
 
     expect(summaryLabels).not.toContain("React");
     expect(summaryLabels).not.toContain("Vite");
     expect(summaryLabels).not.toContain("Zustand");
     expect(summaryLabels).not.toContain("shadcn/ui");
+    expect(summaryLabels).not.toContain("Angular Material");
     expect(summaryLabels).not.toContain("Axios");
 
-    // 5. CLI command contains Angular flags and zero React flags
+    // 5. CLI command contains Angular flags and zero React or phantom flags
     const cli = buildCliCommand(config);
     expect(cli).toContain("--frontend angular");
     expect(cli).toContain("--frontend-tooling angular-cli");
     expect(cli).toContain("--state ngrx");
     expect(cli).toContain("--http angular-http");
     expect(cli).toContain("--forms angular-reactive");
-    expect(cli).toContain("--ui angular-material");
+    expect(cli).toContain("--ui none");
 
     expect(cli).not.toContain("vite");
     expect(cli).not.toContain("--frontend react");
     expect(cli).not.toContain("zustand");
     expect(cli).not.toContain("axios");
     expect(cli).not.toContain("shadcn");
+    expect(cli).not.toContain("angular-material");
+    expect(cli).not.toContain("antd-angular");
 
     // 6. Manifest contains Angular values
     const manifestStr = buildManifestJson(config);
@@ -210,6 +221,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     expect(manifest.frontend.library).toBe("angular");
     expect(manifest.frontend.framework).toBe(null);
     expect(manifest.frontend.state).toBe("ngrx");
+    expect(manifest.frontend.componentSystem).toBe("none");
   });
 
   // GOLDEN PARITY CASE A: Fullstack React Project
@@ -219,7 +231,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
 
     const cli = buildCliCommand(config);
     expect(cli).toBe(
-      "npx flatron nexus-app --type fullstack --architecture cqrs --mapping manual --orm efcore --db sqlserver --auth jwt --frontend react --frontend-tooling vite --language typescript --styling tailwind --state zustand --http axios --forms rhf-zod --ui shadcn --localization --yes"
+      "npx flatron nexus-app --type fullstack --architecture cqrs --mapping manual --orm efcore --db sqlserver --auth jwt --frontend react --frontend-tooling vite --language typescript --styling tailwind --state zustand --http axios --forms rhf-zod --ui none --localization --yes"
     );
 
     const manifest = JSON.parse(buildManifestJson(config));
@@ -336,6 +348,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
   // Case I: Framework Switching Reconciliation
   it("I. Switching from React to Angular reconciles dependent state", () => {
     const reactConfig = getPresetConfig("fullstack-react")!.frontend;
+    reactConfig.ui = "Material UI";
     const { reconciled, changed, adjustments } =
       reconcileFrontendOnFrameworkChange(reactConfig, "Angular");
 
@@ -345,7 +358,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     expect(reconciled.state).toBe("NgRx");
     expect(reconciled.httpClient).toBe("Angular Http");
     expect(reconciled.forms).toBe("Angular Reactive Forms");
-    expect(reconciled.ui).toBe("Angular Material");
+    expect(reconciled.ui).toBe("None");
     expect(adjustments.length).toBeGreaterThanOrEqual(4);
   });
 
@@ -518,13 +531,40 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       config.frontend.styling = "Bootstrap";
       expect(validateCompleteStack(config).isValid).toBe(true);
 
-      // UI Library: Angular Material, NG-ZORRO, None
-      config.frontend.ui = "Angular Material";
-      expect(validateCompleteStack(config).isValid).toBe(true);
-      config.frontend.ui = "Ant Design Angular";
-      expect(validateCompleteStack(config).isValid).toBe(true);
+      // UI Library: only None is supported yet for Angular; Angular Material and NG-ZORRO are disabled/rejected
       config.frontend.ui = "None";
       expect(validateCompleteStack(config).isValid).toBe(true);
+      config.frontend.ui = "Angular Material";
+      expect(validateCompleteStack(config).isValid).toBe(false);
+      config.frontend.ui = "Ant Design Angular";
+      expect(validateCompleteStack(config).isValid).toBe(false);
+    });
+
+    it("2b. Unsupported UI options are marked disabled with 'Not supported yet' badge and reason", () => {
+      const reactConfig = getPresetConfig("fullstack-react")!;
+      const angularConfig = getPresetConfig("fullstack-angular")!;
+
+      const shadcnOpt = FRONTEND_UIS.find((u) => u.value === "shadcn/ui")!;
+      const shadcnState = shadcnOpt.getDisabledState?.(reactConfig);
+      expect(shadcnState?.disabled).toBe(true);
+      expect(shadcnState?.badge).toBe("Not supported yet");
+      expect(shadcnState?.reason).toContain("Not supported yet");
+
+      const angularMatOpt = FRONTEND_UIS.find((u) => u.value === "Angular Material")!;
+      const angularMatState = angularMatOpt.getDisabledState?.(angularConfig);
+      expect(angularMatState?.disabled).toBe(true);
+      expect(angularMatState?.badge).toBe("Not supported yet");
+
+      const zorroOpt = FRONTEND_UIS.find((u) => u.value === "Ant Design Angular")!;
+      const zorroState = zorroOpt.getDisabledState?.(angularConfig);
+      expect(zorroState?.disabled).toBe(true);
+      expect(zorroState?.badge).toBe("Not supported yet");
+
+      // Material UI & Ant Design remain enabled for React
+      const muiOpt = FRONTEND_UIS.find((u) => u.value === "Material UI")!;
+      expect(muiOpt.getDisabledState?.(reactConfig)?.disabled).toBe(false);
+      const antdOpt = FRONTEND_UIS.find((u) => u.value === "Ant Design")!;
+      expect(antdOpt.getDisabledState?.(reactConfig)?.disabled).toBe(false);
     });
 
     it("3. Switching React -> Angular reconciles values to canonical Angular capabilities", () => {
@@ -542,7 +582,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(angularReconciled.reconciled.httpClient).toBe("Angular Http");
       expect(angularReconciled.reconciled.forms).toBe("Angular Reactive Forms");
       expect(angularReconciled.reconciled.state).toBe("NgRx");
-      expect(angularReconciled.reconciled.ui).toBe("Angular Material");
+      expect(angularReconciled.reconciled.ui).toBe("None");
     });
 
     it("4. Switching Angular -> React reconciles back to valid React defaults", () => {
@@ -560,7 +600,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(reactReconciled.reconciled.httpClient).toBe("Axios");
       expect(reactReconciled.reconciled.forms).toBe("React Hook Form + Zod");
       expect(reactReconciled.reconciled.state).toBe("Zustand");
-      expect(reactReconciled.reconciled.ui).toBe("shadcn/ui");
+      expect(reactReconciled.reconciled.ui).toBe("None");
     });
 
     it("5. CLI generation for Angular stack produces exact canonical flags", () => {
@@ -573,7 +613,8 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(cli).toContain("--http angular-http");
       expect(cli).toContain("--forms angular-reactive");
       expect(cli).toContain("--state ngrx");
-      expect(cli).toContain("--ui angular-material");
+      expect(cli).toContain("--ui none");
+      expect(cli).not.toContain("--ui angular-material");
     });
 
     it("6. Manifest generation for Angular matches Library schema", () => {

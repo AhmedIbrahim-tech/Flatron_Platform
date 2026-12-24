@@ -42,7 +42,6 @@ export const StackBuilderPreview: React.FC = () => {
     setBackendLogging,
     toggleSignalR,
     toggleHangfire,
-    toggleSwagger,
     setFrontendFramework,
     setFrontendTooling,
     setFrontendLanguage,
@@ -127,7 +126,6 @@ export const StackBuilderPreview: React.FC = () => {
               onSetLogging={setBackendLogging}
               onToggleSignalR={toggleSignalR}
               onToggleHangfire={toggleHangfire}
-              onToggleSwagger={toggleSwagger}
             />
 
             {/* 3. Frontend Section */}

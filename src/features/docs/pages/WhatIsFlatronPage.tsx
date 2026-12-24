@@ -143,13 +143,14 @@ export const WhatIsFlatronPage: React.FC = () => {
           <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-xs font-mono text-xs space-y-2 text-text-secondary">
             <div className="text-text-primary font-bold">MyApp/</div>
             <div className="pl-4">├── Backend/</div>
-            <div className="pl-8">├── src/</div>
-            <div className="pl-12">├── MyApp.Domain/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Core entities, value objects, exceptions</span></div>
-            <div className="pl-12">├── MyApp.Application/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># CQRS commands, queries, MediatR, validators</span></div>
-            <div className="pl-12">├── MyApp.Infrastructure/ &nbsp;&nbsp;<span className="text-text-muted"># EF Core / Dapper persistence, migrations, JWT</span></div>
-            <div className="pl-12">└── MyApp.API/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># ASP.NET Core controllers, middleware, Program.cs</span></div>
+            <div className="pl-8">├── Domain/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Core entities, common base types, exceptions</span></div>
+            <div className="pl-8">├── Application/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># CQRS commands/queries or Application Services</span></div>
+            <div className="pl-8">├── Infrastructure/ &nbsp;&nbsp;<span className="text-text-muted"># EF Core / Dapper persistence, identity, DI</span></div>
+            <div className="pl-8">├── API/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Controllers / Endpoints, middleware, Program.cs</span></div>
+            <div className="pl-8">└── MyApp.slnx &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Solution file</span></div>
             <div className="pl-4">├── Frontend/</div>
-            <div className="pl-8">└── src/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># React (Vite/Next) or Angular SPA client</span></div>
+            <div className="pl-8">├── src/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># React (Vite/Next) or Angular SPA client</span></div>
+            <div className="pl-8">└── package.json &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Client package manifest</span></div>
             <div className="pl-4">└── .fullstack-app.json &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Stack manifest for reproducible generation</span></div>
           </div>
         </section>

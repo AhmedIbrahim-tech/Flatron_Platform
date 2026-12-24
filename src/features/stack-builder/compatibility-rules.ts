@@ -13,6 +13,7 @@ import type {
 } from "./types";
 import {
   validateCompleteStack as validateStackFromCapabilities,
+  validateProjectName as validateProjectNameFromCapabilities,
   reconcileFrontendOnFrameworkChange,
 } from "./capabilities";
 
@@ -37,13 +38,13 @@ export const FRONTEND_CAPABILITY_MATRIX: Record<FrontendFramework, FrameworkMatr
     state: ["Zustand", "Redux Toolkit", "None"],
     httpClient: ["Axios", "Fetch"],
     forms: ["React Hook Form + Zod", "None"],
-    ui: ["shadcn/ui", "Material UI", "Ant Design", "None"],
+    ui: ["Material UI", "Ant Design", "None"],
     styling: ["Tailwind CSS", "Bootstrap"],
     defaultTooling: "Vite",
     defaultState: "Zustand",
     defaultHttpClient: "Axios",
     defaultForms: "React Hook Form + Zod",
-    defaultUi: "shadcn/ui",
+    defaultUi: "None",
     defaultStyling: "Tailwind CSS",
   },
   Angular: {
@@ -51,43 +52,22 @@ export const FRONTEND_CAPABILITY_MATRIX: Record<FrontendFramework, FrameworkMatr
     state: ["NgRx", "None"],
     httpClient: ["Angular Http"],
     forms: ["Angular Reactive Forms", "None"],
-    ui: ["Angular Material", "Ant Design Angular", "None"],
+    ui: ["None"],
     styling: ["Tailwind CSS", "Bootstrap"],
     defaultTooling: "Angular CLI",
     defaultState: "NgRx",
     defaultHttpClient: "Angular Http",
     defaultForms: "Angular Reactive Forms",
-    defaultUi: "Angular Material",
+    defaultUi: "None",
     defaultStyling: "Tailwind CSS",
   },
 } as const;
 
 /**
- * Validates project name input
+ * Validates project name input (1:1 parity with flatron CLI src/utils/validation.js)
  */
 export function validateProjectName(name: string): ValidationResult {
-  const trimmed = name?.trim() ?? "";
-  if (!trimmed) {
-    return {
-      isValid: false,
-      errors: ["Project name is required."],
-    };
-  }
-
-  const validRegex = /^[a-zA-Z0-9_.-]+$/;
-  if (!validRegex.test(trimmed)) {
-    return {
-      isValid: false,
-      errors: [
-        "Project name can only contain letters, numbers, hyphens, underscores, and dots.",
-      ],
-    };
-  }
-
-  return {
-    isValid: true,
-    errors: [],
-  };
+  return validateProjectNameFromCapabilities(name);
 }
 
 /**
@@ -171,7 +151,7 @@ export function validateFrontendStack(
   }
 
   const errors: string[] = [];
-  const { framework, tooling, state, ui, styling, httpClient, forms, language } = frontend;
+  const { framework, tooling, state, ui, httpClient, forms, language } = frontend;
 
   if (framework === "Angular") {
     if (tooling !== "Angular CLI") {
@@ -183,11 +163,11 @@ export function validateFrontendStack(
     if (state !== "NgRx" && state !== "None") {
       errors.push(`State library '${state}' is not supported for Angular.`);
     }
-    if (
-      ui !== "Angular Material" &&
-      ui !== "Ant Design Angular" &&
-      ui !== "None"
-    ) {
+    if (ui === "Angular Material" || ui === "Ant Design Angular") {
+      errors.push(
+        `UI system '${ui}' is not supported yet by the Flatron CLI for Angular. Select 'None'.`,
+      );
+    } else if (ui !== "None") {
       errors.push(`UI system '${ui}' is not supported for Angular.`);
     }
     if (httpClient !== "Angular Http") {
@@ -210,21 +190,16 @@ export function validateFrontendStack(
     ) {
       errors.push(`State library '${state}' is not supported for React.`);
     }
-    if (
-      ui !== "shadcn/ui" &&
+    if (ui === "shadcn/ui") {
+      errors.push(
+        "UI system 'shadcn/ui' is not supported yet by the Flatron CLI. Select 'Material UI', 'Ant Design', or 'None'.",
+      );
+    } else if (
       ui !== "Material UI" &&
       ui !== "Ant Design" &&
       ui !== "None"
     ) {
       errors.push(`UI system '${ui}' is not supported for React.`);
-    }
-    if (ui === "shadcn/ui") {
-      if (styling !== "Tailwind CSS") {
-        errors.push("shadcn/ui requires Tailwind CSS styling.");
-      }
-      if (language && language !== "TypeScript") {
-        errors.push("shadcn/ui requires TypeScript.");
-      }
     }
     if (forms !== "React Hook Form + Zod" && forms !== "None") {
       errors.push(`Forms system '${forms}' is not supported for React.`);

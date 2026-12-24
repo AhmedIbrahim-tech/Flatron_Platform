@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Copy, Check, Terminal, Info } from "lucide-react";
 import { toast } from "sonner";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
-import { buildCliCommand } from "../capabilities";
+import { buildCliCommand, validateCompleteStack } from "../capabilities";
 import type { StackConfiguration } from "../types";
 
 export interface CliPreviewProps {
@@ -11,9 +11,14 @@ export interface CliPreviewProps {
 
 export const CliPreview: React.FC<CliPreviewProps> = ({ config }) => {
   const [copied, setCopied] = useState(false);
-  const command = buildCliCommand(config);
+  const validation = validateCompleteStack(config);
+  const command = validation.isValid ? buildCliCommand(config) : "";
 
   const handleCopy = async () => {
+    if (!validation.isValid) {
+      toast.error("Resolve validation errors before copying the CLI command.");
+      return;
+    }
     try {
       await navigator.clipboard.writeText(command);
       setCopied(true);
@@ -34,7 +39,8 @@ export const CliPreview: React.FC<CliPreviewProps> = ({ config }) => {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-mono text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs"
+          disabled={!validation.isValid}
+          className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-mono text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {copied ? (
             <>

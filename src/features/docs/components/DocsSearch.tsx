@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X, FileText, ArrowRight } from "lucide-react";
 import { DOC_SEARCH_INDEX } from "../docs-data";
@@ -10,28 +10,41 @@ export const DocsSearch: React.FC = () => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const closeSearch = useCallback(() => {
+    setIsOpen(false);
+    setQuery("");
+  }, []);
+
   // Global hotkey Ctrl+K / Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
+        if (isOpen) {
+          closeSearch();
+        } else {
+          setIsOpen(true);
+        }
       }
       if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
+        closeSearch();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, closeSearch]);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
-      setQuery("");
+    if (!isOpen) {
+      return;
     }
+
+    const timeoutId = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
+
+    return () => window.clearTimeout(timeoutId);
   }, [isOpen]);
 
   const cleanQuery = query.toLowerCase().trim();
@@ -50,7 +63,7 @@ export const DocsSearch: React.FC = () => {
     : DOC_SEARCH_INDEX.slice(0, 4);
 
   const handleSelect = (href: string) => {
-    setIsOpen(false);
+    closeSearch();
     navigate(href);
   };
 

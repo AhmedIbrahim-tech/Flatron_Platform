@@ -8,14 +8,14 @@ import type { FrontendConfiguration, BackendConfiguration } from "./types";
 
 describe("Frontend & Backend Compatibility Rules", () => {
   describe("Frontend Validation Rules", () => {
-    it("1. React + Next + Zustand + shadcn/ui => valid", () => {
+    it("1. React + Next + Zustand + Material UI => valid", () => {
       const config: FrontendConfiguration = {
         framework: "React",
         tooling: "Next.js",
         state: "Zustand",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "Material UI",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
@@ -27,14 +27,14 @@ describe("Frontend & Backend Compatibility Rules", () => {
       expect(result.errors).toHaveLength(0);
     });
 
-    it("2. Angular + Angular CLI + NgRx + Angular Material => valid", () => {
+    it("2. Angular + Angular CLI + NgRx + None => valid", () => {
       const config: FrontendConfiguration = {
         framework: "Angular",
         tooling: "Angular CLI",
         state: "NgRx",
         httpClient: "Angular Http",
         forms: "Angular Reactive Forms",
-        ui: "Angular Material",
+        ui: "None",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
@@ -53,7 +53,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
         state: "NgRx",
         httpClient: "Angular Http",
         forms: "Angular Reactive Forms",
-        ui: "Angular Material",
+        ui: "None",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
@@ -72,7 +72,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
         state: "Zustand" as unknown as FrontendConfiguration["state"],
         httpClient: "Angular Http",
         forms: "Angular Reactive Forms",
-        ui: "Angular Material",
+        ui: "None",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
@@ -84,23 +84,46 @@ describe("Frontend & Backend Compatibility Rules", () => {
       expect(result.errors.some((e) => e.includes("State library 'Zustand' is not supported for Angular"))).toBe(true);
     });
 
-    it("5. Angular + shadcn/ui => invalid", () => {
-      const config: FrontendConfiguration = {
-        framework: "Angular",
-        tooling: "Angular CLI",
-        state: "NgRx",
-        httpClient: "Angular Http",
-        forms: "Angular Reactive Forms",
-        ui: "shadcn/ui" as unknown as FrontendConfiguration["ui"],
+    it("5. Unsupported UI systems (shadcn/ui, Angular Material, NG-ZORRO) => invalid", () => {
+      const reactShadcn: FrontendConfiguration = {
+        framework: "React",
+        tooling: "Vite",
+        state: "Zustand",
+        httpClient: "Axios",
+        forms: "React Hook Form + Zod",
+        ui: "shadcn/ui",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
         includeSonner: true,
       };
+      const reactResult = validateFrontendStack(reactShadcn);
+      expect(reactResult.isValid).toBe(false);
+      expect(reactResult.errors.some((e) => e.includes("not supported yet"))).toBe(true);
 
-      const result = validateFrontendStack(config);
-      expect(result.isValid).toBe(false);
-      expect(result.errors.some((e) => e.includes("UI system 'shadcn/ui' is not supported for Angular"))).toBe(true);
+      const angularMaterial: FrontendConfiguration = {
+        framework: "Angular",
+        tooling: "Angular CLI",
+        state: "NgRx",
+        httpClient: "Angular Http",
+        forms: "Angular Reactive Forms",
+        ui: "Angular Material",
+        styling: "Tailwind CSS",
+        language: "TypeScript",
+        includeI18n: true,
+        includeSonner: false,
+      };
+      const angularMatResult = validateFrontendStack(angularMaterial);
+      expect(angularMatResult.isValid).toBe(false);
+      expect(angularMatResult.errors.some((e) => e.includes("not supported yet"))).toBe(true);
+
+      const angularZorro: FrontendConfiguration = {
+        ...angularMaterial,
+        ui: "Ant Design Angular",
+      };
+      const angularZorroResult = validateFrontendStack(angularZorro);
+      expect(angularZorroResult.isValid).toBe(false);
+      expect(angularZorroResult.errors.some((e) => e.includes("not supported yet"))).toBe(true);
     });
 
     it("should allow 'None' as state management for both React and Angular", () => {
@@ -124,7 +147,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
         state: "None",
         httpClient: "Angular Http",
         forms: "None",
-        ui: "Angular Material",
+        ui: "None",
         styling: "Bootstrap",
         language: "TypeScript",
         includeI18n: false,
@@ -147,8 +170,6 @@ describe("Frontend & Backend Compatibility Rules", () => {
         mapping: "AutoMapper",
         signalR: false,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: true,
       };
 
       const result = validateBackendStack(backendConfig);
@@ -168,8 +189,6 @@ describe("Frontend & Backend Compatibility Rules", () => {
         mapping: "AutoMapper",
         signalR: true,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: true,
       };
 
       const result = validateBackendStack(backendConfig);
@@ -188,8 +207,6 @@ describe("Frontend & Backend Compatibility Rules", () => {
         mapping: "Manual Mapping",
         signalR: false,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: false,
       };
 
       const result = validateBackendStack(backendConfig);
@@ -206,7 +223,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
         state: "Zustand",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "Material UI",
         styling: "Tailwind CSS",
         language: "TypeScript",
         includeI18n: true,
@@ -222,7 +239,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
       expect(adjusted.framework).toBe("Angular");
       expect(adjusted.tooling).toBe("Angular CLI");
       expect(adjusted.state).toBe("NgRx");
-      expect(adjusted.ui).toBe("Angular Material");
+      expect(adjusted.ui).toBe("None");
       expect(adjustedFields.length).toBeGreaterThanOrEqual(3);
 
       const validation = validateFrontendStack(adjusted);

@@ -60,7 +60,7 @@ export function ArchitectureTree({
                   ├── 📁 Domain/
                 </div>
                 <div className={`${subIndent} text-slate-400`}>
-                  ├── Entities, ValueObjects, Common, Exceptions
+                  ├── Entities, Common, Exceptions
                 </div>
 
                 <div className={`${indent} text-slate-200`}>
@@ -76,7 +76,7 @@ export function ArchitectureTree({
                   </div>
                 )}
                 <div className={`${subIndent} text-slate-400`}>
-                  ├── Common/ (Behaviors, Interfaces, Exceptions)
+                  ├── Common/ ({isCQRS ? "Behaviors, Interfaces, Exceptions, Results" : "Interfaces, Exceptions, Results"})
                 </div>
                 {config.backend.mapping === "AutoMapper" && (
                   <div className={`${subIndent} text-slate-400`}>
@@ -90,7 +90,7 @@ export function ArchitectureTree({
                 <div className={`${subIndent} text-slate-400`}>
                   ├── Persistence/ (
                   {isHybrid
-                    ? "ApplicationDbContext + DapperContext"
+                    ? "ApplicationDbContext + DapperContext + Repositories"
                     : isDapperOnly
                       ? `DapperContext + Repositories (${config.backend.database})`
                       : `ApplicationDbContext + Migrations (${config.backend.database})`}
@@ -99,16 +99,6 @@ export function ArchitectureTree({
                 {config.backend.auth.includes("Identity") && (
                   <div className={`${subIndent} text-slate-400`}>
                     ├── Identity/ (ApplicationUser, IdentityService)
-                  </div>
-                )}
-                {config.backend.signalR && (
-                  <div className={`${subIndent} text-slate-400`}>
-                    ├── Hubs/ (NotificationHub.cs)
-                  </div>
-                )}
-                {config.backend.hangfire && (
-                  <div className={`${subIndent} text-slate-400`}>
-                    ├── BackgroundJobs/ (JobScheduler.cs)
                   </div>
                 )}
 
@@ -122,22 +112,27 @@ export function ArchitectureTree({
                 )}
                 {config.backend.presentation === "Minimal API" && (
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── Endpoints/, Extensions/, Middleware/, Program.cs
+                    ├── Endpoints/, Filters/, Middleware/, Program.cs
                   </div>
                 )}
                 {config.backend.presentation === "MVC" && (
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── Controllers/, Views/, wwwroot/, Program.cs
+                    ├── Controllers/, Views/, ViewModels/, Program.cs
                   </div>
                 )}
                 {config.backend.presentation === "Razor Pages" && (
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── Pages/, wwwroot/, Program.cs
+                    ├── Pages/, Models/, Program.cs
+                  </div>
+                )}
+                {config.backend.signalR && (
+                  <div className={`${subIndent} text-slate-400`}>
+                    ├── Hubs/ (AppHub.cs)
                   </div>
                 )}
 
                 <div className={`${indent} text-slate-300`}>
-                  └── 📄 {config.projectName}.slnx
+                  └── 📄 {config.projectName || "nexus-app"}.slnx
                 </div>
               </>
             );
@@ -172,15 +167,15 @@ export function ArchitectureTree({
                     ├── components/ ({config.frontend.ui !== "None" ? config.frontend.ui : "UI Components"})
                   </div>
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── features/ (Modular Feature Components &amp; Hooks)
+                    ├── modules/ (Feature Modules, Services, Types)
                   </div>
                   {config.frontend.state !== "None" && (
                     <div className={`${subIndent} text-slate-400`}>
-                      ├── stores/ ({config.frontend.state} Store State)
+                      ├── store/ ({config.frontend.state} Store State)
                     </div>
                   )}
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── services/ ({config.frontend.httpClient} API Client)
+                    ├── lib/api/ ({config.frontend.httpClient} API Client)
                   </div>
                   {config.frontend.includeI18n && (
                     <div className={`${subIndent} text-slate-400`}>
@@ -212,16 +207,24 @@ export function ArchitectureTree({
                   <div className={`${subIndent} text-slate-400`}>
                     ├── components/ ({config.frontend.ui !== "None" ? config.frontend.ui : "UI Components"})
                   </div>
+                  <div className={`${subIndent} text-slate-400`}>
+                    ├── modules/ (Feature Modules, Services, Types)
+                  </div>
                   {config.frontend.state !== "None" && (
                     <div className={`${subIndent} text-slate-400`}>
-                      ├── stores/ ({config.frontend.state} Global State)
+                      ├── store/ ({config.frontend.state} Global State)
                     </div>
                   )}
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── services/ ({config.frontend.httpClient} Fetchers)
+                    ├── lib/api/ ({config.frontend.httpClient} Fetchers)
                   </div>
+                  {config.frontend.includeI18n && (
+                    <div className={`${subIndent} text-slate-400`}>
+                      ├── i18n/ (Translations &amp; Localization)
+                    </div>
+                  )}
                   <div className={`${indent} text-slate-300`}>
-                    ├── 📄 next.config.ts, tailwind.config.ts
+                    ├── 📄 next.config.ts
                   </div>
                   <div className={`${indent} text-slate-300`}>
                     └── 📄 package.json, tsconfig.json
@@ -240,7 +243,7 @@ export function ArchitectureTree({
                     ├── core/ (Guards, Interceptors, Services)
                   </div>
                   <div className={`${subIndent} text-slate-400`}>
-                    ├── features/ (Lazy-Loaded Feature Routes)
+                    ├── features/ (Lazy-Loaded Feature Routes &amp; State)
                   </div>
                   <div className={`${subIndent} text-slate-400`}>
                     ├── shared/ ({config.frontend.ui !== "None" ? config.frontend.ui : "Shared Components"})

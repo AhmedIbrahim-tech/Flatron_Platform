@@ -86,7 +86,7 @@ export const QuickStartPage: React.FC = () => {
             <div>
               <span className="text-xs font-semibold text-text-primary font-heading">Backend API:</span>
               <CodeBlock
-                code="dotnet run --project Backend/src/nexus-app.API"
+                code="dotnet run --project Backend/nexus-app.API"
                 language="bash"
                 filename="Backend Terminal"
               />

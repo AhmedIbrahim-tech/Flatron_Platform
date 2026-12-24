@@ -32,7 +32,7 @@ flatron MyApp
 
 ```bash
 # .NET 10 + Clean Architecture + React + Tailwind
-npx flatron MyApp --type fullstack --dotnet 10 --orm efcore --db postgresql
+npx flatron MyApp --type fullstack --orm efcore --db postgresql
 ```
 
 ---
@@ -47,15 +47,15 @@ Configure your stack interactively in the browser and inspect the generated dire
 
 | Layer | Supported Technologies & Choices | Default Choice |
 | :--- | :--- | :--- |
-| **Backend Runtime** | .NET 10, .NET 9, .NET 8 | **.NET 10** |
-| **Backend Pattern** | Clean Architecture (CQRS + MediatR) | **CQRS + MediatR** |
-| **Data Access & ORM** | EF Core, Dapper | **EF Core** |
-| **Database** | PostgreSQL, SQL Server, SQLite | **PostgreSQL** |
-| **Authentication** | ASP.NET Core Identity + JWT Bearer Tokens | **Identity + JWT** |
-| **Frontend Framework** | React 19, Angular CLI | **React 19** |
+| **Backend Runtime** | .NET 10 | **.NET 10** |
+| **Backend Pattern** | CQRS + MediatR, Application Services | **CQRS + MediatR** |
+| **Data Access & ORM** | EF Core, Dapper, EF Core + Dapper (Hybrid) | **EF Core** |
+| **Database** | SQL Server, PostgreSQL, SQLite | **SQL Server** |
+| **Authentication** | ASP.NET Core Identity + JWT, Identity + Cookies, None | **Identity + JWT** |
+| **Frontend Framework** | React 19, Angular | **React 19** |
 | **Frontend Tooling** | Vite, Next.js, Angular CLI | **Vite** |
 | **State Management** | Zustand, Redux Toolkit, NgRx, None | **Zustand** |
-| **UI Component System** | shadcn/ui, Material UI, Angular Material | **shadcn/ui** |
+| **UI Component System** | Material UI, Ant Design, None | **None** |
 | **Styling** | Tailwind CSS, Bootstrap | **Tailwind CSS** |
 
 ---

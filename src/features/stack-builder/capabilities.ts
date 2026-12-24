@@ -30,7 +30,149 @@ export interface OptionDefinition<T> {
   getDisabledState?: (config: StackConfiguration) => {
     disabled: boolean;
     reason?: string;
+    badge?: string;
   };
+}
+
+const WINDOWS_RESERVED_NAMES = new Set([
+  "CON",
+  "PRN",
+  "AUX",
+  "NUL",
+  "COM1",
+  "COM2",
+  "COM3",
+  "COM4",
+  "COM5",
+  "COM6",
+  "COM7",
+  "COM8",
+  "COM9",
+  "LPT1",
+  "LPT2",
+  "LPT3",
+  "LPT4",
+  "LPT5",
+  "LPT6",
+  "LPT7",
+  "LPT8",
+  "LPT9",
+]);
+
+const PROJECT_UNSAFE_CHARS = /[<>:"|?*]/;
+const PROJECT_PATH_SEPARATORS = /[\\/]/;
+const PROJECT_TRAVERSAL = /(^|[\\/])\.\.([\\/]|$)/;
+const PROJECT_VALID_FOLDER = /^[A-Za-z][A-Za-z0-9._-]*$/;
+const PROJECT_VALID_CSHARP = /^[A-Za-z_][A-Za-z0-9]*$/;
+const PROJECT_NON_ALNUM = /[^A-Za-z0-9]+/g;
+
+function hasAsciiControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) <= 0x1f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function toProjectPascalCase(input: string): string {
+  const parts = input
+    .trim()
+    .replace(PROJECT_NON_ALNUM, " ")
+    .split(" ")
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return "";
+  }
+
+  return parts
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+/**
+ * Validates project name identically to flatron CLI src/utils/validation.js.
+ */
+export function validateProjectName(value: unknown): ValidationResult {
+  if (typeof value !== "string") {
+    return { isValid: false, errors: ["Project name is required."] };
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return { isValid: false, errors: ["Project name cannot be empty."] };
+  }
+
+  if (trimmed.length > 100) {
+    return {
+      isValid: false,
+      errors: ["Project name is too long (max 100 characters)."],
+    };
+  }
+
+  if (PROJECT_PATH_SEPARATORS.test(trimmed) || /^[A-Za-z]:/.test(trimmed)) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot contain path separators or be an absolute path."],
+    };
+  }
+
+  if (PROJECT_TRAVERSAL.test(trimmed) || trimmed.includes("..")) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot contain path traversal segments."],
+    };
+  }
+
+  if (
+    PROJECT_UNSAFE_CHARS.test(trimmed) ||
+    hasAsciiControlChar(trimmed) ||
+    trimmed.includes(" ")
+  ) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name contains unsupported symbols. Use letters, numbers, hyphen, underscore, or dot.",
+      ],
+    };
+  }
+
+  if (trimmed.endsWith(".") || trimmed.endsWith(" ") || trimmed.startsWith(".")) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot start with a dot or end with a dot or space."],
+    };
+  }
+
+  const base = trimmed.split(".")[0] ?? trimmed;
+  if (WINDOWS_RESERVED_NAMES.has(base.toUpperCase())) {
+    return {
+      isValid: false,
+      errors: [`Project name "${trimmed}" is a reserved filesystem name.`],
+    };
+  }
+
+  if (!PROJECT_VALID_FOLDER.test(trimmed)) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name must start with a letter and contain only letters, numbers, hyphen, underscore, or dot.",
+      ],
+    };
+  }
+
+  const pascalName = toProjectPascalCase(trimmed);
+  if (!pascalName || !PROJECT_VALID_CSHARP.test(pascalName)) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name must produce a valid .NET identifier (start with a letter, then letters or numbers).",
+      ],
+    };
+  }
+
+  return { isValid: true, errors: [] };
 }
 
 // ---------------------------------------------------------
@@ -315,9 +457,6 @@ export const FRONTEND_LANGUAGES: OptionDefinition<FrontendLanguage>[] = [
           reason: "Next.js starter is configured with TypeScript",
         };
       }
-      if (config.frontend.ui === "shadcn/ui") {
-        return { disabled: true, reason: "shadcn/ui requires TypeScript" };
-      }
       return { disabled: false };
     },
   },
@@ -453,30 +592,6 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
 
 export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
   {
-    value: "shadcn/ui",
-    label: "shadcn/ui",
-    shortLabel: "shadcn/ui",
-    description: "Accessible Radix UI components with Tailwind CSS",
-    getDisabledState: (config) => {
-      if (config.frontend.framework !== "React") {
-        return { disabled: true, reason: "shadcn/ui is only for React" };
-      }
-      if (config.frontend.styling !== "Tailwind CSS") {
-        return {
-          disabled: true,
-          reason: "shadcn/ui requires Tailwind CSS styling",
-        };
-      }
-      if (config.frontend.language !== "TypeScript") {
-        return {
-          disabled: true,
-          reason: "shadcn/ui requires TypeScript language",
-        };
-      }
-      return { disabled: false };
-    },
-  },
-  {
     value: "Material UI",
     label: "Material UI",
     shortLabel: "MUI",
@@ -497,36 +612,43 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
         : { disabled: false },
   },
   {
+    value: "None",
+    label: "None",
+    shortLabel: "None",
+    description: "Custom CSS / components without library dependency",
+  },
+  {
+    value: "shadcn/ui",
+    label: "shadcn/ui",
+    shortLabel: "shadcn/ui",
+    description: "Accessible Radix UI components with Tailwind CSS",
+    getDisabledState: () => ({
+      disabled: true,
+      badge: "Not supported yet",
+      reason: "Not supported yet — Flatron CLI does not install or configure shadcn/ui.",
+    }),
+  },
+  {
     value: "Angular Material",
     label: "Angular Material",
     shortLabel: "Angular Material",
     description: "Official Material Design components for Angular",
-    getDisabledState: (config) =>
-      config.frontend.framework !== "Angular"
-        ? {
-            disabled: true,
-            reason: "Angular Material is only for Angular",
-          }
-        : { disabled: false },
+    getDisabledState: () => ({
+      disabled: true,
+      badge: "Not supported yet",
+      reason: "Not supported yet — Flatron CLI does not scaffold Angular Material.",
+    }),
   },
   {
     value: "Ant Design Angular",
     label: "NG-ZORRO",
     shortLabel: "NG-ZORRO",
     description: "Ant Design library implementation for Angular",
-    getDisabledState: (config) =>
-      config.frontend.framework !== "Angular"
-        ? {
-            disabled: true,
-            reason: "Ant Design Angular is only for Angular",
-          }
-        : { disabled: false },
-  },
-  {
-    value: "None",
-    label: "None",
-    shortLabel: "None",
-    description: "Custom CSS / components without library dependency",
+    getDisabledState: () => ({
+      disabled: true,
+      badge: "Not supported yet",
+      reason: "Not supported yet — Flatron CLI does not scaffold NG-ZORRO.",
+    }),
   },
 ];
 
@@ -573,13 +695,9 @@ export function reconcileFrontendOnFrameworkChange(
       next.forms = "Angular Reactive Forms";
       adjustments.push("Forms -> Angular Reactive Forms");
     }
-    if (
-      next.ui === "shadcn/ui" ||
-      next.ui === "Material UI" ||
-      next.ui === "Ant Design"
-    ) {
-      next.ui = "Angular Material";
-      adjustments.push("UI -> Angular Material");
+    if (next.ui !== "None") {
+      next.ui = "None";
+      adjustments.push("UI -> None");
     }
     if (next.includeSonner) {
       next.includeSonner = false;
@@ -602,16 +720,14 @@ export function reconcileFrontendOnFrameworkChange(
       next.forms = "React Hook Form + Zod";
       adjustments.push("Forms -> React Hook Form + Zod");
     }
-    if (next.ui === "Angular Material" || next.ui === "Ant Design Angular") {
-      next.ui = next.styling === "Tailwind CSS" ? "shadcn/ui" : "Material UI";
-      adjustments.push(`UI -> ${next.ui}`);
+    if (
+      next.ui === "Angular Material" ||
+      next.ui === "Ant Design Angular" ||
+      next.ui === "shadcn/ui"
+    ) {
+      next.ui = "None";
+      adjustments.push("UI -> None");
     }
-  }
-
-  // Check Bootstrap + shadcn/ui conflict
-  if (next.styling === "Bootstrap" && next.ui === "shadcn/ui") {
-    next.ui = targetFramework === "React" ? "Material UI" : "None";
-    adjustments.push(`UI -> ${next.ui} (Bootstrap incompatible with shadcn/ui)`);
   }
 
   return {
@@ -673,14 +789,10 @@ export function validateCompleteStack(
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  // Project Name
-  const trimmedName = config.projectName?.trim() ?? "";
-  if (!trimmedName) {
-    errors.push("Project name is required.");
-  } else if (!/^[a-zA-Z0-9_.-]+$/.test(trimmedName)) {
-    errors.push(
-      "Project name can only contain letters, numbers, hyphens, underscores, and dots.",
-    );
+  // Project Name (1:1 parity with flatron CLI src/utils/validation.js)
+  const projectNameResult = validateProjectName(config.projectName);
+  if (!projectNameResult.isValid) {
+    errors.push(...projectNameResult.errors);
   }
 
   // Backend Validation (if not frontend-only)
@@ -740,11 +852,11 @@ export function validateCompleteStack(
           `Forms system '${f.forms}' is not supported for Angular.`,
         );
       }
-      if (
-        f.ui !== "Angular Material" &&
-        f.ui !== "Ant Design Angular" &&
-        f.ui !== "None"
-      ) {
+      if (f.ui === "Angular Material" || f.ui === "Ant Design Angular") {
+        errors.push(
+          `UI library '${f.ui}' is not supported yet by the Flatron CLI for Angular. Select 'None'.`,
+        );
+      } else if (f.ui !== "None") {
         errors.push(`UI library '${f.ui}' is not supported for Angular.`);
       }
     } else if (f.framework === "React") {
@@ -770,21 +882,16 @@ export function validateCompleteStack(
       ) {
         errors.push(`Forms system '${f.forms}' is not supported for React.`);
       }
-      if (
-        f.ui !== "shadcn/ui" &&
+      if (f.ui === "shadcn/ui") {
+        errors.push(
+          "UI library 'shadcn/ui' is not supported yet by the Flatron CLI. Select 'Material UI', 'Ant Design', or 'None'.",
+        );
+      } else if (
         f.ui !== "Material UI" &&
         f.ui !== "Ant Design" &&
         f.ui !== "None"
       ) {
         errors.push(`UI library '${f.ui}' is not supported for React.`);
-      }
-      if (f.ui === "shadcn/ui") {
-        if (f.styling !== "Tailwind CSS") {
-          errors.push("shadcn/ui requires Tailwind CSS styling.");
-        }
-        if (f.language !== "TypeScript") {
-          errors.push("shadcn/ui requires TypeScript.");
-        }
       }
     }
   }
@@ -845,7 +952,7 @@ export function isPresetActive(
 // ---------------------------------------------------------
 export function buildCliCommand(config: StackConfiguration): string {
   const flags: string[] = [];
-  const name = config.projectName || "nexus-app";
+  const name = config.projectName?.trim() || "nexus-app";
 
   flags.push(`--type ${config.projectType}`);
 
@@ -903,7 +1010,6 @@ export function buildCliCommand(config: StackConfiguration): string {
 
     if (b.signalR) flags.push("--signalr");
     if (b.hangfire) flags.push("--hangfire");
-    if (!b.includeSwagger) flags.push("--no-swagger");
   }
 
   if (config.projectType !== "backend") {
@@ -947,15 +1053,15 @@ export function buildCliCommand(config: StackConfiguration): string {
     };
     flags.push(`--forms ${formsMap[f.forms]}`);
 
-    const uiMap: Record<FrontendUi, string> = {
-      "shadcn/ui": "shadcn",
-      "Material UI": "mui",
-      "Ant Design": "antd",
-      "Angular Material": "angular-material",
-      "Ant Design Angular": "antd-angular",
-      None: "none",
-    };
-    flags.push(`--ui ${uiMap[f.ui]}`);
+    const resolvedUiFlag =
+      f.framework === "React"
+        ? f.ui === "Material UI"
+          ? "mui"
+          : f.ui === "Ant Design"
+            ? "antd"
+            : "none"
+        : "none";
+    flags.push(`--ui ${resolvedUiFlag}`);
 
     if (f.includeI18n) {
       flags.push("--localization");
@@ -1134,6 +1240,24 @@ export function generateStackSummary(config: StackConfiguration): SummaryChip[] 
   return chips;
 }
 
+export const CLI_GENERATOR_VERSION = "1.1.0";
+
+export function toPascalCase(input: string): string {
+  const parts = input
+    .trim()
+    .replace(/[^A-Za-z0-9]+/g, " ")
+    .split(" ")
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return "";
+  }
+
+  return parts
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
 // ---------------------------------------------------------
 // 9. NORMALIZED MANIFEST GENERATOR (.fullstack-app.json)
 // ---------------------------------------------------------
@@ -1142,8 +1266,8 @@ export function buildManifestJson(config: StackConfiguration): string {
   const isFrontend = config.projectType !== "backend";
 
   const manifest = {
-    generatorVersion: "1.1.0",
-    projectName: config.projectName || "nexus-app",
+    generatorVersion: CLI_GENERATOR_VERSION,
+    projectName: toPascalCase(config.projectName || "nexus-app") || "NexusApp",
     paths: {
       backend: isBackend ? (config.projectType === "fullstack" ? "Backend" : ".") : null,
       frontend: isFrontend ? (config.projectType === "fullstack" ? "Frontend" : ".") : null,
@@ -1216,13 +1340,11 @@ export function buildManifestJson(config: StackConfiguration): string {
           componentSystem:
             config.frontend.framework === "Angular"
               ? "none"
-              : config.frontend.ui === "shadcn/ui"
-                ? "shadcn"
-                : config.frontend.ui === "Material UI"
-                  ? "mui"
-                  : config.frontend.ui === "Ant Design"
-                    ? "antd"
-                    : "none",
+              : config.frontend.ui === "Material UI"
+                ? "mui"
+                : config.frontend.ui === "Ant Design"
+                  ? "antd"
+                  : "none",
           localization: config.frontend.includeI18n,
           realtime: config.backend.signalR ? "signalr" : "none",
         }

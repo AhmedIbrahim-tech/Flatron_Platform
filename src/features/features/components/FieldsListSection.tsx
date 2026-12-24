@@ -8,11 +8,14 @@ import {
   Link2,
   FileImage,
   AlignLeft,
+  AlertOctagon,
 } from "lucide-react";
 import type { FeatureField } from "../types";
+import { DEFAULT_FEATURE_FIELDS } from "../command-builder";
 
 interface FieldsListSectionProps {
   fields: FeatureField[];
+  fieldErrors?: Record<number, string[]>;
   onAddField: () => void;
   onEditField: (field: FeatureField, index: number) => void;
   onRemoveField: (index: number) => void;
@@ -21,6 +24,7 @@ interface FieldsListSectionProps {
 
 export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
   fields,
+  fieldErrors,
   onAddField,
   onEditField,
   onRemoveField,
@@ -91,40 +95,7 @@ export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
   };
 
   const handleLoadSampleCatalog = () => {
-    onApplyPresetFields([
-      {
-        kind: "scalar",
-        name: "Name",
-        type: "string",
-        required: true,
-        maxLength: 200,
-      },
-      {
-        kind: "scalar",
-        name: "Price",
-        type: "decimal",
-        required: true,
-        minimum: 0,
-        precision: 18,
-        scale: 2,
-      },
-      {
-        kind: "enum",
-        name: "Status",
-        enumName: "ProductStatus",
-        values: ["Draft", "Active", "Archived"],
-        required: true,
-      },
-      {
-        kind: "relationship",
-        name: "Category",
-        target: "Category",
-        relationshipType: "many-to-one",
-        required: true,
-        display: "Name",
-        deleteBehavior: "restrict",
-      },
-    ]);
+    onApplyPresetFields(DEFAULT_FEATURE_FIELDS.map((field) => ({ ...field })));
   };
 
   return (
@@ -172,41 +143,61 @@ export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
           </div>
         ) : (
           <div className="divide-y divide-border-subtle">
-            {fields.map((field, index) => (
-              <div
-                key={`${field.name}-${index}`}
-                className="group flex items-center justify-between py-3 px-3 -mx-3 rounded-xl hover:bg-surface-secondary/70 transition-all animate-fade-in"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs font-bold text-text-primary">
-                    {field.name}
-                  </span>
-                  {renderFieldBadge(field)}
-                  <span className="text-xs text-text-muted hidden sm:inline truncate">
-                    {renderFieldDetails(field)}
-                  </span>
-                </div>
+            {fields.map((field, index) => {
+              const rowErrors = fieldErrors?.[index] ?? [];
+              const hasError = rowErrors.length > 0;
+              return (
+                <div
+                  key={`${field.name}-${index}`}
+                  className={`group py-3 px-3 -mx-3 rounded-xl transition-all animate-fade-in ${
+                    hasError
+                      ? "bg-danger/5 border border-danger/30 my-1"
+                      : "hover:bg-surface-secondary/70"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-xs font-bold text-text-primary">
+                        {field.name}
+                      </span>
+                      {renderFieldBadge(field)}
+                      <span className="text-xs text-text-muted hidden sm:inline truncate">
+                        {renderFieldDetails(field)}
+                      </span>
+                    </div>
 
-                <div className="flex items-center gap-1.5 shrink-0 opacity-90 group-hover:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => onEditField(field, index)}
-                    className="rounded-lg p-1.5 text-text-muted hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer"
-                    title="Edit field"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveField(index)}
-                    className="rounded-lg p-1.5 text-text-muted hover:bg-danger/10 hover:text-danger transition-all cursor-pointer"
-                    title="Remove field"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                    <div className="flex items-center gap-1.5 shrink-0 opacity-90 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => onEditField(field, index)}
+                        className="rounded-lg p-1.5 text-text-muted hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer"
+                        title="Edit field"
+                      >
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveField(index)}
+                        className="rounded-lg p-1.5 text-text-muted hover:bg-danger/10 hover:text-danger transition-all cursor-pointer"
+                        title="Remove field"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  {hasError && (
+                    <ul className="mt-2 space-y-1 text-[11px] text-danger">
+                      {rowErrors.map((err, errIdx) => (
+                        <li key={errIdx} className="flex items-center gap-1.5">
+                          <AlertOctagon className="h-3 w-3 shrink-0" />
+                          <span>{err}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

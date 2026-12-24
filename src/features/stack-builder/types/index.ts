@@ -47,8 +47,6 @@ export interface BackendConfiguration {
   logging?: BackendLogging;
   signalR: boolean;
   hangfire: boolean;
-  includeDocker: boolean;
-  includeSwagger: boolean;
 }
 
 // Frontend Types

@@ -22,6 +22,9 @@ import type {
   MediaFieldConfig,
   RichTextFieldConfig,
 } from "../types";
+import { mbToBytes, validateFeatureField } from "../command-builder";
+
+const VALID_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9]*$/;
 
 const SCALAR_TYPES: ScalarFieldType[] = [
   "string",
@@ -46,12 +49,16 @@ const DELETE_BEHAVIORS: DeleteBehavior[] = ["restrict", "cascade", "set-null", "
 
 interface FieldEditorModalProps {
   initialField?: FeatureField;
+  existingFields?: FeatureField[];
+  editingIndex?: number | null;
   onSave: (field: FeatureField) => void;
   onClose: () => void;
 }
 
 export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   initialField,
+  existingFields,
+  editingIndex,
   onSave,
   onClose,
 }) => {
@@ -139,10 +146,18 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
   const [error, setError] = useState<string | null>(null);
 
+  const isCollectionField =
+    (kind === "relationship" && (relType === "many-to-many" || relType === "one-to-many")) ||
+    (kind === "media" && cardinality === "multiple");
+
   const handleAddEnumValue = () => {
     const val = newValueInput.trim();
     if (!val) return;
-    if (enumValues.includes(val)) {
+    if (!VALID_IDENTIFIER.test(val)) {
+      setError(`Enum value "${val}" must be a valid C# identifier.`);
+      return;
+    }
+    if (enumValues.some((existing) => existing.toLowerCase() === val.toLowerCase())) {
       setError(`Enum value "${val}" already exists.`);
       return;
     }
@@ -157,80 +172,152 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const cleanName = name.trim();
-    if (!cleanName) {
-      setError("Field name is required.");
-      return;
-    }
-    if (!/^[A-Za-z_][A-Za-z0-9]*$/.test(cleanName)) {
-      setError("Field name must be a valid C# identifier (e.g. ProductName, IsActive).");
-      return;
-    }
+    const effectiveRequired = isCollectionField ? false : required;
+
+    let candidate: FeatureField;
 
     if (kind === "scalar") {
-      const field: ScalarFieldConfig = {
+      let parsedMinLength: number | undefined;
+      let parsedMaxLength: number | undefined;
+      let parsedMinimum: number | undefined;
+      let parsedMaximum: number | undefined;
+      let parsedPrecision: number | undefined;
+      let parsedScale: number | undefined;
+
+      if (scalarType === "string") {
+        if (minLength.trim() !== "") {
+          if (!/^-?\d+$/.test(minLength.trim())) {
+            setError("Min length must be an integer.");
+            return;
+          }
+          parsedMinLength = Number.parseInt(minLength.trim(), 10);
+        }
+        if (maxLength.trim() !== "") {
+          if (!/^-?\d+$/.test(maxLength.trim())) {
+            setError("Max length must be an integer.");
+            return;
+          }
+          parsedMaxLength = Number.parseInt(maxLength.trim(), 10);
+        }
+      }
+
+      if (
+        scalarType === "decimal" ||
+        scalarType === "int" ||
+        scalarType === "long" ||
+        scalarType === "double"
+      ) {
+        if (numericMin.trim() !== "") {
+          parsedMinimum = Number(numericMin.trim());
+          if (!Number.isFinite(parsedMinimum)) {
+            setError("Minimum value must be a valid number.");
+            return;
+          }
+        }
+        if (numericMax.trim() !== "") {
+          parsedMaximum = Number(numericMax.trim());
+          if (!Number.isFinite(parsedMaximum)) {
+            setError("Maximum value must be a valid number.");
+            return;
+          }
+        }
+      }
+
+      if (scalarType === "decimal") {
+        if (precision.trim() !== "") {
+          if (!/^-?\d+$/.test(precision.trim())) {
+            setError("Precision must be an integer.");
+            return;
+          }
+          parsedPrecision = Number.parseInt(precision.trim(), 10);
+        }
+        if (scale.trim() !== "") {
+          if (!/^-?\d+$/.test(scale.trim())) {
+            setError("Scale must be an integer.");
+            return;
+          }
+          parsedScale = Number.parseInt(scale.trim(), 10);
+        }
+      }
+
+      candidate = {
         kind: "scalar",
         name: cleanName,
         type: scalarType,
-        required,
-        ...(minLength ? { minLength: parseInt(minLength, 10) } : {}),
-        ...(maxLength ? { maxLength: parseInt(maxLength, 10) } : {}),
-        ...(numericMin ? { minimum: parseFloat(numericMin) } : {}),
-        ...(numericMax ? { maximum: parseFloat(numericMax) } : {}),
-        ...(scalarType === "decimal" && precision ? { precision: parseInt(precision, 10) } : {}),
-        ...(scalarType === "decimal" && scale ? { scale: parseInt(scale, 10) } : {}),
-      };
-      onSave(field);
+        required: effectiveRequired,
+        ...(parsedMinLength !== undefined ? { minLength: parsedMinLength } : {}),
+        ...(parsedMaxLength !== undefined ? { maxLength: parsedMaxLength } : {}),
+        ...(parsedMinimum !== undefined ? { minimum: parsedMinimum } : {}),
+        ...(parsedMaximum !== undefined ? { maximum: parsedMaximum } : {}),
+        ...(parsedPrecision !== undefined ? { precision: parsedPrecision } : {}),
+        ...(parsedScale !== undefined ? { scale: parsedScale } : {}),
+      } satisfies ScalarFieldConfig;
     } else if (kind === "enum") {
       const eName = enumName.trim() || `${cleanName}Status`;
-      if (enumValues.length === 0) {
-        setError("Enum must have at least one value.");
-        return;
-      }
-      const field: EnumFieldConfig = {
+      candidate = {
         kind: "enum",
         name: cleanName,
         enumName: eName,
         values: enumValues,
-        required,
-      };
-      onSave(field);
+        required: effectiveRequired,
+      } satisfies EnumFieldConfig;
     } else if (kind === "relationship") {
-      const target = targetEntity.trim();
-      if (!target) {
-        setError("Target entity name is required (e.g. Category, Customer).");
-        return;
-      }
-      const field: RelationshipFieldConfig = {
+      candidate = {
         kind: "relationship",
         name: cleanName,
-        target,
+        target: targetEntity.trim(),
         relationshipType: relType,
-        required,
+        required: effectiveRequired,
         display: displayField.trim() || "Name",
         deleteBehavior,
-      };
-      onSave(field);
+      } satisfies RelationshipFieldConfig;
     } else if (kind === "media") {
-      const bytes = (parseFloat(maxSizeMb) || 5) * 1048576;
-      const field: MediaFieldConfig = {
+      const trimmedMb = maxSizeMb.trim();
+      let bytes: number | undefined;
+      if (trimmedMb !== "") {
+        const parsedMb = Number(trimmedMb);
+        if (!Number.isFinite(parsedMb) || parsedMb <= 0) {
+          setError("Max size (MB) must be a positive number.");
+          return;
+        }
+        bytes = mbToBytes(parsedMb);
+      }
+
+      let parsedMaxFiles: number | undefined;
+      if (cardinality === "multiple" && maxFiles.trim() !== "") {
+        if (!/^-?\d+$/.test(maxFiles.trim())) {
+          setError("Max files count must be a positive integer.");
+          return;
+        }
+        parsedMaxFiles = Number.parseInt(maxFiles.trim(), 10);
+      }
+
+      candidate = {
         kind: "media",
         name: cleanName,
         mediaKind,
         cardinality,
-        required,
-        maxSize: bytes,
-        ...(cardinality === "multiple" && maxFiles ? { maxFiles: parseInt(maxFiles, 10) } : {}),
-      };
-      onSave(field);
-    } else if (kind === "richText") {
-      const field: RichTextFieldConfig = {
+        required: effectiveRequired,
+        ...(bytes !== undefined ? { maxSize: bytes } : {}),
+        ...(parsedMaxFiles !== undefined ? { maxFiles: parsedMaxFiles } : {}),
+      } satisfies MediaFieldConfig;
+    } else {
+      candidate = {
         kind: "richText",
         name: cleanName,
-        required,
-      };
-      onSave(field);
+        required: effectiveRequired,
+      } satisfies RichTextFieldConfig;
     }
+
+    const result = validateFeatureField(candidate, existingFields, editingIndex);
+    if (!result.isValid) {
+      setError(result.errors[0] ?? "Field configuration is invalid.");
+      return;
+    }
+
+    onSave(candidate);
   };
 
   return (
@@ -313,14 +400,23 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             </div>
 
             <div className="flex flex-col justify-end">
-              <label className="flex items-center gap-2.5 rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-secondary cursor-pointer hover:border-border-hover hover:bg-surface-hover transition-all">
+              <label
+                className={`flex items-center gap-2.5 rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-secondary transition-all ${
+                  isCollectionField
+                    ? "opacity-60 cursor-not-allowed"
+                    : "cursor-pointer hover:border-border-hover hover:bg-surface-hover"
+                }`}
+              >
                 <input
                   type="checkbox"
-                  checked={required}
+                  checked={isCollectionField ? false : required}
+                  disabled={isCollectionField}
                   onChange={(e) => setRequired(e.target.checked)}
-                  className="h-4 w-4 rounded border-border-main text-accent focus:ring-accent/30 accent-accent"
+                  className="h-4 w-4 rounded border-border-main text-accent focus:ring-accent/30 accent-accent disabled:cursor-not-allowed"
                 />
-                <span className="font-semibold text-text-primary font-heading">Required (Non-nullable)</span>
+                <span className="font-semibold text-text-primary font-heading">
+                  {isCollectionField ? "Optional (Collection)" : "Required (Non-nullable)"}
+                </span>
               </label>
             </div>
           </div>
@@ -596,6 +692,8 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                   <label className="text-xs font-semibold text-text-secondary">Max Size (MB)</label>
                   <input
                     type="number"
+                    step="any"
+                    min="0.01"
                     value={maxSizeMb}
                     onChange={(e) => setMaxSizeMb(e.target.value)}
                     placeholder="5"

@@ -9,7 +9,6 @@ import {
   Layers,
   Radio,
   Flame,
-  FileCode,
 } from "lucide-react";
 import {
   CollapsibleSection,
@@ -51,7 +50,6 @@ export interface BackendSectionProps {
   onSetLogging: (l: BackendLogging) => void;
   onToggleSignalR: () => void;
   onToggleHangfire: () => void;
-  onToggleSwagger: () => void;
 }
 
 export const BackendSection: React.FC<BackendSectionProps> = ({
@@ -68,7 +66,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
   onSetLogging,
   onToggleSignalR,
   onToggleHangfire,
-  onToggleSwagger,
 }) => {
   const isFrontendOnly = config.projectType === "frontend";
   const b = config.backend;
@@ -297,11 +294,7 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
             <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
               Runtime Features
             </span>
-            <div
-              className={`grid grid-cols-1 ${
-                isApiPresentation ? "sm:grid-cols-3" : "sm:grid-cols-2"
-              } gap-2.5`}
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* SignalR */}
               <button
                 type="button"
@@ -351,34 +344,12 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
                   {b.hangfire ? "ON" : "OFF"}
                 </span>
               </button>
-
-              {/* Swagger */}
-              {isApiPresentation ? (
-                <button
-                  type="button"
-                  onClick={onToggleSwagger}
-                  className={`flex items-center justify-between rounded-xl border p-3 text-xs transition-all cursor-pointer ${
-                    b.includeSwagger
-                      ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                      : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <FileCode className="h-3.5 w-3.5 text-accent" />
-                    <span className="font-semibold text-xs font-heading">Swagger</span>
-                  </div>
-                  <span
-                    className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-                      b.includeSwagger
-                        ? "bg-accent text-white"
-                        : "bg-surface text-text-muted border border-border-subtle"
-                    }`}
-                  >
-                    {b.includeSwagger ? "ON" : "OFF"}
-                  </span>
-                </button>
-              ) : null}
             </div>
+            {isApiPresentation ? (
+              <p className="mt-2 text-[11px] text-text-muted">
+                OpenAPI / Swagger UI is included automatically for Web API projects in Development.
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

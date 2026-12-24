@@ -150,26 +150,49 @@ export const HowFlatronWorksPage: React.FC = () => {
 
           <CodeBlock
             code={`{
-  "name": "nexus-app",
-  "projectType": "fullstack",
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+    "backend": "Backend",
+    "frontend": "Frontend"
+  },
   "backend": {
-    "presentation": "Controllers",
-    "architecture": "Clean Architecture",
-    "orm": "EF Core",
-    "database": "PostgreSQL",
-    "auth": "Identity + JWT",
-    "mapping": "AutoMapper",
-    "logging": "Serilog",
-    "swagger": true
+    "enabled": true,
+    "dotnet": "10",
+    "targetFramework": "net10.0",
+    "presentation": "controllers",
+    "architecture": "cqrs-mediatr",
+    "orm": "efcore",
+    "database": "postgresql",
+    "mapping": "manual",
+    "authentication": "identity-jwt",
+    "realtime": "none",
+    "logging": "serilog",
+    "backgroundJobs": "none"
   },
   "frontend": {
-    "framework": "React",
-    "tooling": "Vite",
-    "styling": "Tailwind CSS",
-    "state": "Zustand",
-    "httpClient": "Axios",
-    "forms": "React Hook Form + Zod",
-    "ui": "shadcn/ui"
+    "enabled": true,
+    "library": "react",
+    "framework": "vite",
+    "language": "typescript",
+    "styling": "tailwind",
+    "state": "zustand",
+    "httpClient": "axios",
+    "forms": "react-hook-form-zod",
+    "componentSystem": "none",
+    "localization": true,
+    "realtime": "none"
+  },
+  "packageManager": "npm",
+  "modules": {
+    "auth": { "enabled": false },
+    "users": { "enabled": false },
+    "permissions": { "enabled": false },
+    "audit": { "enabled": false },
+    "notifications": { "enabled": false },
+    "localization": { "enabled": false },
+    "richText": { "enabled": false },
+    "dashboard": { "enabled": false }
   }
 }`}
             language="json"

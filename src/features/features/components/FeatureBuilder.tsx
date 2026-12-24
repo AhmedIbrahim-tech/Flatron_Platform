@@ -1,59 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import type { FeatureDefinition, FeatureField } from "../types";
+import { DEFAULT_FEATURE, validateFeatureDefinition } from "../command-builder";
 import { FeatureIdentitySection } from "./FeatureIdentitySection";
 import { FieldsListSection } from "./FieldsListSection";
 import { FieldEditorModal } from "./FieldEditorModal";
 import { FeatureReviewPanel } from "./FeatureReviewPanel";
 import { PackagePlus } from "lucide-react";
 
-const DEFAULT_FEATURE: FeatureDefinition = {
-  name: "Product",
-  plural: "Products",
-  mode: "fullstack",
-  surface: "dashboard",
-  featureType: "crud",
-  permissions: true,
-  localize: false,
-  fields: [
-    {
-      kind: "scalar",
-      name: "Name",
-      type: "string",
-      required: true,
-      maxLength: 200,
-    },
-    {
-      kind: "scalar",
-      name: "Price",
-      type: "decimal",
-      required: true,
-      minimum: 0,
-      precision: 18,
-      scale: 2,
-    },
-    {
-      kind: "enum",
-      name: "Status",
-      enumName: "ProductStatus",
-      values: ["Draft", "Active", "Archived"],
-      required: true,
-    },
-    {
-      kind: "relationship",
-      name: "Category",
-      target: "Category",
-      relationshipType: "many-to-one",
-      required: true,
-      display: "Name",
-      deleteBehavior: "restrict",
-    },
-  ],
-};
-
 export const FeatureBuilder: React.FC = () => {
   const [feature, setFeature] = useState<FeatureDefinition>(DEFAULT_FEATURE);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
+
+  const validation = useMemo(() => validateFeatureDefinition(feature), [feature]);
 
   const handleUpdateIdentity = (updated: Partial<FeatureDefinition>) => {
     setFeature((prev) => ({ ...prev, ...updated }));
@@ -119,10 +78,12 @@ export const FeatureBuilder: React.FC = () => {
         <div className="space-y-5 lg:col-span-8">
           <FeatureIdentitySection
             feature={feature}
+            validation={validation}
             onChange={handleUpdateIdentity}
           />
           <FieldsListSection
             fields={feature.fields}
+            fieldErrors={validation.fieldErrors}
             onAddField={handleOpenAddField}
             onEditField={handleOpenEditField}
             onRemoveField={handleRemoveField}
@@ -132,7 +93,7 @@ export const FeatureBuilder: React.FC = () => {
 
         {/* Right: Inspector & CLI Command Preview */}
         <div className="lg:sticky lg:top-20 lg:col-span-4">
-          <FeatureReviewPanel feature={feature} />
+          <FeatureReviewPanel feature={feature} validation={validation} />
         </div>
       </div>
 
@@ -142,6 +103,8 @@ export const FeatureBuilder: React.FC = () => {
           initialField={
             editingFieldIndex !== null ? feature.fields[editingFieldIndex] : undefined
           }
+          existingFields={feature.fields}
+          editingIndex={editingFieldIndex}
           onSave={handleSaveField}
           onClose={() => {
             setIsModalOpen(false);
