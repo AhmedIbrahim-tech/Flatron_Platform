@@ -1,12 +1,14 @@
-import React, { useState, type ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
-import { toast } from "sonner";
+import { useCopy } from "@/shared/hooks/useCopy";
 
 export interface CodeBlockProps {
   code: string;
   language?: string;
   filename?: string;
   showLineNumbers?: boolean;
+  /** Wrap long lines instead of scrolling. Copying is unaffected. */
+  wrap?: boolean;
   className?: string;
 }
 
@@ -33,7 +35,7 @@ function highlightJsonLine(line: string): ReactNode {
         </span>,
       );
       nodes.push(
-        <span key={key++} className="text-slate-500">
+        <span key={key++} className="text-slate-400">
           {match[2]}
         </span>,
       );
@@ -72,7 +74,7 @@ function highlightJsonLine(line: string): ReactNode {
 
 function highlightBashLine(line: string): ReactNode {
   const nodes: ReactNode[] = [];
-  const re = /(npx|npm|pnpm|bun|flatron|dlx)|(--[a-zA-Z0-9-]+)|("[^"]*"|'[^']*')/g;
+  const re = /\b(npx|npm|flatron|dotnet)\b|(--[a-zA-Z0-9-]+)|("[^"]*"|'[^']*')/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -123,26 +125,15 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   language = "bash",
   filename,
   showLineNumbers = false,
+  wrap = false,
   className = "",
 }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      toast.success("Copied to clipboard");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Failed to copy code");
-    }
-  };
-
+  const { copied, copy } = useCopy();
   const lines = code.trim().split("\n");
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border border-[var(--bg-code-border)] bg-[var(--bg-code)] shadow-md ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-[var(--bg-code-border)] code-surface shadow-md ${className}`}
     >
       <div className="flex items-center justify-between border-b border-[var(--bg-code-border)] bg-[var(--bg-code-header)] px-4 py-2.5">
         <div className="flex items-center gap-2">
@@ -159,10 +150,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         </div>
 
         <button
-          onClick={handleCopy}
+          onClick={() => copy(code)}
           type="button"
           className="flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-          title="Copy code"
         >
           {copied ? (
             <>
@@ -178,23 +168,23 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         </button>
       </div>
 
-      <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
+      <div tabIndex={wrap ? undefined : 0} role={wrap ? undefined : "region"} aria-label={wrap ? undefined : `${filename ?? language} code`} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
         <pre className="flex flex-col gap-0.5 font-mono">
           {lines.map((line, idx) => (
-            <div key={idx} className="flex min-h-[1.25rem]">
+            <span key={idx} className="flex min-h-[1.25rem]">
               {showLineNumbers && (
-                <span className="mr-3 inline-block w-5 select-none text-right font-mono text-xs text-slate-600">
+                <span className="mr-3 inline-block w-5 select-none text-right font-mono text-xs text-slate-400">
                   {idx + 1}
                 </span>
               )}
-              <span className="flex-1 whitespace-pre">
+              <span className={`min-w-0 flex-1 ${wrap ? "break-words whitespace-pre-wrap" : "whitespace-pre"}`}>
                 {language === "json"
                   ? highlightJsonLine(line)
                   : language === "bash"
                     ? highlightBashLine(line)
                     : line}
               </span>
-            </div>
+            </span>
           ))}
         </pre>
       </div>

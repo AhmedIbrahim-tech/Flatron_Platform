@@ -29,46 +29,45 @@
     /* Typography */
     --text-primary: #0F172A;
     --text-secondary: #334155;
-    --text-muted: #64748B;
+    --text-muted: #56657A;
     --text-dim: #94A3B8;
     --text-inverse: #FFFFFF;
 
     /* Brand Accent: Flatron Orange */
-    --accent: #E56B3F;
-    --accent-hover: #F07A4B;
+    --accent: #AD4019;
+    --accent-hover: #8F3413;
+    /* Button fill: white text on it stays above 4.5:1 */
+    --accent-solid: #C44E24;
+    --accent-solid-hover: #AD4019;
     --accent-subtle: rgba(229, 107, 63, 0.10);
     --accent-border: rgba(229, 107, 63, 0.35);
-    --accent-text: #C44E24;
+    --accent-text: #AD4019;
 
     /* Informational / Technical Accent: Clean Cyan/Blue */
-    --color-info: #0284C7;
-    --color-info-hover: #0369A1;
+    --info: #0369A1;
+    --info-hover: #075985;
     --info-subtle: rgba(2, 132, 199, 0.09);
     --info-border: rgba(2, 132, 199, 0.28);
-    --info-text: #0369A1;
 
     /* Status Colors */
-    --status-success: #10B981;
+    --status-success: #046548;
     --success-subtle: rgba(16, 185, 129, 0.10);
     --success-border: rgba(16, 185, 129, 0.30);
-    --success-text: #047857;
 
-    --status-warning: #F59E0B;
+    --status-warning: #9A4508;
     --warning-subtle: rgba(245, 158, 11, 0.10);
     --warning-border: rgba(245, 158, 11, 0.30);
-    --warning-text: #B45309;
 
-    --status-danger: #EF4444;
+    --status-danger: #B91C1C;
     --danger-subtle: rgba(239, 68, 68, 0.10);
     --danger-border: rgba(239, 68, 68, 0.30);
-    --danger-text: #B91C1C;
 
     /* Elevation & Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-    --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    --elevation-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
     --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
     --shadow-lg: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-    --shadow-modal: 0 20px 35px -5px rgba(15, 23, 42, 0.18), 0 8px 16px -6px rgba(15, 23, 42, 0.1);
+    --elevation-modal: 0 20px 35px -5px rgba(15, 23, 42, 0.18), 0 8px 16px -6px rgba(15, 23, 42, 0.1);
   }
 
   .dark {
@@ -99,46 +98,56 @@
     /* Typography */
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
-    --text-muted: #64748B;
+    --text-muted: #8596AD;
     --text-dim: #475569;
     --text-inverse: #0F172A;
 
     /* Brand Accent: Flatron Orange */
-    --accent: #E56B3F;
-    --accent-hover: #F07A4B;
+    --accent: #F07A4B;
+    --accent-hover: #F58F66;
+    --accent-solid: #C44E24;
+    --accent-solid-hover: #AD4019;
     --accent-subtle: rgba(229, 107, 63, 0.12);
     --accent-border: rgba(229, 107, 63, 0.38);
     --accent-text: #F07A4B;
 
     /* Informational / Technical Accent */
-    --color-info: #38BDF8;
-    --color-info-hover: #60A5FA;
+    --info: #38BDF8;
+    --info-hover: #60A5FA;
     --info-subtle: rgba(56, 189, 248, 0.12);
     --info-border: rgba(56, 189, 248, 0.35);
-    --info-text: #38BDF8;
 
     /* Status Colors */
     --status-success: #34D399;
     --success-subtle: rgba(52, 211, 153, 0.12);
     --success-border: rgba(52, 211, 153, 0.35);
-    --success-text: #34D399;
 
     --status-warning: #FBBF24;
     --warning-subtle: rgba(251, 191, 36, 0.12);
     --warning-border: rgba(251, 191, 36, 0.35);
-    --warning-text: #FBBF24;
 
     --status-danger: #F87171;
     --danger-subtle: rgba(248, 113, 113, 0.12);
     --danger-border: rgba(248, 113, 113, 0.35);
-    --danger-text: #F87171;
 
     /* Elevation & Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 2px 8px 0 rgba(0, 0, 0, 0.35);
+    --elevation-card: 0 2px 8px 0 rgba(0, 0, 0, 0.35);
     --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 12px 32px 0 rgba(0, 0, 0, 0.5);
-    --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    --elevation-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Code panels stay dark in both themes, so they keep the dark-theme accents. */
+  .code-surface {
+    --accent: #F07A4B;
+    --status-success: #34D399;
+    background-color: var(--bg-code);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   html {
@@ -150,7 +159,7 @@
   body {
     background-color: var(--bg-base);
     color: var(--text-primary);
-    font-family: 'IBM Plex Sans', 'Inter', 'IBM Plex Sans Arabic', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
     margin: 0;
     padding: 0;
@@ -160,7 +169,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'IBM Plex Sans', 'Inter', 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     color: var(--text-primary);
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -178,12 +187,15 @@
   }
 }
 
-@theme {
-  --font-sans: 'IBM Plex Sans', 'Inter', 'IBM Plex Sans Arabic', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'IBM Plex Sans', 'Inter', 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
-  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+/* `inline` makes utilities read the variables where they are used, so a
+   subtree such as .code-surface can override them. */
+@theme inline {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-base: var(--bg-base);
+  /* Not "base": a color with that name takes over the text-base font size. */
+  --color-page: var(--bg-base);
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-surface-secondary: var(--bg-surface-secondary);
@@ -207,15 +219,21 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-border: var(--accent-border);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-accent-text: var(--accent-text);
 
-  --color-info: var(--color-info);
-  --color-info-hover: var(--color-info-hover);
+  --color-info: var(--info);
+  --color-info-hover: var(--info-hover);
   --color-info-subtle: var(--info-subtle);
   --color-info-border: var(--info-border);
 
   --color-success: var(--status-success);
   --color-warning: var(--status-warning);
   --color-danger: var(--status-danger);
+
+  --shadow-card: var(--elevation-card);
+  --shadow-modal: var(--elevation-modal);
 }
 
 /* Layout Container Utilities */

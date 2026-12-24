@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Menu,
-  X,
   ArrowUpRight,
   Terminal,
   Layers,
@@ -14,27 +13,9 @@ import {
   HelpCircle,
   BookOpen,
 } from "lucide-react";
+import { GithubIcon, NpmIcon } from "@/shared/components/icons";
+import { Modal } from "@/shared/components/ui/Modal";
 import { useTheme } from "@/shared/hooks/useTheme";
-
-function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-      />
-    </svg>
-  );
-}
-
-function NpmIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.13h13.74v13.74h-3.435v-10.3h-3.435v10.3H5.13z" />
-    </svg>
-  );
-}
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -100,7 +81,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Nav Items */}
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const activeClass = item.active
                 ? "bg-accent/10 text-accent font-semibold shadow-xs border border-accent/25"
@@ -110,6 +91,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   key={item.label}
                   to={item.href}
+                  aria-current={item.active ? "page" : undefined}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${activeClass}`}
                 >
                   <span className={item.active ? "text-accent" : "text-text-muted"}>
@@ -138,8 +120,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={toggleTheme}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs"
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle Theme"
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-warning" />
@@ -180,8 +161,8 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary hover:text-text-primary"
-            aria-label="Toggle Theme"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary hover:text-text-primary"
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-warning" />
@@ -191,24 +172,30 @@ export const Navbar: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => setMobileMenuOpen(true)}
             type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary hover:text-text-primary"
-            aria-label="Toggle navigation"
+            aria-haspopup="dialog"
+            aria-expanded={mobileMenuOpen}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary hover:text-text-primary"
+            aria-label="Open menu"
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <Menu className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Mobile dropdown drawer */}
       {mobileMenuOpen && (
-        <div className="border-b border-border-subtle bg-surface px-4 py-3 md:hidden shadow-lg animate-fade-in">
-          <nav className="flex flex-col gap-1">
+        <Modal
+          title="Menu"
+          placement="top"
+          onClose={() => setMobileMenuOpen(false)}
+        >
+          <nav aria-label="Main" className="flex flex-col gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 to={item.href}
+                aria-current={item.active ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                   item.active
@@ -244,7 +231,7 @@ export const Navbar: React.FC = () => {
               </a>
             </div>
           </nav>
-        </div>
+        </Modal>
       )}
     </header>
   );
