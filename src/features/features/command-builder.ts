@@ -268,6 +268,27 @@ function getGeneratedForeignKeyName(field: FeatureField): string | null {
   return null;
 }
 
+/** Range errors shared by every numeric scalar type. */
+function validateNumericRange(field: { name: string; minimum?: number; maximum?: number }): string[] {
+  const errors: string[] = [];
+  if (field.minimum !== undefined && !Number.isFinite(field.minimum)) {
+    errors.push(`Field "${field.name}": minimum must be a valid number.`);
+  }
+  if (field.maximum !== undefined && !Number.isFinite(field.maximum)) {
+    errors.push(`Field "${field.name}": maximum must be a valid number.`);
+  }
+  if (
+    field.minimum !== undefined &&
+    field.maximum !== undefined &&
+    Number.isFinite(field.minimum) &&
+    Number.isFinite(field.maximum) &&
+    field.minimum > field.maximum
+  ) {
+    errors.push(`Field "${field.name}": minimum value cannot exceed maximum value.`);
+  }
+  return errors;
+}
+
 /**
  * Validates a single feature field against the Flatron CLI parser & normalizer rules
  * (field-parser.js, field-types.js, safe-generation.js), including duplicate checks
@@ -370,40 +391,12 @@ export function validateFeatureField(
             );
           }
         }
-        if (field.minimum !== undefined && !Number.isFinite(field.minimum)) {
-          errors.push(`Field "${field.name}": minimum must be a valid number.`);
-        }
-        if (field.maximum !== undefined && !Number.isFinite(field.maximum)) {
-          errors.push(`Field "${field.name}": maximum must be a valid number.`);
-        }
-        if (
-          field.minimum !== undefined &&
-          field.maximum !== undefined &&
-          Number.isFinite(field.minimum) &&
-          Number.isFinite(field.maximum) &&
-          field.minimum > field.maximum
-        ) {
-          errors.push(`Field "${field.name}": minimum value cannot exceed maximum value.`);
-        }
+        errors.push(...validateNumericRange(field));
         if (field.minLength !== undefined || field.maxLength !== undefined) {
           errors.push(`Field "${field.name}": string length constraints are not valid on decimal fields.`);
         }
       } else if (field.type === "int" || field.type === "long" || field.type === "double") {
-        if (field.minimum !== undefined && !Number.isFinite(field.minimum)) {
-          errors.push(`Field "${field.name}": minimum must be a valid number.`);
-        }
-        if (field.maximum !== undefined && !Number.isFinite(field.maximum)) {
-          errors.push(`Field "${field.name}": maximum must be a valid number.`);
-        }
-        if (
-          field.minimum !== undefined &&
-          field.maximum !== undefined &&
-          Number.isFinite(field.minimum) &&
-          Number.isFinite(field.maximum) &&
-          field.minimum > field.maximum
-        ) {
-          errors.push(`Field "${field.name}": minimum value cannot exceed maximum value.`);
-        }
+        errors.push(...validateNumericRange(field));
         if (field.minLength !== undefined || field.maxLength !== undefined) {
           errors.push(`Field "${field.name}": string length constraints are not valid on ${field.type} fields.`);
         }

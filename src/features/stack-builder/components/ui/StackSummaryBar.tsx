@@ -1,10 +1,30 @@
 import React from "react";
-import { generateStackSummary } from "../../capabilities";
+import { generateStackSummary, type SummaryChip } from "../../capabilities";
 import type { StackConfiguration } from "../../types";
 
 export interface StackSummaryBarProps {
   config: StackConfiguration;
 }
+
+const LabelledChips: React.FC<{ label: string; chips: SummaryChip[] }> = ({ label, chips }) =>
+  chips.length > 0 ? (
+    <div className="inline-flex flex-wrap items-center gap-1.5 pl-2 border-l border-border-subtle">
+      <span className="text-[11px] font-mono text-text-muted select-none">
+        {label}:
+      </span>
+      {chips.map((chip) => (
+        <span
+          key={chip.id}
+          className="inline-flex items-center gap-1 rounded-lg bg-surface-secondary border border-border-subtle px-2 py-0.5 font-mono text-xs text-text-secondary"
+        >
+          <span>{chip.label}</span>
+          {chip.detail ? (
+            <span className="text-text-muted text-[10px]">({chip.detail})</span>
+          ) : null}
+        </span>
+      ))}
+    </div>
+  ) : null;
 
 export const StackSummaryBar: React.FC<StackSummaryBarProps> = ({ config }) => {
   const chips = generateStackSummary(config);
@@ -31,44 +51,10 @@ export const StackSummaryBar: React.FC<StackSummaryBarProps> = ({ config }) => {
       ))}
 
       {/* Backend Group */}
-      {backendChips.length > 0 && (
-        <div className="inline-flex flex-wrap items-center gap-1.5 pl-2 border-l border-border-subtle">
-          <span className="text-[11px] font-mono text-text-muted select-none">
-            Backend:
-          </span>
-          {backendChips.map((chip) => (
-            <span
-              key={chip.id}
-              className="inline-flex items-center gap-1 rounded-lg bg-surface-secondary border border-border-subtle px-2 py-0.5 font-mono text-xs text-text-secondary"
-            >
-              <span>{chip.label}</span>
-              {chip.detail ? (
-                <span className="text-text-muted text-[10px]">({chip.detail})</span>
-              ) : null}
-            </span>
-          ))}
-        </div>
-      )}
+      <LabelledChips label="Backend" chips={backendChips} />
 
       {/* Frontend Group */}
-      {frontendChips.length > 0 && (
-        <div className="inline-flex flex-wrap items-center gap-1.5 pl-2 border-l border-border-subtle">
-          <span className="text-[11px] font-mono text-text-muted select-none">
-            Frontend:
-          </span>
-          {frontendChips.map((chip) => (
-            <span
-              key={chip.id}
-              className="inline-flex items-center gap-1 rounded-lg bg-surface-secondary border border-border-subtle px-2 py-0.5 font-mono text-xs text-text-secondary"
-            >
-              <span>{chip.label}</span>
-              {chip.detail ? (
-                <span className="text-text-muted text-[10px]">({chip.detail})</span>
-              ) : null}
-            </span>
-          ))}
-        </div>
-      )}
+      <LabelledChips label="Frontend" chips={frontendChips} />
 
       {/* Optional Features Group */}
       {advancedChips.length > 0 && (
