@@ -1,17 +1,23 @@
 import {
   type FeatureDefinition,
   type FeatureField,
+  type FeatureLabels,
   type RelationshipType,
   type DeleteBehavior,
   RESERVED_FEATURE_NAMES,
   SYSTEM_FIELD_NAMES,
   BANNED_FIELD_TOKENS,
 } from "./types";
+import {
+  formatShellArg,
+  quoteShellArg,
+  stripControlChars,
+  type Shell,
+} from "./shell";
 
 const VALID_CSHARP = /^[A-Za-z_][A-Za-z0-9]*$/;
 const VALID_TS = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const UNSAFE_FS_CHARS = /[<>:"|?*\\/]/;
-const SAFE_UNQUOTED_SHELL_TOKEN = /^[A-Za-z0-9._/@-]+$/;
 const BYTES_PER_MIB = 1024 * 1024;
 const DEFAULT_MEDIA_MAX_SIZE_MB = 5;
 
@@ -73,7 +79,8 @@ export const DEFAULT_FEATURE: FeatureDefinition = {
   mode: "fullstack",
   surface: "dashboard",
   featureType: "crud",
-  permissions: true,
+  // The CLI rejects --permissions until the Permissions module is installed.
+  permissions: false,
   localize: false,
   fields: DEFAULT_FEATURE_FIELDS,
 };
@@ -92,6 +99,7 @@ export interface FeatureValidationResult {
   warnings: string[];
   nameError?: string;
   pluralError?: string;
+  labelErrors: Partial<Record<keyof FeatureLabels, string>>;
   fieldErrors: Record<number, string[]>;
 }
 
@@ -103,62 +111,6 @@ function hasControlChars(value: string): boolean {
     }
   }
   return false;
-}
-
-/**
- * Strip ASCII control characters (newlines, carriage returns, NUL) so user-provided
- * text can never break out onto a new shell command line.
- */
-function sanitizeControlChars(value: string): string {
-  let result = "";
-  let prevWasControl = false;
-  for (let i = 0; i < value.length; i += 1) {
-    const code = value.charCodeAt(i);
-    if (code <= 0x1f || code === 0x7f) {
-      if (!prevWasControl) {
-        result += " ";
-        prevWasControl = true;
-      }
-    } else {
-      result += value[i];
-      prevWasControl = false;
-    }
-  }
-  return result.trim();
-}
-
-/**
- * Escape a value for safe placement inside a double-quoted shell argument
- * (POSIX sh/bash/zsh and PowerShell compatible for `, $, ", \).
- */
-export function escapeDoubleQuotedArg(value: string): string {
-  const sanitized = sanitizeControlChars(value);
-  const escaped = sanitized
-    .replace(/\\/g, "\\\\")
-    .replace(/"/g, '\\"')
-    .replace(/\$/g, "\\$")
-    .replace(/`/g, "\\`");
-  return `"${escaped}"`;
-}
-
-/**
- * Format an arbitrary user-controlled CLI argument safely for shell copy/paste.
- * Safe identifier-like tokens stay unquoted unless `alwaysQuote` is requested;
- * everything else is safely escaped inside double quotes.
- */
-export function formatShellArg(
-  value: string,
-  options?: { alwaysQuote?: boolean },
-): string {
-  const sanitized = sanitizeControlChars(value);
-  if (
-    !options?.alwaysQuote &&
-    sanitized.length > 0 &&
-    SAFE_UNQUOTED_SHELL_TOKEN.test(sanitized)
-  ) {
-    return sanitized;
-  }
-  return escapeDoubleQuotedArg(sanitized);
 }
 
 /**
@@ -275,6 +227,27 @@ export function validatePluralName(plural: string | undefined): {
   }
 
   return result;
+}
+
+const MAX_LABEL_LENGTH = 100;
+
+/**
+ * Labels are the only free text in a command. Quotes and backslashes cannot
+ * survive every shell and npm launcher intact, so they are refused, and the
+ * CLI reads a value starting with "-" as another flag.
+ */
+export function validateLabel(value: string): string | undefined {
+  const label = value.trim();
+  if (hasControlChars(label) || /["\\]/.test(label)) {
+    return "Labels cannot contain double quotes, backslashes or line breaks.";
+  }
+  if (label.startsWith("-")) {
+    return "Labels cannot start with a hyphen.";
+  }
+  if (label.length > MAX_LABEL_LENGTH) {
+    return `Labels are limited to ${MAX_LABEL_LENGTH} characters.`;
+  }
+  return undefined;
 }
 
 function getGeneratedForeignKeyName(field: FeatureField): string | null {
@@ -527,7 +500,7 @@ export function validateFeatureField(
 
       if (target && errors.length === 0) {
         warnings.push(
-          `Target entity "${target}" must already exist in .fullstack-app.json before running this command (create it first with: flatron create feature ${target}).`,
+          `Target entity "${target}" must already exist in .fullstack-app.json before running this command (create it first with: npx flatron create feature ${target}).`,
         );
       }
       break;
@@ -600,6 +573,29 @@ export function validateFeatureDefinition(feature: FeatureDefinition): FeatureVa
     errors.push(pluralResult.error);
   }
 
+  const labelErrors: FeatureValidationResult["labelErrors"] = {};
+  for (const [key, value] of Object.entries(feature.labels ?? {})) {
+    const error = value ? validateLabel(value) : undefined;
+    if (error) {
+      labelErrors[key as keyof FeatureLabels] = error;
+      if (!errors.includes(error)) errors.push(error);
+    }
+  }
+
+  if (feature.permissions) {
+    warnings.push(
+      'The Permissions module must be installed first (npx flatron create module permissions).',
+    );
+  }
+  if (
+    feature.mode !== "backend" &&
+    feature.fields?.some((field) => field.kind === "richText")
+  ) {
+    warnings.push(
+      'Rich text fields need the Rich Text module for their editor (npx flatron create module rich-text).',
+    );
+  }
+
   if (!Array.isArray(feature.fields) || feature.fields.length === 0) {
     errors.push("At least one field is required.");
   } else {
@@ -628,6 +624,7 @@ export function validateFeatureDefinition(feature: FeatureDefinition): FeatureVa
     warnings,
     nameError,
     pluralError,
+    labelErrors,
     fieldErrors,
   };
 }
@@ -637,7 +634,7 @@ export function validateFeatureDefinition(feature: FeatureDefinition): FeatureVa
  * Strictly adheres to Library field-parser.js formatFieldFlag implementation.
  */
 export function serializeFieldFlag(field: FeatureField): string {
-  const fieldName = sanitizeControlChars(field.name);
+  const fieldName = stripControlChars(field.name);
 
   switch (field.kind) {
     case "scalar": {
@@ -681,10 +678,10 @@ export function serializeFieldFlag(field: FeatureField): string {
 
     case "enum": {
       const parts: string[] = [fieldName, "enum"];
-      const enumName = sanitizeControlChars(field.enumName || "") || `${fieldName}Status`;
+      const enumName = stripControlChars(field.enumName || "") || `${fieldName}Status`;
       parts.push(`name=${enumName}`);
       const cleanValues = field.values
-        .map((v) => sanitizeControlChars(v))
+        .map((v) => stripControlChars(v))
         .filter(Boolean);
       parts.push(`values=${cleanValues.join("|")}`);
       parts.push(field.required ? "required" : "optional");
@@ -692,7 +689,7 @@ export function serializeFieldFlag(field: FeatureField): string {
     }
 
     case "relationship": {
-      const target = sanitizeControlChars(field.target || "") || "TargetEntity";
+      const target = stripControlChars(field.target || "") || "TargetEntity";
       const parts: string[] = [
         fieldName,
         "relationship",
@@ -708,7 +705,7 @@ export function serializeFieldFlag(field: FeatureField): string {
         parts.push(field.required === false ? "optional" : "required");
       }
 
-      const display = sanitizeControlChars(field.display || "") || "Name";
+      const display = stripControlChars(field.display || "") || "Name";
       parts.push(`display=${display}`);
 
       if (field.deleteBehavior) {
@@ -743,100 +740,83 @@ export function serializeFieldFlag(field: FeatureField): string {
   }
 }
 
+const MODE_FLAGS = {
+  fullstack: "--fullstack",
+  backend: "--backend-only",
+  frontend: "--frontend-only",
+};
+
+const LABEL_FLAGS = {
+  enSingular: "--label-en-singular",
+  enPlural: "--label-en-plural",
+  arSingular: "--label-ar-singular",
+  arPlural: "--label-ar-plural",
+} satisfies Record<keyof FeatureLabels, string>;
+
+/** The arguments passed to `flatron`, one array entry per argument. */
+export function buildFeatureCliArgs(feature: FeatureDefinition): string[] {
+  const isReadOnly = feature.featureType === "readonly";
+  const args = [stripControlChars(feature.name) || "MyFeature", "--yes"];
+
+  const plural = stripControlChars(feature.plural ?? "");
+  if (plural) args.push("--plural", plural);
+
+  args.push(MODE_FLAGS[feature.mode], "--surface", feature.surface);
+  if (isReadOnly) args.push("--type", "readonly");
+  args.push(feature.permissions ? "--permissions" : "--no-permissions");
+  if (feature.localize) args.push("--localize");
+
+  const { operations } = feature;
+  if (operations?.search === false) args.push("--no-search");
+  if (operations?.pagination === false) args.push("--no-pagination");
+  if (!isReadOnly) {
+    if (operations?.create === false) args.push("--no-create");
+    if (operations?.update === false) args.push("--no-update");
+    if (operations?.delete === false) args.push("--no-delete");
+    if (operations?.restore === false) args.push("--no-restore");
+  }
+
+  for (const [key, flag] of Object.entries(LABEL_FLAGS)) {
+    const label = stripControlChars(
+      feature.labels?.[key as keyof FeatureLabels] ?? "",
+    );
+    if (label) args.push(flag, label);
+  }
+
+  for (const field of feature.fields) {
+    args.push("--field", serializeFieldFlag(field));
+  }
+
+  if (feature.migration && feature.mode !== "frontend") args.push("--migration");
+  if (feature.dryRun) args.push("--dry-run");
+  return args;
+}
+
+/** Free text and field definitions are quoted even when they are one word. */
+const QUOTED_AFTER = new Set(["--field", ...Object.values(LABEL_FLAGS)]);
+
+const CREATE_FEATURE = "npx flatron create feature";
+
 /**
- * Generate full non-interactive CLI command string matching Library CLI flags.
+ * The non-interactive command for a feature, on one line because PowerShell
+ * and bash continue lines differently.
  */
 export function buildFeatureCliCommand(
   feature: FeatureDefinition,
-  options?: { multiline?: boolean },
+  shell: Shell = "bash",
 ): string {
-  const cleanFeatureName = sanitizeControlChars(feature.name || "") || "MyFeature";
-  const parts: string[] = [
-    "flatron",
-    "create",
-    "feature",
-    formatShellArg(cleanFeatureName),
-    "--yes",
-  ];
-
-  const cleanPlural = sanitizeControlChars(feature.plural || "");
-  if (cleanPlural) {
-    parts.push(`--plural ${formatShellArg(cleanPlural)}`);
-  }
-
-  if (feature.mode === "fullstack") {
-    parts.push("--fullstack");
-  } else if (feature.mode === "backend") {
-    parts.push("--backend-only");
-  } else if (feature.mode === "frontend") {
-    parts.push("--frontend-only");
-  }
-
-  if (feature.surface) {
-    parts.push(`--surface ${feature.surface}`);
-  }
-
-  if (feature.featureType === "readonly") {
-    parts.push("--type readonly");
-  }
-
-  if (feature.permissions === false) {
-    parts.push("--no-permissions");
-  } else if (feature.permissions === true) {
-    parts.push("--permissions");
-  }
-
-  if (feature.localize) {
-    parts.push("--localize");
-  }
-
-  // Feature operations flags
-  if (feature.operations) {
-    if (feature.operations.search === false) parts.push("--no-search");
-    if (feature.operations.pagination === false) parts.push("--no-pagination");
-    if (feature.featureType !== "readonly") {
-      if (feature.operations.create === false) parts.push("--no-create");
-      if (feature.operations.update === false) parts.push("--no-update");
-      if (feature.operations.delete === false) parts.push("--no-delete");
-      if (feature.operations.restore === false) parts.push("--no-restore");
-    }
-  }
-
-  // Feature label flags
-  if (feature.labels) {
-    if (feature.labels.enSingular) {
-      parts.push(`--label-en-singular ${formatShellArg(feature.labels.enSingular, { alwaysQuote: true })}`);
-    }
-    if (feature.labels.enPlural) {
-      parts.push(`--label-en-plural ${formatShellArg(feature.labels.enPlural, { alwaysQuote: true })}`);
-    }
-    if (feature.labels.arSingular) {
-      parts.push(`--label-ar-singular ${formatShellArg(feature.labels.arSingular, { alwaysQuote: true })}`);
-    }
-    if (feature.labels.arPlural) {
-      parts.push(`--label-ar-plural ${formatShellArg(feature.labels.arPlural, { alwaysQuote: true })}`);
-    }
-  }
-
-  const fieldFlags = feature.fields.map(
-    (field) => `--field ${formatShellArg(serializeFieldFlag(field), { alwaysQuote: true })}`,
+  const args = buildFeatureCliArgs(feature).map((arg, index, all) =>
+    QUOTED_AFTER.has(all[index - 1])
+      ? quoteShellArg(arg, shell)
+      : formatShellArg(arg, shell),
   );
-
-  if (options?.multiline) {
-    return [
-      parts.join(" "),
-      ...fieldFlags.map((flag) => `  ${flag}`),
-    ].join(" \\\n");
-  }
-
-  return [...parts, ...fieldFlags].join(" ");
+  return [CREATE_FEATURE, ...args].join(" ");
 }
 
-/**
- * Simple interactive command without pre-defined fields.
- */
-export function buildInteractiveFeatureCommand(featureName?: string): string {
-  const cleanName = sanitizeControlChars(featureName || "") || "MyFeature";
-  return `flatron create feature ${formatShellArg(cleanName)}`;
+/** The command that opens the CLI wizard instead of passing every choice. */
+export function buildInteractiveFeatureCommand(
+  featureName?: string,
+  shell: Shell = "bash",
+): string {
+  return `${CREATE_FEATURE} ${formatShellArg(featureName?.trim() || "MyFeature", shell)}`;
 }
-

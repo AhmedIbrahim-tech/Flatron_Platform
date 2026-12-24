@@ -5,11 +5,11 @@ import {
   buildInteractiveFeatureCommand,
   validateFeatureName,
   validateFieldName,
+  validateLabel,
   mbToBytes,
   normalizeMediaMaxSizeBytes,
-  formatShellArg,
-  escapeDoubleQuotedArg,
 } from "./command-builder";
+import { formatShellArg, quoteShellArg } from "./shell";
 import type { FeatureDefinition } from "./types";
 
 describe("Feature Command Builder", () => {
@@ -124,7 +124,7 @@ describe("Feature Command Builder", () => {
     };
 
     const cmd = buildFeatureCliCommand(feature);
-    expect(cmd).toContain("flatron create feature Product --yes");
+    expect(cmd).toContain("npx flatron create feature Product --yes");
     expect(cmd).toContain("--plural Products");
     expect(cmd).toContain("--fullstack");
     expect(cmd).toContain("--surface dashboard");
@@ -134,7 +134,7 @@ describe("Feature Command Builder", () => {
   });
 
   it("builds interactive feature command", () => {
-    expect(buildInteractiveFeatureCommand("Order")).toBe("flatron create feature Order");
+    expect(buildInteractiveFeatureCommand("Order")).toBe("npx flatron create feature Order");
   });
 
   // GOLDEN PARITY CASE C: Product CRUD feature with scalar and relationship fields
@@ -148,8 +148,6 @@ describe("Feature Command Builder", () => {
       permissions: true,
       localize: true,
       operations: {
-        list: true,
-        getById: true,
         create: true,
         update: true,
         delete: true,
@@ -195,7 +193,7 @@ describe("Feature Command Builder", () => {
 
     const cmd = buildFeatureCliCommand(feature);
     expect(cmd).toBe(
-      'flatron create feature Product --yes --plural Products --fullstack --surface dashboard --permissions --localize --no-restore --label-en-singular "Product" --label-en-plural "Products" --label-ar-singular "منتج" --label-ar-plural "منتجات" --field "Name:string:required:max=100:min=2" --field "Price:decimal:required:min=0" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name:delete=restrict"'
+      'npx flatron create feature Product --yes --plural Products --fullstack --surface dashboard --permissions --localize --no-restore --label-en-singular "Product" --label-en-plural "Products" --label-ar-singular "منتج" --label-ar-plural "منتجات" --field "Name:string:required:max=100:min=2" --field "Price:decimal:required:min=0" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name:delete=restrict"'
     );
   });
 
@@ -209,8 +207,6 @@ describe("Feature Command Builder", () => {
       permissions: false,
       localize: false,
       operations: {
-        list: true,
-        getById: true,
         create: false,
         update: false,
         delete: false,
@@ -494,58 +490,46 @@ describe("Feature Command Builder", () => {
       expect(cmd).toContain('--field "Body:richText:required"');
     });
 
-    it("11. safely escapes special shell characters across feature names, plurals, labels, fields, and interactive commands", () => {
-      expect(escapeDoubleQuotedArg('A "B" $C `D` \\E')).toBe('"A \\"B\\" \\$C \\`D\\` \\\\E"');
-      expect(formatShellArg("Product")).toBe("Product");
-      expect(formatShellArg("My Product; rm -rf /")).toBe('"My Product; rm -rf /"');
-      expect(formatShellArg("Line1\nLine2")).toBe('"Line1 Line2"');
+    it("11. quotes text so that neither bash nor PowerShell expands it", () => {
+      expect(formatShellArg("Product", "bash")).toBe("Product");
+      expect(formatShellArg("My Product; rm -rf /", "bash")).toBe('"My Product; rm -rf /"');
+      expect(formatShellArg("Line1\nLine2", "bash")).toBe('"Line1 Line2"');
+      expect(quoteShellArg("Draft|Active", "powershell")).toBe('"Draft|Active"');
 
-      const unsafeFeature: FeatureDefinition = {
-        name: 'Order $(whoami); "bad"',
-        plural: "Orders `id`",
-        mode: "fullstack",
-        surface: "both",
-        featureType: "crud",
-        permissions: true,
-        localize: false,
-        labels: {
-          enSingular: 'Item "Pro" $99',
-          enPlural: "Items\\All `now`",
-          arSingular: "عنصر\nجديد",
-        },
-        fields: [
-          {
-            kind: "enum",
-            name: "State",
-            enumName: 'State"$(x)',
-            values: ["Open", 'Closed"Now', "Wait$1"],
-            required: true,
-          },
-          {
-            kind: "relationship",
-            name: "Owner",
-            target: 'User"Bad',
-            relationshipType: "many-to-one",
-            required: false,
-            display: "Name$1",
-          },
-        ],
-      };
+      const unsafe = "It's $(whoami) `id`";
+      expect(quoteShellArg(unsafe, "bash")).toBe("'It'\\''s $(whoami) `id`'");
+      expect(quoteShellArg(unsafe, "powershell")).toBe("'It''s $(whoami) `id`'");
+    });
 
-      const cmd = buildFeatureCliCommand(unsafeFeature);
-      expect(cmd).not.toContain("\n");
-      expect(cmd).not.toContain("\r");
-      expect(cmd).toContain('flatron create feature "Order \\$(whoami); \\"bad\\"" --yes');
-      expect(cmd).toContain('--plural "Orders \\`id\\`"');
-      expect(cmd).toContain('--label-en-singular "Item \\"Pro\\" \\$99"');
-      expect(cmd).toContain('--label-en-plural "Items\\\\All \\`now\\`"');
+    it("12. keeps every argument on one line", () => {
+      const cmd = buildFeatureCliCommand(
+        baseFeature({
+          name: "Order\nnext",
+          labels: { enSingular: "Item\r\n$99", arSingular: "عنصر\nجديد" },
+        }),
+      );
+      expect(cmd).not.toMatch(/[\r\n]/);
+      expect(cmd).toContain("--label-en-singular 'Item $99'");
       expect(cmd).toContain('--label-ar-singular "عنصر جديد"');
-      expect(cmd).toContain('--field "State:enum:name=State\\"\\$(x):values=Open|Closed\\"Now|Wait\\$1:required"');
-      expect(cmd).toContain('--field "Owner:relationship:target=User\\"Bad:type=many-to-one:optional:display=Name\\$1"');
+      expect(buildInteractiveFeatureCommand("Order; $(id)\nnext")).toBe(
+        "npx flatron create feature 'Order; $(id) next'",
+      );
+    });
 
-      const interactive = buildInteractiveFeatureCommand('Order; $(id)\nnext');
-      expect(interactive).toBe('flatron create feature "Order; \\$(id) next"');
-      expect(interactive).not.toContain("\n");
+    it("13. emits --migration and --dry-run only when they apply", () => {
+      const cmd = buildFeatureCliCommand(baseFeature({ migration: true, dryRun: true }));
+      expect(cmd).toMatch(/ --migration --dry-run$/);
+      expect(
+        buildFeatureCliCommand(baseFeature({ mode: "frontend", migration: true })),
+      ).not.toContain("--migration");
+    });
+
+    it("14. rejects labels no shell can pass through unchanged", () => {
+      expect(validateLabel("O'Brien & Sons")).toBeUndefined();
+      expect(validateLabel("منتج جديد")).toBeUndefined();
+      for (const label of ['Say "hi"', "back\\slash", "-starts", "x".repeat(500)]) {
+        expect(validateLabel(label), label).toBeTypeOf("string");
+      }
     });
   });
 });

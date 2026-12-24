@@ -22,6 +22,7 @@ import type {
   MediaFieldConfig,
   RichTextFieldConfig,
 } from "../types";
+import { Modal } from "@/shared/components/ui/Modal";
 import { mbToBytes, validateFeatureField } from "../command-builder";
 
 const VALID_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9]*$/;
@@ -36,6 +37,14 @@ const SCALAR_TYPES: ScalarFieldType[] = [
   "Guid",
   "DateTime",
   "DateTimeOffset",
+];
+
+const FIELD_KINDS: { kind: FieldKind; label: string; icon: React.ReactNode }[] = [
+  { kind: "scalar", label: "Scalar", icon: <Type className="h-3.5 w-3.5" /> },
+  { kind: "enum", label: "Enum", icon: <ListOrdered className="h-3.5 w-3.5" /> },
+  { kind: "relationship", label: "Relation", icon: <Link2 className="h-3.5 w-3.5" /> },
+  { kind: "media", label: "Media", icon: <FileImage className="h-3.5 w-3.5" /> },
+  { kind: "richText", label: "Rich Text", icon: <AlignLeft className="h-3.5 w-3.5" /> },
 ];
 
 const RELATIONSHIP_TYPES: { value: RelationshipType; label: string; desc: string }[] = [
@@ -321,29 +330,13 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border-subtle bg-surface p-6 shadow-modal max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border-subtle pb-3.5">
-          <div>
-            <h2 className="font-heading text-base font-bold text-text-primary">
-              {initialField ? "Edit Field Definition" : "Add Feature Field"}
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Configure attribute data types, rules, and relationships.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-all cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      title={initialField ? "Edit Field Definition" : "Add Feature Field"}
+      description="Configure attribute data types, rules, and relationships."
+      onClose={onClose}
+    >
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger shadow-xs">
+          <div role="alert" className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger shadow-xs">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span className="font-sans">{error}</span>
           </div>
@@ -351,50 +344,54 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Field Kind Switcher */}
-          <div>
-            <label className="text-xs font-semibold text-text-secondary">Field Kind</label>
-            <div className="mt-1.5 grid grid-cols-5 gap-1.5">
-              {[
-                { k: "scalar", label: "Scalar", icon: <Type className="h-3.5 w-3.5" /> },
-                { k: "enum", label: "Enum", icon: <ListOrdered className="h-3.5 w-3.5" /> },
-                { k: "relationship", label: "Relation", icon: <Link2 className="h-3.5 w-3.5" /> },
-                { k: "media", label: "Media", icon: <FileImage className="h-3.5 w-3.5" /> },
-                { k: "richText", label: "Rich Text", icon: <AlignLeft className="h-3.5 w-3.5" /> },
-              ].map((item) => (
-                <button
-                  key={item.k}
-                  type="button"
-                  onClick={() => {
-                    setKind(item.k as FieldKind);
-                    setError(null);
-                  }}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                    kind === item.k
+          <fieldset>
+            <legend className="text-xs font-semibold text-text-secondary">Field Kind</legend>
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+              {FIELD_KINDS.map((item) => (
+                <label
+                  key={item.kind}
+                  className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-2.5 text-[11px] font-semibold transition-all has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+                    kind === item.kind
                       ? "border-accent/80 bg-accent-subtle text-text-primary shadow-xs ring-1 ring-accent/30"
-                      : "border-border-subtle bg-surface-secondary text-text-muted hover:text-text-primary hover:bg-surface-hover hover:border-border-hover"
+                      : "border-border-subtle bg-surface-secondary text-text-muted hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
                   }`}
                 >
-                  <span className={kind === item.k ? "text-accent" : "text-text-muted"}>
+                  <input
+                    type="radio"
+                    name="field-kind"
+                    value={item.kind}
+                    checked={kind === item.kind}
+                    onChange={() => {
+                      setKind(item.kind);
+                      setError(null);
+                    }}
+                    className="sr-only"
+                  />
+                  <span className={kind === item.kind ? "text-accent" : "text-text-muted"}>
                     {item.icon}
                   </span>
                   <span className="font-heading">{item.label}</span>
-                </button>
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Common: Name & Required */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-text-secondary">
+              <label htmlFor="field-field-name" className="text-xs font-semibold text-text-secondary">
                 Field Name (PascalCase) <span className="text-danger">*</span>
               </label>
               <input
+                id="field-field-name"
+                data-autofocus
+                spellCheck={false}
+                autoComplete="off"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Title, Price, Category"
-                className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none focus:bg-surface transition-all"
+                className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:bg-surface transition-all"
                 required
               />
             </div>
@@ -425,11 +422,12 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           {kind === "scalar" && (
             <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
               <div>
-                <label className="text-xs font-semibold text-text-secondary">Data Type</label>
+                <label htmlFor="field-data-type" className="text-xs font-semibold text-text-secondary">Data Type</label>
                 <select
+                  id="field-data-type"
                   value={scalarType}
                   onChange={(e) => setScalarType(e.target.value as ScalarFieldType)}
-                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none transition-all"
+                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 transition-all"
                 >
                   {SCALAR_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -442,8 +440,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {scalarType === "string" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-text-muted">Min Length</label>
+                    <label htmlFor="field-min-length" className="text-xs text-text-muted">Min Length</label>
                     <input
+                      id="field-min-length"
                       type="number"
                       value={minLength}
                       onChange={(e) => setMinLength(e.target.value)}
@@ -452,8 +451,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max Length</label>
+                    <label htmlFor="field-max-length" className="text-xs text-text-muted">Max Length</label>
                     <input
+                      id="field-max-length"
                       type="number"
                       value={maxLength}
                       onChange={(e) => setMaxLength(e.target.value)}
@@ -467,8 +467,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {scalarType === "decimal" && (
                 <div className="grid grid-cols-4 gap-2.5">
                   <div>
-                    <label className="text-xs text-text-muted">Min</label>
+                    <label htmlFor="field-min" className="text-xs text-text-muted">Min</label>
                     <input
+                      id="field-min"
                       type="number"
                       value={numericMin}
                       onChange={(e) => setNumericMin(e.target.value)}
@@ -477,8 +478,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max</label>
+                    <label htmlFor="field-max" className="text-xs text-text-muted">Max</label>
                     <input
+                      id="field-max"
                       type="number"
                       value={numericMax}
                       onChange={(e) => setNumericMax(e.target.value)}
@@ -487,8 +489,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Precision</label>
+                    <label htmlFor="field-precision" className="text-xs text-text-muted">Precision</label>
                     <input
+                      id="field-precision"
                       type="number"
                       value={precision}
                       onChange={(e) => setPrecision(e.target.value)}
@@ -497,8 +500,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Scale</label>
+                    <label htmlFor="field-scale" className="text-xs text-text-muted">Scale</label>
                     <input
+                      id="field-scale"
                       type="number"
                       value={scale}
                       onChange={(e) => setScale(e.target.value)}
@@ -512,8 +516,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {(scalarType === "int" || scalarType === "long" || scalarType === "double") && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-text-muted">Min Value</label>
+                    <label htmlFor="field-min-value" className="text-xs text-text-muted">Min Value</label>
                     <input
+                      id="field-min-value"
                       type="number"
                       value={numericMin}
                       onChange={(e) => setNumericMin(e.target.value)}
@@ -522,8 +527,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max Value</label>
+                    <label htmlFor="field-max-value" className="text-xs text-text-muted">Max Value</label>
                     <input
+                      id="field-max-value"
                       type="number"
                       value={numericMax}
                       onChange={(e) => setNumericMax(e.target.value)}
@@ -539,8 +545,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           {kind === "enum" && (
             <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
               <div>
-                <label className="text-xs font-semibold text-text-secondary">Enum Class Name</label>
+                <label htmlFor="field-enum-class-name" className="text-xs font-semibold text-text-secondary">Enum Class Name</label>
                 <input
+                  id="field-enum-class-name"
                   type="text"
                   value={enumName}
                   onChange={(e) => setEnumName(e.target.value)}
@@ -549,8 +556,8 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-text-secondary">Enum Values</label>
+              <div role="group" aria-label="Enum Values">
+                <span className="text-xs font-semibold text-text-secondary">Enum Values</span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {enumValues.map((val, idx) => (
                     <span
@@ -561,6 +568,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveEnumValue(idx)}
+                        aria-label={`Remove ${val}`}
                         className="text-text-muted hover:text-danger transition-colors cursor-pointer"
                       >
                         <X className="h-3 w-3" />
@@ -572,6 +580,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 <div className="mt-3 flex gap-2">
                   <input
                     type="text"
+                    aria-label="New enum value"
                     value={newValueInput}
                     onChange={(e) => setNewValueInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -600,8 +609,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Target Entity</label>
+                  <label htmlFor="field-target-entity" className="text-xs font-semibold text-text-secondary">Target Entity</label>
                   <input
+                    id="field-target-entity"
                     type="text"
                     value={targetEntity}
                     onChange={(e) => setTargetEntity(e.target.value)}
@@ -611,8 +621,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Display Property</label>
+                  <label htmlFor="field-display-property" className="text-xs font-semibold text-text-secondary">Display Property</label>
                   <input
+                    id="field-display-property"
                     type="text"
                     value={displayField}
                     onChange={(e) => setDisplayField(e.target.value)}
@@ -622,30 +633,37 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-text-secondary">Relationship Type</label>
+              <fieldset>
+                <legend className="text-xs font-semibold text-text-secondary">Relationship Type</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
                   {RELATIONSHIP_TYPES.map((rt) => (
-                    <button
+                    <label
                       key={rt.value}
-                      type="button"
-                      onClick={() => setRelType(rt.value)}
-                      className={`flex flex-col rounded-xl border p-2.5 text-left text-xs transition-all cursor-pointer ${
+                      className={`flex cursor-pointer flex-col rounded-xl border p-2.5 text-left text-xs transition-all has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
                         relType === rt.value
-                          ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
+                          ? "border-accent/80 bg-accent-subtle text-text-primary shadow-xs ring-1 ring-accent/30"
                           : "border-border-subtle bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover"
                       }`}
                     >
-                      <span className="font-bold text-text-primary font-heading">{rt.label}</span>
-                      <span className="text-[10px] text-text-muted font-mono">{rt.desc}</span>
-                    </button>
+                      <input
+                        type="radio"
+                        name="relationship-type"
+                        value={rt.value}
+                        checked={relType === rt.value}
+                        onChange={() => setRelType(rt.value)}
+                        className="sr-only"
+                      />
+                      <span className="font-heading font-bold text-text-primary">{rt.label}</span>
+                      <span className="font-mono text-[10px] text-text-muted">{rt.desc}</span>
+                    </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label className="text-xs font-semibold text-text-secondary">On Delete Behavior</label>
+                <label htmlFor="field-on-delete-behavior" className="text-xs font-semibold text-text-secondary">On Delete Behavior</label>
                 <select
+                  id="field-on-delete-behavior"
                   value={deleteBehavior}
                   onChange={(e) => setDeleteBehavior(e.target.value as DeleteBehavior)}
                   className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
@@ -664,8 +682,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Media Kind</label>
+                  <label htmlFor="field-media-kind" className="text-xs font-semibold text-text-secondary">Media Kind</label>
                   <select
+                    id="field-media-kind"
                     value={mediaKind}
                     onChange={(e) => setMediaKind(e.target.value as MediaKind)}
                     className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
@@ -675,8 +694,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Cardinality</label>
+                  <label htmlFor="field-cardinality" className="text-xs font-semibold text-text-secondary">Cardinality</label>
                   <select
+                    id="field-cardinality"
                     value={cardinality}
                     onChange={(e) => setCardinality(e.target.value as "single" | "multiple")}
                     className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
@@ -689,8 +709,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Max Size (MB)</label>
+                  <label htmlFor="field-max-size-mb" className="text-xs font-semibold text-text-secondary">Max Size (MB)</label>
                   <input
+                    id="field-max-size-mb"
                     type="number"
                     step="any"
                     min="0.01"
@@ -702,8 +723,9 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 </div>
                 {cardinality === "multiple" && (
                   <div>
-                    <label className="text-xs font-semibold text-text-secondary">Max Files Count</label>
+                    <label htmlFor="field-max-files-count" className="text-xs font-semibold text-text-secondary">Max Files Count</label>
                     <input
+                      id="field-max-files-count"
                       type="number"
                       value={maxFiles}
                       onChange={(e) => setMaxFiles(e.target.value)}
@@ -736,13 +758,12 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-accent-hover active:scale-[0.985] transition-all cursor-pointer"
+              className="rounded-xl bg-accent-solid px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-accent-solid-hover active:scale-[0.985] transition-all cursor-pointer"
             >
               {initialField ? "Update Field" : "Add Field"}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

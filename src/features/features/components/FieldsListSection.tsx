@@ -124,7 +124,7 @@ export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
           <button
             type="button"
             onClick={onAddField}
-            className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-accent-hover active:scale-[0.985] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg bg-accent-solid px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-accent-solid-hover active:scale-[0.985] transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Field</span>
@@ -171,7 +171,7 @@ export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
                         type="button"
                         onClick={() => onEditField(field, index)}
                         className="rounded-lg p-1.5 text-text-muted hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer"
-                        title="Edit field"
+                        aria-label={`Edit ${field.name}`}
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
@@ -179,7 +179,7 @@ export const FieldsListSection: React.FC<FieldsListSectionProps> = ({
                         type="button"
                         onClick={() => onRemoveField(index)}
                         className="rounded-lg p-1.5 text-text-muted hover:bg-danger/10 hover:text-danger transition-all cursor-pointer"
-                        title="Remove field"
+                        aria-label={`Remove ${field.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

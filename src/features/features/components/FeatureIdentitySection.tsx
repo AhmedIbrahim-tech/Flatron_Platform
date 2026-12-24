@@ -1,12 +1,45 @@
-import React from "react";
+import React, { useId } from "react";
 import { AlertOctagon, Globe, ShieldCheck, Workflow } from "lucide-react";
 import type {
+  FeatureLabels,
   FeatureMode,
+  FeatureOperations,
   FeatureSurface,
   FeatureCrudType,
   FeatureDefinition,
 } from "../types";
 import type { FeatureValidationResult } from "../command-builder";
+
+const LAYERS: { mode: FeatureMode; label: string; description: string }[] = [
+  { mode: "fullstack", label: "Full Stack", description: "API + UI Views" },
+  { mode: "backend", label: "Backend Only", description: "API & Database" },
+  { mode: "frontend", label: "Frontend Only", description: "Client Views" },
+];
+
+const OPERATIONS: {
+  key: keyof FeatureOperations;
+  label: string;
+  writes: boolean;
+}[] = [
+  { key: "search", label: "Search", writes: false },
+  { key: "pagination", label: "Pagination", writes: false },
+  { key: "create", label: "Create", writes: true },
+  { key: "update", label: "Update", writes: true },
+  { key: "delete", label: "Delete", writes: true },
+  { key: "restore", label: "Restore", writes: true },
+];
+
+const LABELS: {
+  key: keyof FeatureLabels;
+  label: string;
+  placeholder: string;
+  lang: "en" | "ar";
+}[] = [
+  { key: "enSingular", label: "English, singular", placeholder: "e.g. Product", lang: "en" },
+  { key: "enPlural", label: "English, plural", placeholder: "e.g. Products", lang: "en" },
+  { key: "arSingular", label: "Arabic, singular", placeholder: "منتج", lang: "ar" },
+  { key: "arPlural", label: "Arabic, plural", placeholder: "المنتجات", lang: "ar" },
+];
 
 interface FeatureIdentitySectionProps {
   feature: FeatureDefinition;
@@ -21,6 +54,14 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
 }) => {
   const nameError = validation?.nameError;
   const pluralError = validation?.pluralError;
+  const id = useId();
+  const isReadOnly = feature.featureType === "readonly";
+
+  const setOperation = (key: keyof FeatureOperations, enabled: boolean) =>
+    onChange({ operations: { ...feature.operations, [key]: enabled } });
+  const setLabel = (key: keyof FeatureLabels, value: string) =>
+    onChange({ labels: { ...feature.labels, [key]: value } });
+
   return (
     <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-xs">
       <div className="flex items-center gap-3 border-b border-border-subtle pb-3.5">
@@ -41,56 +82,64 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
         {/* Name and Plural */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold text-text-secondary">
+            <label htmlFor={`${id}-name`} className="text-xs font-semibold text-text-secondary">
               Entity Name (PascalCase) <span className="text-danger">*</span>
             </label>
             <input
+              id={`${id}-name`}
               type="text"
+              spellCheck={false}
+              autoComplete="off"
               value={feature.name}
               onChange={(e) => onChange({ name: e.target.value })}
               placeholder="e.g. Product, Order"
               aria-invalid={Boolean(nameError)}
-              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:outline-none focus:bg-surface transition-all ${
+              aria-describedby={`${id}-name-hint`}
+              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:bg-surface transition-all ${
                 nameError
                   ? "border-danger focus:border-danger focus:ring-danger/30"
                   : "border-border-subtle focus:border-accent focus:ring-accent/30"
               }`}
             />
             {nameError ? (
-              <p className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
+              <p id={`${id}-name-hint`} role="alert" className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
                 <AlertOctagon className="h-3 w-3 shrink-0" />
                 <span>{nameError}</span>
               </p>
             ) : (
-              <p className="mt-1.5 text-[11px] text-text-muted">
+              <p id={`${id}-name-hint`} className="mt-1.5 text-[11px] text-text-muted">
                 Used for C# domain model, repository, and TypeScript interfaces.
               </p>
             )}
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-text-secondary">
+            <label htmlFor={`${id}-plural`} className="text-xs font-semibold text-text-secondary">
               Plural Name (optional)
             </label>
             <input
+              id={`${id}-plural`}
               type="text"
+              spellCheck={false}
+              autoComplete="off"
               value={feature.plural || ""}
               onChange={(e) => onChange({ plural: e.target.value })}
               placeholder={feature.name ? `${feature.name}s` : "e.g. Products"}
               aria-invalid={Boolean(pluralError)}
-              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:outline-none focus:bg-surface transition-all ${
+              aria-describedby={`${id}-plural-hint`}
+              className={`mt-1.5 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:ring-2 focus:bg-surface transition-all ${
                 pluralError
                   ? "border-danger focus:border-danger focus:ring-danger/30"
                   : "border-border-subtle focus:border-accent focus:ring-accent/30"
               }`}
             />
             {pluralError ? (
-              <p className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
+              <p id={`${id}-plural-hint`} role="alert" className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
                 <AlertOctagon className="h-3 w-3 shrink-0" />
                 <span>{pluralError}</span>
               </p>
             ) : (
-              <p className="mt-1.5 text-[11px] text-text-muted">
+              <p id={`${id}-plural-hint`} className="mt-1.5 text-[11px] text-text-muted">
                 Used in API endpoints, route segments, and database tables.
               </p>
             )}
@@ -98,59 +147,51 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
         </div>
 
         {/* Target Layer */}
-        <div>
-          <label className="text-xs font-semibold text-text-secondary">
+        <fieldset>
+          <legend className="text-xs font-semibold text-text-secondary">
             Scaffolding Layer
-          </label>
-          <div className="mt-1.5 grid grid-cols-3 gap-2.5">
-            {[
-              {
-                id: "fullstack",
-                label: "Full Stack",
-                desc: "API + UI Views",
-              },
-              {
-                id: "backend",
-                label: "Backend Only",
-                desc: "CQRS & Database",
-              },
-              {
-                id: "frontend",
-                label: "Frontend Only",
-                desc: "Client Views",
-              },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChange({ mode: item.id as FeatureMode })}
-                className={`flex flex-col rounded-xl border p-3 text-left transition-all cursor-pointer ${
-                  feature.mode === item.id
-                    ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
+          </legend>
+          <div className="mt-1.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {LAYERS.map((layer) => (
+              <label
+                key={layer.mode}
+                className={`flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-all has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+                  feature.mode === layer.mode
+                    ? "border-accent/80 bg-accent-subtle text-text-primary shadow-xs ring-1 ring-accent/30"
                     : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
                 }`}
               >
-                <span className="text-xs font-bold text-text-primary font-heading">
-                  {item.label}
+                <input
+                  type="radio"
+                  name={`${id}-layer`}
+                  value={layer.mode}
+                  checked={feature.mode === layer.mode}
+                  onChange={() => onChange({ mode: layer.mode })}
+                  className="sr-only"
+                />
+                <span className="font-heading text-xs font-bold text-text-primary">
+                  {layer.label}
                 </span>
-                <span className="mt-0.5 text-[10px] text-text-muted font-mono">
-                  {item.desc}
+                <span className="mt-0.5 font-mono text-[10px] text-text-muted">
+                  {layer.description}
                 </span>
-              </button>
+              </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         {/* Surface & Type */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold text-text-secondary">
+            <label htmlFor={`${id}-surface`} className="text-xs font-semibold text-text-secondary">
               Frontend Surface
             </label>
             <select
+              id={`${id}-surface`}
+              disabled={feature.mode === "backend"}
               value={feature.surface}
               onChange={(e) => onChange({ surface: e.target.value as FeatureSurface })}
-              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none transition-all"
+              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="dashboard">Dashboard shell (--surface dashboard)</option>
               <option value="public">Public site (--surface public)</option>
@@ -159,13 +200,14 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-text-secondary">
+            <label htmlFor={`${id}-type`} className="text-xs font-semibold text-text-secondary">
               Operations Template
             </label>
             <select
+              id={`${id}-type`}
               value={feature.featureType}
               onChange={(e) => onChange({ featureType: e.target.value as FeatureCrudType })}
-              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none transition-all"
+              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 transition-all"
             >
               <option value="crud">Full CRUD (Create, Read, Update, Delete)</option>
               <option value="readonly">Read-Only (List &amp; Details)</option>
@@ -173,11 +215,125 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           </div>
         </div>
 
+        <fieldset className="border-t border-border-subtle pt-4">
+          <legend className="sr-only">Included operations</legend>
+          <span aria-hidden="true" className="text-xs font-semibold text-text-secondary">
+            Included Operations
+          </span>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+            {OPERATIONS.map(({ key, label, writes }) => {
+              const unavailable = writes && isReadOnly;
+              return (
+                <label
+                  key={key}
+                  className={`flex items-center gap-2 text-xs ${
+                    unavailable
+                      ? "cursor-not-allowed text-text-muted"
+                      : "cursor-pointer text-text-primary"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={!unavailable && feature.operations?.[key] !== false}
+                    disabled={unavailable}
+                    onChange={(e) => setOperation(key, e.target.checked)}
+                    className="h-4 w-4 accent-accent"
+                  />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-text-muted">
+            {isReadOnly
+              ? "Read-only features always list records and show their details."
+              : "Listing records and showing their details are always included."}
+          </p>
+        </fieldset>
+
+        <fieldset className="border-t border-border-subtle pt-4">
+          <legend className="sr-only">Display labels</legend>
+          <span aria-hidden="true" className="text-xs font-semibold text-text-secondary">
+            Display Labels (optional)
+          </span>
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {LABELS.map(({ key, label, placeholder, lang }) => {
+              const error = validation?.labelErrors[key];
+              return (
+                <div key={key}>
+                  <label htmlFor={`${id}-${key}`} className="text-[11px] text-text-secondary">
+                    {label}
+                  </label>
+                  <input
+                    id={`${id}-${key}`}
+                    type="text"
+                    lang={lang}
+                    dir={lang === "ar" ? "rtl" : "ltr"}
+                    value={feature.labels?.[key] ?? ""}
+                    onChange={(e) => setLabel(key, e.target.value)}
+                    placeholder={placeholder}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${id}-${key}-error` : undefined}
+                    className={`mt-1 w-full rounded-lg border bg-surface-secondary px-3.5 py-2 text-xs text-text-primary placeholder:text-text-muted transition-all ${
+                      error ? "border-danger" : "border-border-subtle focus:border-accent"
+                    }`}
+                  />
+                  {error && (
+                    <p id={`${id}-${key}-error`} role="alert" className="mt-1 text-[11px] text-danger">
+                      {error}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className="border-t border-border-subtle pt-4">
+          <legend className="sr-only">Command options</legend>
+          <span aria-hidden="true" className="text-xs font-semibold text-text-secondary">
+            Command Options
+          </span>
+          <div className="mt-2 space-y-2">
+            <label
+              className={`flex items-start gap-2 text-xs ${
+                feature.mode === "frontend"
+                  ? "cursor-not-allowed text-text-muted"
+                  : "cursor-pointer text-text-primary"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={feature.mode !== "frontend" && Boolean(feature.migration)}
+                disabled={feature.mode === "frontend"}
+                onChange={(e) => onChange({ migration: e.target.checked })}
+                className="mt-0.5 h-4 w-4 accent-accent"
+              />
+              <span>
+                Create the EF Core migration{" "}
+                <span className="font-mono text-[11px] text-text-muted">--migration</span>
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-2 text-xs text-text-primary">
+              <input
+                type="checkbox"
+                checked={Boolean(feature.dryRun)}
+                onChange={(e) => onChange({ dryRun: e.target.checked })}
+                className="mt-0.5 h-4 w-4 accent-accent"
+              />
+              <span>
+                Preview the files without writing them{" "}
+                <span className="font-mono text-[11px] text-text-muted">--dry-run</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
         {/* Module Flags Integration */}
-        <div className="border-t border-border-subtle pt-4">
-          <label className="text-xs font-semibold text-text-secondary">
+        <div role="group" aria-label="Module hooks" className="border-t border-border-subtle pt-4">
+          <span className="text-xs font-semibold text-text-secondary">
             Cross-Cutting Module Hooks
-          </label>
+          </span>
           <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-secondary p-3 text-xs text-text-secondary cursor-pointer hover:border-border-hover hover:bg-surface-hover transition-all">
               <input
@@ -192,7 +348,7 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
                   <span>Register Permissions</span>
                 </div>
                 <div className="text-[11px] text-text-muted mt-0.5">
-                  Scaffolds policy constants, role checks, and endpoint authorization.
+                  Protects the generated endpoints. Needs the Permissions module.
                 </div>
               </div>
             </label>
