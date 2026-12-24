@@ -104,7 +104,6 @@ describe("Feature Command Builder", () => {
       surface: "dashboard",
       featureType: "crud",
       permissions: true,
-      localize: false,
       fields: [
         {
           kind: "scalar",
@@ -146,7 +145,6 @@ describe("Feature Command Builder", () => {
       surface: "dashboard",
       featureType: "crud",
       permissions: true,
-      localize: true,
       operations: {
         create: true,
         update: true,
@@ -193,7 +191,7 @@ describe("Feature Command Builder", () => {
 
     const cmd = buildFeatureCliCommand(feature);
     expect(cmd).toBe(
-      'npx flatron create feature Product --yes --plural Products --fullstack --surface dashboard --permissions --localize --no-restore --label-en-singular "Product" --label-en-plural "Products" --label-ar-singular "منتج" --label-ar-plural "منتجات" --field "Name:string:required:max=100:min=2" --field "Price:decimal:required:min=0" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name:delete=restrict"'
+      'npx flatron create feature Product --yes --plural Products --fullstack --surface dashboard --permissions --no-restore --label-en-singular "Product" --label-en-plural "Products" --label-ar-singular "منتج" --label-ar-plural "منتجات" --field "Name:string:required:max=100:min=2" --field "Price:decimal:required:min=0" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name:delete=restrict"'
     );
   });
 
@@ -205,7 +203,6 @@ describe("Feature Command Builder", () => {
       surface: "public",
       featureType: "readonly",
       permissions: false,
-      localize: false,
       operations: {
         create: false,
         update: false,
@@ -268,7 +265,6 @@ describe("Feature Command Builder", () => {
       surface: "dashboard",
       featureType: "crud",
       permissions: true,
-      localize: false,
       fields: [
         {
           kind: "scalar",

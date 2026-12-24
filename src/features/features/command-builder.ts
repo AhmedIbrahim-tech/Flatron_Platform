@@ -81,7 +81,6 @@ export const DEFAULT_FEATURE: FeatureDefinition = {
   featureType: "crud",
   // The CLI rejects --permissions until the Permissions module is installed.
   permissions: false,
-  localize: false,
   fields: DEFAULT_FEATURE_FIELDS,
 };
 
@@ -554,7 +553,10 @@ export function validateFeatureField(
  * Validates the complete FeatureDefinition against the Flatron CLI contract
  * (feature.config.js, safe-generation.js, field-parser.js, field-types.js).
  */
-export function validateFeatureDefinition(feature: FeatureDefinition): FeatureValidationResult {
+export function validateFeatureDefinition(
+  feature: FeatureDefinition,
+  { projectHasAuth = false }: { projectHasAuth?: boolean } = {},
+): FeatureValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const fieldErrors: Record<number, string[]> = {};
@@ -585,6 +587,11 @@ export function validateFeatureDefinition(feature: FeatureDefinition): FeatureVa
   if (feature.permissions) {
     warnings.push(
       'The Permissions module must be installed first (npx flatron create module permissions).',
+    );
+  }
+  if (projectHasAuth && feature.surface !== "dashboard" && feature.mode !== "frontend") {
+    warnings.push(
+      "The API still requires sign-in, so visitors cannot load the public pages. To make this data public, add [AllowAnonymous] (or .AllowAnonymous()) to the feature's Search and ById endpoints.",
     );
   }
   if (
@@ -764,7 +771,6 @@ export function buildFeatureCliArgs(feature: FeatureDefinition): string[] {
   args.push(MODE_FLAGS[feature.mode], "--surface", feature.surface);
   if (isReadOnly) args.push("--type", "readonly");
   args.push(feature.permissions ? "--permissions" : "--no-permissions");
-  if (feature.localize) args.push("--localize");
 
   const { operations } = feature;
   if (operations?.search === false) args.push("--no-search");

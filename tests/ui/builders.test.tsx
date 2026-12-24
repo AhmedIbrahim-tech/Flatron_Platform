@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "../support/dom";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -140,5 +140,28 @@ describe("modal", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Name" }));
     dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("feature builder public pages", () => {
+  it("warns that the API needs sign-in only when the project has authentication", async () => {
+    const user = userEvent.setup();
+    render(<FeatureBuilder />, { wrapper: MemoryRouter });
+    const warning = () => screen.queryByText(/visitors cannot load the public pages/);
+
+    expect(warning()).toBeNull();
+    const surface = screen.getByRole("combobox", { name: /surface/i });
+    for (const value of ["public", "both"]) {
+      await user.selectOptions(surface, value);
+      expect(warning()).not.toBeNull();
+    }
+
+    await user.click(screen.getByRole("radio", { name: /Frontend Only/ }));
+    expect(warning()).toBeNull();
+    await user.click(screen.getByRole("radio", { name: /Full Stack/ }));
+    expect(warning()).not.toBeNull();
+
+    act(() => store().setBackendAuth("None"));
+    expect(warning()).toBeNull();
   });
 });

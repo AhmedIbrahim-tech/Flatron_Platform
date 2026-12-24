@@ -104,7 +104,6 @@ export interface FeatureDefinition {
   operations?: Partial<FeatureOperations>;
   labels?: FeatureLabels;
   permissions: boolean;
-  localize: boolean;
   /** Also create the EF Core migration. */
   migration?: boolean;
   /** Print the planned files without writing them. */

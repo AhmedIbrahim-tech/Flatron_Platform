@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
 import type { FeatureDefinition, FeatureField } from "../types";
 import { DEFAULT_FEATURE, validateFeatureDefinition } from "../command-builder";
 import { FeatureIdentitySection } from "./FeatureIdentitySection";
@@ -12,7 +13,14 @@ export const FeatureBuilder: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
 
-  const validation = useMemo(() => validateFeatureDefinition(feature), [feature]);
+  // The feature is added to the stack configured in the Stack Builder.
+  const projectHasAuth = useStackBuilderStore(
+    ({ config }) => config.projectType !== "frontend" && config.backend.auth !== "None",
+  );
+  const validation = useMemo(
+    () => validateFeatureDefinition(feature, { projectHasAuth }),
+    [feature, projectHasAuth],
+  );
 
   const handleUpdateIdentity = (updated: Partial<FeatureDefinition>) => {
     setFeature((prev) => ({ ...prev, ...updated }));

@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { AlertOctagon, Globe, ShieldCheck, Workflow } from "lucide-react";
+import { AlertOctagon, ShieldCheck, Workflow } from "lucide-react";
 import type {
   FeatureLabels,
   FeatureMode,
@@ -334,7 +334,7 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           <span className="text-xs font-semibold text-text-secondary">
             Cross-Cutting Module Hooks
           </span>
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-2.5">
             <label className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-secondary p-3 text-xs text-text-secondary cursor-pointer hover:border-border-hover hover:bg-surface-hover transition-all">
               <input
                 type="checkbox"
@@ -349,24 +349,6 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
                 </div>
                 <div className="text-[11px] text-text-muted mt-0.5">
                   Protects the generated endpoints. Needs the Permissions module.
-                </div>
-              </div>
-            </label>
-
-            <label className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-secondary p-3 text-xs text-text-secondary cursor-pointer hover:border-border-hover hover:bg-surface-hover transition-all">
-              <input
-                type="checkbox"
-                checked={feature.localize}
-                onChange={(e) => onChange({ localize: e.target.checked })}
-                className="mt-0.5 h-4 w-4 rounded border-border-main text-accent focus:ring-accent/30 accent-accent"
-              />
-              <div>
-                <div className="font-bold text-text-primary flex items-center gap-1.5 font-heading">
-                  <Globe className="h-4 w-4 text-info" />
-                  <span>Localization Support</span>
-                </div>
-                <div className="text-[11px] text-text-muted mt-0.5">
-                  Scaffolds i18n translation resource keys and localized UI views.
                 </div>
               </div>
             </label>

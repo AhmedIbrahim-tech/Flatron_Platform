@@ -56,8 +56,8 @@ export const FeatureBuilderDocPage: React.FC = () => {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl border border-border-subtle bg-surface p-4">
-              <div className="font-heading font-bold text-text-primary mb-1">Target Surface</div>
-              <div className="text-text-muted">Full-stack (both), Backend-only, or Frontend-only views.</div>
+              <div className="font-heading font-bold text-text-primary mb-1">Layers &amp; Surface</div>
+              <div className="text-text-muted">Full-stack, backend-only or frontend-only, with dashboard pages, public pages or both. When the project has authentication, the API still requires sign-in for public pages until you add <code className="font-mono text-accent">[AllowAnonymous]</code> to the Search and ById endpoints.</div>
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-4">
               <div className="font-heading font-bold text-text-primary mb-1">Feature Type &amp; CRUD</div>
