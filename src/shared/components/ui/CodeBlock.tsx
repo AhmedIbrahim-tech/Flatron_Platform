@@ -2,7 +2,7 @@ import React, { type ReactNode } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
 import { useCopy } from "@/shared/hooks/useCopy";
 
-export interface CodeBlockProps {
+interface CodeBlockProps {
   code: string;
   language?: string;
   filename?: string;

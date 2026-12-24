@@ -4,7 +4,7 @@ import { isPresetActive } from "../../capabilities";
 import type { StackConfiguration } from "../../types";
 import { Sparkles } from "lucide-react";
 
-export interface PresetBarProps {
+interface PresetBarProps {
   config: StackConfiguration;
   onSelectPreset: (presetId: string) => void;
 }

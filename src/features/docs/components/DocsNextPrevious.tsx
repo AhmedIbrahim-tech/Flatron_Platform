@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { DocNavigationLink } from "../types";
 
-export interface DocsNextPreviousProps {
+interface DocsNextPreviousProps {
   previous?: DocNavigationLink;
   next?: DocNavigationLink;
 }

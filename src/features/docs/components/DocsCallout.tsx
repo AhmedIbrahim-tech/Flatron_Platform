@@ -1,7 +1,7 @@
 import React, { type ReactNode } from "react";
 import { Info, Lightbulb, AlertTriangle } from "lucide-react";
 
-export interface DocsCalloutProps {
+interface DocsCalloutProps {
   type?: "note" | "tip" | "warning";
   title?: string;
   children: ReactNode;

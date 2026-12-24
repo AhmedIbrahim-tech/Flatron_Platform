@@ -2,7 +2,7 @@ import React from "react";
 import { generateStackSummary, type SummaryChip } from "../../capabilities";
 import type { StackConfiguration } from "../../types";
 
-export interface StackSummaryBarProps {
+interface StackSummaryBarProps {
   config: StackConfiguration;
 }
 

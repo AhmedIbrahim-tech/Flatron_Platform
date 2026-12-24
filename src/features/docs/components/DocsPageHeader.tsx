@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge } from "@/shared/components/ui/Badge";
 
-export interface DocsPageHeaderProps {
+interface DocsPageHeaderProps {
   title: string;
   description: string;
   section: string;

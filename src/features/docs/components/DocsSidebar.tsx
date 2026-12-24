@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { DOC_SECTIONS } from "../docs-data";
 import { BookOpen, Search, Sparkles } from "lucide-react";
 
-export interface DocsSidebarProps {
+interface DocsSidebarProps {
   onItemClick?: () => void;
   onSearch: () => void;
 }

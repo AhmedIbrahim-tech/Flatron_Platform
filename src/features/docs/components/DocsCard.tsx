@@ -2,7 +2,7 @@ import React, { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-export interface DocsCardProps {
+interface DocsCardProps {
   title: string;
   description: string;
   href: string;

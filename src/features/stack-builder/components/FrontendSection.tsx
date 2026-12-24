@@ -28,7 +28,7 @@ import type {
   ProjectType,
 } from "../types";
 
-export interface FrontendSectionProps {
+interface FrontendSectionProps {
   config: StackConfiguration;
   expanded: boolean;
   onToggle: () => void;

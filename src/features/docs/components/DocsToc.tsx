@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import type { DocTocItem } from "../types";
 import { ListTree } from "lucide-react";
 
-export interface DocsTocProps {
+interface DocsTocProps {
   items: DocTocItem[];
 }
 

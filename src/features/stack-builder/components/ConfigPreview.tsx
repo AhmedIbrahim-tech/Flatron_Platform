@@ -6,7 +6,7 @@ import { buildManifestJson, isApiPresentation } from "../capabilities";
 import { downloadManifest } from "../download-manifest";
 import type { StackConfiguration } from "../types";
 
-export interface ConfigPreviewProps {
+interface ConfigPreviewProps {
   config: StackConfiguration;
 }
 

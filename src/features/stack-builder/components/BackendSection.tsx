@@ -39,7 +39,7 @@ import type {
   ProjectType,
 } from "../types";
 
-export interface BackendSectionProps {
+interface BackendSectionProps {
   config: StackConfiguration;
   expanded: boolean;
   onToggle: () => void;

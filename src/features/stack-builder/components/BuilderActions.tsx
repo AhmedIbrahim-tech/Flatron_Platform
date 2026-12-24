@@ -5,7 +5,7 @@ import { buildCliCommand } from "../capabilities";
 import { downloadManifest } from "../download-manifest";
 import type { StackConfiguration, ValidationResult } from "../types";
 
-export interface BuilderActionsProps {
+interface BuilderActionsProps {
   config: StackConfiguration;
   validation: ValidationResult;
 }

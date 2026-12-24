@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import type { OptionDefinition } from "../../capabilities";
 import type { StackConfiguration } from "../../types";
 
-export interface OptionGroupProps<T extends string> {
+interface OptionGroupProps<T extends string> {
   label: string;
   options: OptionDefinition<T>[];
   value: T;

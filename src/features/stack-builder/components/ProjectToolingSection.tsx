@@ -4,7 +4,7 @@ import { CollapsibleSection, OptionGroup } from "./ui";
 import { PACKAGE_MANAGERS } from "../capabilities";
 import type { StackConfiguration, PackageManager } from "../types";
 
-export interface ProjectToolingSectionProps {
+interface ProjectToolingSectionProps {
   config: StackConfiguration;
   expanded: boolean;
   onToggle: () => void;

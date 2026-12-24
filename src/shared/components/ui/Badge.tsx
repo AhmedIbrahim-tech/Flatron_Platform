@@ -1,6 +1,6 @@
 import React from "react";
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: "default" | "accent" | "info" | "emerald" | "amber" | "danger" | "zinc" | "outline";
   size?: "sm" | "md";
   dot?: boolean;

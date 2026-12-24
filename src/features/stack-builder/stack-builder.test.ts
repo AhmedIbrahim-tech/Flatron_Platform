@@ -1,12 +1,4 @@
 import { describe, it, expect } from "vitest";
-import {
-  DOTNET_VERSIONS,
-  DEFAULT_DOTNET_VERSION,
-  SUPPORTED_DOTNET_VERSIONS,
-  getDotnetDisplay,
-  getDotnetTargetFramework,
-  isValidDotnetVersion,
-} from "./dotnet-versions";
 import { STACK_PRESETS, getPresetConfig } from "./presets";
 import {
   validateFrontendStack,
@@ -15,7 +7,7 @@ import {
   ANGULAR_AUTH_REQUIRES_NGRX,
   isPresetActive,
   reconcileFrontendOnFrameworkChange,
-  reconcileCompleteStack,
+  reconcileStack,
   buildCliCommand,
   generateStackSummary,
   buildManifestJson,
@@ -25,14 +17,6 @@ import {
 import type { StackConfiguration } from "./types";
 
 describe(".NET Runtime Version & Builder Stack Tests", () => {
-  it("1. Runtime is fixed to .NET 10", () => {
-    expect(DEFAULT_DOTNET_VERSION).toBe("10");
-    expect(DOTNET_VERSIONS["10"].isDefault).toBe(true);
-    expect(SUPPORTED_DOTNET_VERSIONS).toEqual(["10"]);
-    expect(getDotnetDisplay()).toBe(".NET 10");
-    expect(getDotnetTargetFramework()).toBe("net10.0");
-  });
-
   it("2. Presets use .NET 10 by default", () => {
     const presetIds = Object.keys(STACK_PRESETS);
     for (const id of presetIds) {
@@ -82,9 +66,7 @@ describe(".NET Runtime Version & Builder Stack Tests", () => {
       expect(validation.errors).toHaveLength(0);
 
       if (presetConfig.projectType !== "frontend") {
-        expect(isValidDotnetVersion(presetConfig.backend.dotnetVersion)).toBe(
-          true,
-        );
+        expect(presetConfig.backend.dotnetVersion).toBe("10");
       }
 
       if (presetConfig.projectType !== "backend") {
@@ -271,7 +253,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     expect(validateCompleteStack(config).errors).toEqual([
       ANGULAR_AUTH_REQUIRES_NGRX,
     ]);
-    expect(reconcileCompleteStack(config).frontend.state).toBe("NgRx");
+    expect(reconcileStack(config).config.frontend.state).toBe("NgRx");
 
     config.backend.auth = "None";
 
@@ -410,11 +392,11 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
 
       fullstackConfig.backend.presentation = "Controllers";
       expect(validateCompleteStack(fullstackConfig).isValid).toBe(true);
-      expect(reconcileCompleteStack(fullstackConfig).backend.presentation).toBe("Controllers");
+      expect(reconcileStack(fullstackConfig).config.backend.presentation).toBe("Controllers");
 
       fullstackConfig.backend.presentation = "Minimal API";
       expect(validateCompleteStack(fullstackConfig).isValid).toBe(true);
-      expect(reconcileCompleteStack(fullstackConfig).backend.presentation).toBe("Minimal API");
+      expect(reconcileStack(fullstackConfig).config.backend.presentation).toBe("Minimal API");
 
       fullstackConfig.backend.presentation = "MVC";
       const mvcResult = validateCompleteStack(fullstackConfig);
@@ -422,7 +404,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(mvcResult.errors.some((e) =>
         e.includes("Full Stack mode only supports Web API (Controllers or Minimal API). Cannot use with backend type \"mvc\".")
       )).toBe(true);
-      expect(reconcileCompleteStack(fullstackConfig).backend.presentation).toBe("Controllers");
+      expect(reconcileStack(fullstackConfig).config.backend.presentation).toBe("Controllers");
 
       fullstackConfig.backend.presentation = "Razor Pages";
       const razorResult = validateCompleteStack(fullstackConfig);
@@ -430,7 +412,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(razorResult.errors.some((e) =>
         e.includes("Full Stack mode only supports Web API (Controllers or Minimal API). Cannot use with backend type \"razor-pages\".")
       )).toBe(true);
-      expect(reconcileCompleteStack(fullstackConfig).backend.presentation).toBe("Controllers");
+      expect(reconcileStack(fullstackConfig).config.backend.presentation).toBe("Controllers");
     });
 
     it("4. Generated CLI values match Library syntax across all 4 presentations", () => {

@@ -179,12 +179,3 @@ export function buildArchitectureTree(config: StackConfiguration): TreeNode {
     file("README.md"),
   ]);
 }
-
-export function listTreePaths(root: TreeNode): string[] {
-  const walk = (node: TreeNode, prefix: string): string[] =>
-    (node.children ?? []).flatMap((child) => {
-      const path = `${prefix}${child.name}`;
-      return [path, ...walk(child, `${path}/`)];
-    });
-  return walk(root, "");
-}

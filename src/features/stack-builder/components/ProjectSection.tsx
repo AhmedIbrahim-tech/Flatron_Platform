@@ -4,7 +4,7 @@ import { CollapsibleSection, OptionGroup } from "./ui";
 import { PROJECT_MODES } from "../capabilities";
 import type { ProjectType, StackConfiguration, ValidationResult } from "../types";
 
-export interface ProjectSectionProps {
+interface ProjectSectionProps {
   config: StackConfiguration;
   validation: ValidationResult;
   expanded: boolean;

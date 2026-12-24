@@ -1,7 +1,7 @@
 import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-export interface ModalProps {
+interface ModalProps {
   title: string;
   description?: string;
   hideHeader?: boolean;

@@ -2,11 +2,11 @@ import type { ProjectManifest } from "@/features/stack-builder/capabilities";
 import { CLI_MODULES } from "./modules-data";
 import type { ModuleCompatibilityStatus, ModuleId } from "./types";
 
-export type ModuleHost = Pick<ProjectManifest, "backend" | "frontend"> & {
+type ModuleHost = Pick<ProjectManifest, "backend" | "frontend"> & {
   modules?: Partial<ProjectManifest["modules"]>;
 };
 
-export function resolveModuleInstallOrder(id: ModuleId): ModuleId[] {
+function resolveModuleInstallOrder(id: ModuleId): ModuleId[] {
   const ordered: ModuleId[] = [];
   const visit = (current: ModuleId) => {
     if (ordered.includes(current)) return;

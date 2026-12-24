@@ -77,7 +77,7 @@ function hasAsciiControlChar(value: string): boolean {
   return false;
 }
 
-function toProjectPascalCase(input: string): string {
+export function toProjectPascalCase(input: string): string {
   const parts = input
     .trim()
     .replace(PROJECT_NON_ALNUM, " ")
@@ -780,12 +780,6 @@ export function reconcileStack(config: StackConfiguration): {
   return { config: next, adjustments };
 }
 
-export function reconcileCompleteStack(
-  config: StackConfiguration,
-): StackConfiguration {
-  return reconcileStack(config).config;
-}
-
 function toValidationResult(errors: string[]): ValidationResult {
   return { isValid: errors.length === 0, errors, warnings: [] };
 }
@@ -1229,7 +1223,6 @@ export function generateStackSummary(config: StackConfiguration): SummaryChip[] 
 export const CLI_GENERATOR_VERSION = "1.1.0";
 export const MODULE_GENERATOR_VERSION = "4.0.0";
 
-export { toProjectPascalCase as toPascalCase };
 
 interface ManifestModule {
   enabled: boolean;
@@ -1247,7 +1240,7 @@ const MANIFEST_MODULE_KEYS = [
   "dashboard",
 ] as const;
 
-export type ManifestModuleKey = (typeof MANIFEST_MODULE_KEYS)[number];
+type ManifestModuleKey = (typeof MANIFEST_MODULE_KEYS)[number];
 
 export interface ProjectManifest {
   generatorVersion: string;

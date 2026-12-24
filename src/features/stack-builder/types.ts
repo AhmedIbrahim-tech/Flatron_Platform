@@ -1,4 +1,4 @@
-import type { DotnetVersion } from "./dotnet-versions";
+type DotnetVersion = "10";
 
 export type ProjectType = "fullstack" | "backend" | "frontend";
 

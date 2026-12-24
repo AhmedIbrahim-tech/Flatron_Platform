@@ -78,7 +78,7 @@ export const DEFAULT_FEATURE: FeatureDefinition = {
   fields: DEFAULT_FEATURE_FIELDS,
 };
 
-export interface FieldValidationResult {
+interface FieldValidationResult {
   ok: boolean;
   isValid: boolean;
   errors: string[];

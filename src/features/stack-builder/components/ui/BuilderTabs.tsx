@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
-export type BuilderTabItem<T extends string> = {
+type BuilderTabItem<T extends string> = {
   id: T;
   label: string;
   icon?: ReactNode;

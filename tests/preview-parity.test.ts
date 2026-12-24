@@ -4,12 +4,9 @@ import {
   buildManifest,
   CLI_GENERATOR_VERSION,
   MODULE_GENERATOR_VERSION,
-  toPascalCase,
+  toProjectPascalCase,
 } from "@/features/stack-builder/capabilities";
-import {
-  buildArchitectureTree,
-  listTreePaths,
-} from "@/features/stack-builder/architecture-tree";
+import { buildArchitectureTree, type TreeNode } from "@/features/stack-builder/architecture-tree";
 import contract from "@/contract/cli-contract.json";
 import { FIXTURE_STACKS } from "./fixtures/stacks";
 
@@ -23,6 +20,15 @@ const fixtures = import.meta.glob<Fixture>("./fixtures/generated/*.json", {
   eager: true,
   import: "default",
 });
+
+function listTreePaths(root: TreeNode): string[] {
+  const walk = (node: TreeNode, prefix: string): string[] =>
+    (node.children ?? []).flatMap((child) => {
+      const path = `${prefix}${child.name}`;
+      return [path, ...walk(child, `${path}/`)];
+    });
+  return walk(root, "");
+}
 
 const treeOf = (id: string, change: Partial<(typeof FIXTURE_STACKS)[string]["backend"]> = {}) => {
   const config = FIXTURE_STACKS[id];
@@ -94,9 +100,9 @@ describe("manifest values", () => {
   });
 
   it("normalizes the project name to PascalCase", () => {
-    expect(toPascalCase("nexus-app")).toBe("NexusApp");
-    expect(toPascalCase("my-flatron-api")).toBe("MyFlatronApi");
-    expect(toPascalCase("MyApp")).toBe("MyApp");
+    expect(toProjectPascalCase("nexus-app")).toBe("NexusApp");
+    expect(toProjectPascalCase("my-flatron-api")).toBe("MyFlatronApi");
+    expect(toProjectPascalCase("MyApp")).toBe("MyApp");
   });
 });
 

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-export interface ToggleCardProps {
+interface ToggleCardProps {
   checked: boolean;
   onToggle: () => void;
   icon: ReactNode;

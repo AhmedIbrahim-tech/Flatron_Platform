@@ -1,7 +1,7 @@
 import React, { type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-export interface CollapsibleSectionProps {
+interface CollapsibleSectionProps {
   id: string;
   icon: ReactNode;
   title: string;

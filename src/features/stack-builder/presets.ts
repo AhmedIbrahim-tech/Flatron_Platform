@@ -1,5 +1,4 @@
 import type { StackConfiguration } from "./types";
-import { DEFAULT_DOTNET_VERSION } from "./dotnet-versions";
 
 export interface PresetDefinition {
   id: string;
@@ -25,7 +24,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
@@ -63,7 +62,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
@@ -101,7 +100,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "Application Services",
         orm: "EF Core",
@@ -139,7 +138,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core + Dapper",
@@ -177,7 +176,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
