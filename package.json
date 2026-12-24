@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "contract:sync": "node scripts/sync-cli-contract.mjs",
+    "contract:check": "node scripts/sync-cli-contract.mjs --check",
+    "fixtures:capture": "node scripts/capture-cli-fixtures.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.39.0",
