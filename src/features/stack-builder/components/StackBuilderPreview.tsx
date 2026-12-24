@@ -25,7 +25,10 @@ import { ConfigPreview } from "./ConfigPreview";
 import { CliPreview } from "./CliPreview";
 import { BuilderActions } from "./BuilderActions";
 
-export const StackBuilderPreview: React.FC = () => {
+/** `heading` is "h1" where the builder is the page rather than a section of it. */
+export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
+  heading: Heading = "h2",
+}) => {
   const {
     config,
     validation,
@@ -42,6 +45,8 @@ export const StackBuilderPreview: React.FC = () => {
     setBackendLogging,
     toggleSignalR,
     toggleHangfire,
+    toggleSwagger,
+    toggleHealthChecks,
     setFrontendFramework,
     setFrontendTooling,
     setFrontendLanguage,
@@ -60,7 +65,7 @@ export const StackBuilderPreview: React.FC = () => {
   return (
     <section
       id="builder"
-      className="relative border-b border-border-subtle bg-base py-12 sm:py-16"
+      className="relative border-b border-border-subtle bg-page py-12 sm:py-16"
     >
       <div className="app-container">
         {/* Top Header */}
@@ -70,9 +75,9 @@ export const StackBuilderPreview: React.FC = () => {
               <span className="flex h-2 w-2 rounded-full bg-accent" />
               <span>Interactive Configurator</span>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl font-heading">
+            <Heading className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl font-heading">
               Visual Stack Builder
-            </h2>
+            </Heading>
             <p className="mt-1.5 text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
               Configure your application stack with verified architectural compatibility and export a reproducible CLI command.
             </p>
@@ -126,6 +131,8 @@ export const StackBuilderPreview: React.FC = () => {
               onSetLogging={setBackendLogging}
               onToggleSignalR={toggleSignalR}
               onToggleHangfire={toggleHangfire}
+              onToggleSwagger={toggleSwagger}
+              onToggleHealthChecks={toggleHealthChecks}
             />
 
             {/* 3. Frontend Section */}
@@ -161,7 +168,7 @@ export const StackBuilderPreview: React.FC = () => {
           <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-5">
             {/* Live Validation Banner */}
             {!validation.isValid ? (
-              <div className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-xs text-danger shadow-xs">
+              <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-xs text-danger shadow-xs">
                 <div className="mb-1.5 flex items-center gap-1.5 font-bold font-heading">
                   <AlertOctagon className="h-4 w-4 shrink-0" />
                   <span>Validation Warning</span>
@@ -180,8 +187,12 @@ export const StackBuilderPreview: React.FC = () => {
 
             {/* Live Preview Panel with Architecture, Config & CLI Tabs */}
             <PreviewPanel
+              id="builder-preview-panel"
+              labelledBy={`builder-preview-tab-${activeInspectorTab}`}
               header={
                 <BuilderTabs
+                  label="Project preview"
+                  idPrefix="builder-preview"
                   tabs={[
                     {
                       id: "tree" as const,
@@ -223,11 +234,7 @@ export const StackBuilderPreview: React.FC = () => {
               ) : (
                 <>
                   {activeInspectorTab === "tree" && (
-                    <ArchitectureTree
-                      config={config}
-                      dotnetDisplay=".NET 10"
-                      targetFrameworkMoniker="net10.0"
-                    />
+                    <ArchitectureTree config={config} />
                   )}
 
                   {activeInspectorTab === "config" && (

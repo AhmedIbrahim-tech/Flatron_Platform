@@ -1,6 +1,6 @@
 import React from "react";
 import { Sliders, Layers, Server, Layout, AlertOctagon } from "lucide-react";
-import { CollapsibleSection, OptionCard } from "./ui";
+import { CollapsibleSection, OptionGroup } from "./ui";
 import { PROJECT_MODES } from "../capabilities";
 import type { ProjectType, StackConfiguration, ValidationResult } from "../types";
 
@@ -67,19 +67,27 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
             value={config.projectName}
             onChange={(e) => onSetName(e.target.value)}
             placeholder="e.g. nexus-app"
-            className={`w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted transition-all focus:outline-none focus:ring-2 ${
+            spellCheck={false}
+            autoComplete="off"
+            aria-invalid={Boolean(projectNameError)}
+            aria-describedby="projectName-hint"
+            className={`w-full rounded-lg border bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted transition-all focus:ring-2 ${
               projectNameError
                 ? "border-danger focus:border-danger focus:ring-danger/30"
                 : "border-border-subtle focus:border-accent focus:ring-accent/30 focus:bg-surface"
             }`}
           />
           {projectNameError ? (
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-danger">
+            <p
+              id="projectName-hint"
+              role="alert"
+              className="mt-1.5 flex items-center gap-1 text-[11px] text-danger"
+            >
               <AlertOctagon className="h-3 w-3 shrink-0" />
               <span>{projectNameError}</span>
             </p>
           ) : (
-            <p className="mt-1.5 text-[11px] text-text-muted">
+            <p id="projectName-hint" className="mt-1.5 text-[11px] text-text-muted">
               Directory &amp; C# namespace identifier.
             </p>
           )}
@@ -104,22 +112,16 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
 
       {/* Project Mode Cards */}
       <div className="pt-2">
-        <span className="mb-2 block text-xs font-semibold text-text-secondary">
-          Architecture Scope
-        </span>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {PROJECT_MODES.map((mode) => (
-            <OptionCard
-              key={mode.value}
-              layout="compact"
-              selected={config.projectType === mode.value}
-              onClick={() => onSetType(mode.value)}
-              icon={modeIcons[mode.value]}
-              title={mode.label}
-              description={mode.description}
-            />
-          ))}
-        </div>
+        <OptionGroup
+          label="Architecture Scope"
+          options={PROJECT_MODES}
+          value={config.projectType}
+          onChange={onSetType}
+          config={config}
+          variant="card"
+          icons={modeIcons}
+          className="relative grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+        />
       </div>
     </CollapsibleSection>
   );

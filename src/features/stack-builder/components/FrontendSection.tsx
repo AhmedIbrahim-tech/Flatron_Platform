@@ -1,10 +1,12 @@
 import React from "react";
-import { Layout, Globe, Check, Layers } from "lucide-react";
+import { Layout, Globe, Layers } from "lucide-react";
 import {
   CollapsibleSection,
-  OptionPill,
+  OptionGroup,
+  ToggleCard,
 } from "./ui";
 import {
+  FRONTEND_FRAMEWORKS,
   FRONTEND_TOOLINGS,
   FRONTEND_LANGUAGES,
   FRONTEND_STYLINGS,
@@ -127,193 +129,81 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => onSetFramework("React")}
-              className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                f.framework === "React"
-                  ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                  : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-text-primary font-heading">React 19</span>
-                {f.framework === "React" && (
-                  <Check className="h-4 w-4 text-accent font-bold shrink-0" />
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-text-secondary leading-relaxed">
-                Modern Vite or Next.js with reactive components and typed contracts.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSetFramework("Angular")}
-              className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                f.framework === "Angular"
-                  ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                  : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-text-primary font-heading">Angular</span>
-                {f.framework === "Angular" && (
-                  <Check className="h-4 w-4 text-accent font-bold shrink-0" />
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-text-secondary leading-relaxed">
-                Enterprise standalone architecture with Angular CLI and NgRx.
-              </p>
-            </button>
-          </div>
+          <OptionGroup
+            label="Framework"
+            options={FRONTEND_FRAMEWORKS}
+            value={f.framework}
+            onChange={onSetFramework}
+            config={config}
+            variant="card"
+          />
         </div>
 
         {/* 2. Ecosystem Specific Options */}
         {f.framework === "React" ? (
           <div className="space-y-4 border-t border-border-subtle pt-4">
-            {/* Tooling & Language */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  Tooling / Starter
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {reactToolings.map((tool) => (
-                    <OptionPill
-                      key={tool.value}
-                      selected={f.tooling === tool.value}
-                      onClick={() => onSetTooling(tool.value)}
-                      label={tool.label}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  Language
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {FRONTEND_LANGUAGES.map((lang) => {
-                    const disabledState = lang.getDisabledState?.(config) || {
-                      disabled: false,
-                    };
-                    return (
-                      <OptionPill
-                        key={lang.value}
-                        selected={f.language === lang.value}
-                        disabled={disabledState.disabled}
-                        disabledReason={disabledState.reason}
-                        onClick={() => onSetLanguage(lang.value)}
-                        label={lang.label}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
+              <OptionGroup
+                label="Tooling / Starter"
+                options={reactToolings}
+                value={f.tooling}
+                onChange={onSetTooling}
+                config={config}
+              />
+              <OptionGroup
+                label="Language"
+                options={FRONTEND_LANGUAGES}
+                value={f.language}
+                onChange={onSetLanguage}
+                config={config}
+              />
             </div>
 
-            {/* Styling & State */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  Styling Framework
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {FRONTEND_STYLINGS.map((sty) => (
-                    <OptionPill
-                      key={sty.value}
-                      selected={f.styling === sty.value}
-                      onClick={() => onSetStyling(sty.value)}
-                      label={sty.label}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  State Management
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {reactStates.map((st) => (
-                    <OptionPill
-                      key={st.value}
-                      selected={f.state === st.value}
-                      onClick={() => onSetState(st.value)}
-                      label={st.label}
-                    />
-                  ))}
-                </div>
-              </div>
+              <OptionGroup
+                label="Styling Framework"
+                options={FRONTEND_STYLINGS}
+                value={f.styling}
+                onChange={onSetStyling}
+                config={config}
+              />
+              <OptionGroup
+                label="State Management"
+                options={reactStates}
+                value={f.state}
+                onChange={onSetState}
+                config={config}
+              />
             </div>
 
-            {/* HTTP & Forms */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  HTTP Client
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {reactHttpClients.map((client) => (
-                    <OptionPill
-                      key={client.value}
-                      selected={f.httpClient === client.value}
-                      onClick={() => onSetHttpClient(client.value)}
-                      label={client.label}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  Form Handling
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {reactForms.map((form) => (
-                    <OptionPill
-                      key={form.value}
-                      selected={f.forms === form.value}
-                      onClick={() => onSetForms(form.value)}
-                      label={form.label}
-                    />
-                  ))}
-                </div>
-              </div>
+              <OptionGroup
+                label="HTTP Client"
+                options={reactHttpClients}
+                value={f.httpClient}
+                onChange={onSetHttpClient}
+                config={config}
+              />
+              <OptionGroup
+                label="Form Handling"
+                options={reactForms}
+                value={f.forms}
+                onChange={onSetForms}
+                config={config}
+              />
             </div>
 
-            {/* UI Library / Design System */}
-            <div>
-              <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                UI Library / Design System
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {reactUis.map((ui) => {
-                  const disabledState = ui.getDisabledState?.(config) || {
-                    disabled: false,
-                  };
-                  return (
-                    <OptionPill
-                      key={ui.value}
-                      selected={f.ui === ui.value}
-                      disabled={disabledState.disabled}
-                      disabledReason={disabledState.reason}
-                      badge={disabledState.badge}
-                      onClick={() => onSetUi(ui.value)}
-                      label={ui.label}
-                    />
-                  );
-                })}
-              </div>
-            </div>
+            <OptionGroup
+              label="UI Library / Design System"
+              options={reactUis}
+              value={f.ui}
+              onChange={onSetUi}
+              config={config}
+            />
           </div>
         ) : (
-          /* Angular Ecosystem with Requirement #14: Read-Only Config Rows for Fixed Settings */
+          /* Angular fixes these choices, so they are shown read-only */
           <div className="space-y-4 border-t border-border-subtle pt-4">
-            {/* Fixed Settings Hierarchy Rows */}
             <div className="rounded-xl border border-border-subtle bg-surface-secondary/60 p-4 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
                 <span className="text-xs font-mono font-semibold text-text-muted uppercase">
@@ -344,96 +234,42 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
               </div>
             </div>
 
-            {/* Selectable Options in Angular */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  Styling Framework
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {FRONTEND_STYLINGS.map((sty) => (
-                    <OptionPill
-                      key={sty.value}
-                      selected={f.styling === sty.value}
-                      onClick={() => onSetStyling(sty.value)}
-                      label={sty.label}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                  State Management
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {angularStates.map((st) => (
-                    <OptionPill
-                      key={st.value}
-                      selected={f.state === st.value}
-                      onClick={() => onSetState(st.value)}
-                      label={st.label}
-                    />
-                  ))}
-                </div>
-              </div>
+              <OptionGroup
+                label="Styling Framework"
+                options={FRONTEND_STYLINGS}
+                value={f.styling}
+                onChange={onSetStyling}
+                config={config}
+              />
+              <OptionGroup
+                label="State Management"
+                options={angularStates}
+                value={f.state}
+                onChange={onSetState}
+                config={config}
+              />
             </div>
 
-            {/* UI Library / Design System */}
-            <div>
-              <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                UI Library / Design System
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {angularUis.map((ui) => {
-                  const disabledState = ui.getDisabledState?.(config) || {
-                    disabled: false,
-                  };
-                  return (
-                    <OptionPill
-                      key={ui.value}
-                      selected={f.ui === ui.value}
-                      disabled={disabledState.disabled}
-                      disabledReason={disabledState.reason}
-                      badge={disabledState.badge}
-                      onClick={() => onSetUi(ui.value)}
-                      label={ui.label}
-                    />
-                  );
-                })}
-              </div>
-            </div>
+            <OptionGroup
+              label="UI Library / Design System"
+              options={angularUis}
+              value={f.ui}
+              onChange={onSetUi}
+              config={config}
+            />
           </div>
         )}
 
         {/* 3. Localization Toggle */}
         <div className="border-t border-border-subtle pt-4">
-          <button
-            type="button"
-            onClick={onToggleI18n}
-            className={`flex w-full items-center justify-between rounded-xl border p-3.5 transition-all cursor-pointer ${
-              f.includeI18n
-                ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <Globe className="h-4 w-4 text-accent" />
-              <div>
-                <span className="text-xs font-bold font-heading">i18n Localization Architecture</span>
-                <p className="text-[11px] text-text-muted mt-0.5">Pre-configures multi-language routing, translation catalogs, and RTL support.</p>
-              </div>
-            </div>
-            <span
-              className={`rounded-md px-2.5 py-1 font-mono text-[10px] font-bold ${
-                f.includeI18n
-                  ? "bg-accent text-white"
-                  : "bg-surface text-text-muted border border-border-subtle"
-              }`}
-            >
-              {f.includeI18n ? "ON" : "OFF"}
-            </span>
-          </button>
+          <ToggleCard
+            checked={f.includeI18n}
+            onToggle={onToggleI18n}
+            icon={<Globe className="h-4 w-4" />}
+            title="Localization"
+            description="English and Arabic message catalogs with RTL support."
+          />
         </div>
       </div>
     </CollapsibleSection>

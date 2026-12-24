@@ -12,8 +12,7 @@ import {
   validateFrontendStack,
   validateCompleteStack,
   validateProjectName,
-} from "./compatibility-rules";
-import {
+  ANGULAR_AUTH_REQUIRES_NGRX,
   isPresetActive,
   reconcileFrontendOnFrameworkChange,
   reconcileCompleteStack,
@@ -123,8 +122,7 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     expect(summary.some((c) => c.label === "Angular")).toBe(false);
   });
 
-  // Case B: Full Stack React + Vite + TypeScript + Bootstrap (shadcn unsupported, MUI/AntD/None valid)
-  it("B. Full Stack React + Vite + Bootstrap rejects unsupported shadcn/ui and accepts Material UI", () => {
+  it("B. Bootstrap rejects shadcn/ui, which Tailwind CSS accepts, and accepts Material UI", () => {
     const config: StackConfiguration = {
       ...getPresetConfig("fullstack-react")!,
       frontend: {
@@ -137,8 +135,15 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     const invalidResult = validateCompleteStack(config);
     expect(invalidResult.isValid).toBe(false);
     expect(
-      invalidResult.errors.some((e) => e.includes("shadcn/ui") && e.includes("not supported yet")),
+      invalidResult.errors.some((e) => e.includes("shadcn/ui requires Tailwind CSS")),
     ).toBe(true);
+
+    const tailwind: StackConfiguration = {
+      ...config,
+      frontend: { ...config.frontend, styling: "Tailwind CSS" },
+    };
+    expect(validateCompleteStack(tailwind).isValid).toBe(true);
+    expect(buildCliCommand(tailwind)).toContain("--ui shadcn");
 
     // Now change UI to Material UI
     config.frontend.ui = "Material UI";
@@ -235,7 +240,9 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     );
 
     const manifest = JSON.parse(buildManifestJson(config));
-    expect(manifest.generatorVersion).toBe("1.1.0");
+    // Installing the auth module stamps the module generator's version.
+    expect(manifest.generatorVersion).toBe("4.0.0");
+    expect(manifest.modules.auth).toEqual({ enabled: true, version: "4.0.0" });
     expect(manifest.backend.enabled).toBe(true);
     expect(manifest.backend.dotnet).toBe("10");
     expect(manifest.backend.targetFramework).toBe("net10.0");
@@ -259,7 +266,9 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
     );
 
     const manifest = JSON.parse(buildManifestJson(config));
-    expect(manifest.generatorVersion).toBe("1.1.0");
+    // Installing the auth module stamps the module generator's version.
+    expect(manifest.generatorVersion).toBe("4.0.0");
+    expect(manifest.modules.auth).toEqual({ enabled: true, version: "4.0.0" });
     expect(manifest.backend.enabled).toBe(true);
     expect(manifest.backend.architecture).toBe("cqrs-mediatr");
     expect(manifest.backend.orm).toBe("efcore-dapper");
@@ -271,9 +280,15 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
   });
 
   // Case E: Angular with State = None
-  it("E. Angular supports State = None", () => {
+  it("E. Angular supports State = None only without authentication", () => {
     const config = getPresetConfig("fullstack-angular")!;
     config.frontend.state = "None";
+    expect(validateCompleteStack(config).errors).toEqual([
+      ANGULAR_AUTH_REQUIRES_NGRX,
+    ]);
+    expect(reconcileCompleteStack(config).frontend.state).toBe("NgRx");
+
+    config.backend.auth = "None";
 
     const validation = validateCompleteStack(config);
     expect(validation.isValid).toBe(true);
@@ -523,6 +538,8 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       config.frontend.state = "NgRx";
       expect(validateCompleteStack(config).isValid).toBe(true);
       config.frontend.state = "None";
+      expect(validateCompleteStack(config).isValid).toBe(false);
+      config.backend.auth = "None";
       expect(validateCompleteStack(config).isValid).toBe(true);
 
       // Styling: Tailwind CSS and Bootstrap
@@ -540,25 +557,21 @@ describe("Acceptance Validation Matrix (Sections 43-50 & 59)", () => {
       expect(validateCompleteStack(config).isValid).toBe(false);
     });
 
-    it("2b. Unsupported UI options are marked disabled with 'Not supported yet' badge and reason", () => {
+    it("2b. UI options the current stack rules out are disabled with a reason", () => {
       const reactConfig = getPresetConfig("fullstack-react")!;
       const angularConfig = getPresetConfig("fullstack-angular")!;
+      const stateOf = (value: string, config: StackConfiguration) =>
+        FRONTEND_UIS.find((ui) => ui.value === value)!.getDisabledState?.(config);
 
-      const shadcnOpt = FRONTEND_UIS.find((u) => u.value === "shadcn/ui")!;
-      const shadcnState = shadcnOpt.getDisabledState?.(reactConfig);
-      expect(shadcnState?.disabled).toBe(true);
-      expect(shadcnState?.badge).toBe("Not supported yet");
-      expect(shadcnState?.reason).toContain("Not supported yet");
+      expect(stateOf("shadcn/ui", reactConfig)?.disabled).toBe(false);
+      reactConfig.frontend.styling = "Bootstrap";
+      expect(stateOf("shadcn/ui", reactConfig)?.disabled).toBe(true);
+      expect(stateOf("shadcn/ui", reactConfig)?.reason).toContain("Tailwind CSS");
 
-      const angularMatOpt = FRONTEND_UIS.find((u) => u.value === "Angular Material")!;
-      const angularMatState = angularMatOpt.getDisabledState?.(angularConfig);
-      expect(angularMatState?.disabled).toBe(true);
-      expect(angularMatState?.badge).toBe("Not supported yet");
-
-      const zorroOpt = FRONTEND_UIS.find((u) => u.value === "Ant Design Angular")!;
-      const zorroState = zorroOpt.getDisabledState?.(angularConfig);
-      expect(zorroState?.disabled).toBe(true);
-      expect(zorroState?.badge).toBe("Not supported yet");
+      for (const value of ["Angular Material", "Ant Design Angular"]) {
+        expect(stateOf(value, angularConfig)?.disabled).toBe(true);
+        expect(stateOf(value, angularConfig)?.badge).toBe("Not supported yet");
+      }
 
       // Material UI & Ant Design remain enabled for React
       const muiOpt = FRONTEND_UIS.find((u) => u.value === "Material UI")!;

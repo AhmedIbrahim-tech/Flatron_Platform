@@ -18,12 +18,13 @@ import type {
   FrontendForms,
   FrontendUi,
   PackageManager,
+  BackendConfiguration,
+  FrontendConfiguration,
   StackConfiguration,
   ValidationResult,
 } from "../types";
 import {
-  reconcileCompleteStack,
-  reconcileFrontendOnFrameworkChange,
+  reconcileStack,
   validateCompleteStack,
 } from "../capabilities";
 import { STACK_PRESETS, getPresetConfig } from "../presets";
@@ -52,6 +53,8 @@ interface StackBuilderState {
   setBackendLogging: (logging: BackendLogging) => void;
   toggleSignalR: () => void;
   toggleHangfire: () => void;
+  toggleSwagger: () => void;
+  toggleHealthChecks: () => void;
 
   setFrontendFramework: (framework: FrontendFramework) => void;
   setFrontendTooling: (tooling: FrontendTooling) => void;
@@ -73,354 +76,86 @@ interface StackBuilderState {
 
 const initialConfig: StackConfiguration = STACK_PRESETS["fullstack-react"].config;
 
-export const useStackBuilderStore = create<StackBuilderState>((set) => ({
-  config: initialConfig,
-  validation: validateCompleteStack(initialConfig),
-  activeInspectorTab: "tree",
-  expandedSections: {
-    project: true,
-    backend: true,
-    frontend: true,
-    tooling: true,
-    advanced: false,
-  },
+export const useStackBuilderStore = create<StackBuilderState>((set, get) => {
+  /**
+   * Every change goes through the same reconciliation, so no action can leave a
+   * stack the CLI rejects, and the user is told about each dependent change.
+   */
+  const apply = (raw: StackConfiguration) => {
+    const { config, adjustments } = reconcileStack(raw);
+    if (adjustments.length > 0) {
+      toast.info("Adjusted options to keep the stack valid.", {
+        description: adjustments.join(" · "),
+        duration: 4500,
+      });
+    }
+    set({ config, validation: validateCompleteStack(config) });
+  };
+  const updateProject = (patch: Partial<StackConfiguration>) =>
+    apply({ ...get().config, ...patch });
+  const updateBackend = (patch: Partial<BackendConfiguration>) =>
+    updateProject({ backend: { ...get().config.backend, ...patch } });
+  const updateFrontend = (patch: Partial<FrontendConfiguration>) =>
+    updateProject({ frontend: { ...get().config.frontend, ...patch } });
 
-  setProjectType: (projectType) =>
-    set((state) => {
-      const nextBackend = { ...state.config.backend };
+  return {
+    config: initialConfig,
+    validation: validateCompleteStack(initialConfig),
+    activeInspectorTab: "tree",
+    expandedSections: {
+      project: true,
+      backend: true,
+      frontend: true,
+      tooling: true,
+      advanced: false,
+    },
 
-      if (projectType === "fullstack") {
-        if (
-          nextBackend.presentation === "MVC" ||
-          nextBackend.presentation === "Razor Pages"
-        ) {
-          nextBackend.presentation = "Controllers";
-        }
-      }
+    setProjectType: (projectType) => updateProject({ projectType }),
+    setProjectName: (projectName) => updateProject({ projectName }),
+    setPackageManager: (packageManager) => updateProject({ packageManager }),
 
-      const rawConfig: StackConfiguration = {
-        ...state.config,
-        projectType,
-        backend: nextBackend,
-      };
+    setBackendPresentation: (presentation) => updateBackend({ presentation }),
+    setBackendArchitecture: (architecture) => updateBackend({ architecture }),
+    setBackendOrm: (orm) => updateBackend({ orm }),
+    setBackendDatabase: (database) => updateBackend({ database }),
+    setBackendAuth: (auth) => updateBackend({ auth }),
+    setBackendMapping: (mapping) => updateBackend({ mapping }),
+    setBackendLogging: (logging) => updateBackend({ logging }),
+    toggleSignalR: () =>
+      updateBackend({ signalR: !get().config.backend.signalR }),
+    toggleHangfire: () =>
+      updateBackend({ hangfire: !get().config.backend.hangfire }),
+    toggleSwagger: () =>
+      updateBackend({ swagger: get().config.backend.swagger === false }),
+    toggleHealthChecks: () =>
+      updateBackend({
+        healthChecks: get().config.backend.healthChecks === false,
+      }),
 
-      const normalized = reconcileCompleteStack(rawConfig);
-      return {
-        config: normalized,
-        validation: validateCompleteStack(normalized),
-      };
-    }),
+    setFrontendFramework: (framework) => updateFrontend({ framework }),
+    setFrontendTooling: (tooling) => updateFrontend({ tooling }),
+    setFrontendLanguage: (language) => updateFrontend({ language }),
+    setFrontendStyling: (styling) => updateFrontend({ styling }),
+    setFrontendState: (state) => updateFrontend({ state }),
+    setFrontendHttpClient: (httpClient) => updateFrontend({ httpClient }),
+    setFrontendForms: (forms) => updateFrontend({ forms }),
+    setFrontendUi: (ui) => updateFrontend({ ui }),
+    toggleFrontendI18n: () =>
+      updateFrontend({ includeI18n: !get().config.frontend.includeI18n }),
 
-  setProjectName: (projectName) =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        projectName,
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
+    setActiveInspectorTab: (tab) => set({ activeInspectorTab: tab }),
 
-  setBackendPresentation: (presentation) =>
-    set((state) => {
-      let auth = state.config.backend.auth;
-      if (presentation === "MVC" || presentation === "Razor Pages") {
-        if (auth === "Identity + JWT") {
-          auth = "Identity + Cookies";
-        }
-      }
-
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        backend: {
-          ...state.config.backend,
-          presentation,
-          auth,
+    toggleSectionExpanded: (section) =>
+      set((state) => ({
+        expandedSections: {
+          ...state.expandedSections,
+          [section]: !state.expandedSections[section],
         },
-      });
+      })),
 
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendArchitecture: (architecture) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        backend: { ...state.config.backend, architecture },
-      });
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendOrm: (orm) =>
-    set((state) => {
-      let auth = state.config.backend.auth;
-      if (orm === "Dapper") {
-        auth = "None";
-      }
-
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        backend: { ...state.config.backend, orm, auth },
-      });
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendDatabase: (database) =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: { ...state.config.backend, database },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendAuth: (auth) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        backend: { ...state.config.backend, auth },
-      });
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendMapping: (mapping) =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: { ...state.config.backend, mapping },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setBackendLogging: (logging) =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: { ...state.config.backend, logging },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  toggleSignalR: () =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: {
-          ...state.config.backend,
-          signalR: !state.config.backend.signalR,
-        },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  toggleHangfire: () =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        backend: {
-          ...state.config.backend,
-          hangfire: !state.config.backend.hangfire,
-        },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendFramework: (framework) =>
-    set((state) => {
-      if (state.config.frontend.framework === framework) {
-        return state;
-      }
-
-      const { reconciled, changed, adjustments } =
-        reconcileFrontendOnFrameworkChange(state.config.frontend, framework);
-
-      if (changed) {
-        toast.info(`Updated frontend options for ${framework}.`, {
-          description: adjustments.join(" · "),
-          duration: 3500,
-        });
-      }
-
-      const nextConfig: StackConfiguration = {
-        ...state.config,
-        frontend: reconciled,
-      };
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendTooling: (tooling) =>
-    set((state) => {
-      let language = state.config.frontend.language;
-      if (tooling === "Next.js" && language === "JavaScript") {
-        language = "TypeScript";
-      }
-
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, tooling, language },
-      });
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendLanguage: (language) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, language },
-      });
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendStyling: (styling) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, styling },
-      });
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendState: (stateMgmt) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, state: stateMgmt },
-      });
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendHttpClient: (httpClient) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, httpClient },
-      });
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendForms: (forms) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, forms },
-      });
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setFrontendUi: (ui) =>
-    set((state) => {
-      const nextConfig = reconcileCompleteStack({
-        ...state.config,
-        frontend: { ...state.config.frontend, ui },
-      });
-
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  toggleFrontendI18n: () =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        frontend: {
-          ...state.config.frontend,
-          includeI18n: !state.config.frontend.includeI18n,
-        },
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setPackageManager: (pm) =>
-    set((state) => {
-      const nextConfig = {
-        ...state.config,
-        packageManager: pm,
-      };
-      return {
-        config: nextConfig,
-        validation: validateCompleteStack(nextConfig),
-      };
-    }),
-
-  setActiveInspectorTab: (tab) => set({ activeInspectorTab: tab }),
-
-  toggleSectionExpanded: (section) =>
-    set((state) => ({
-      expandedSections: {
-        ...state.expandedSections,
-        [section]: !state.expandedSections[section],
-      },
-    })),
-
-  applyPreset: (presetId) => {
-    const presetConfig = getPresetConfig(presetId);
-    if (!presetConfig) return;
-
-    // Atomically set complete normalized configuration
-    const normalized = reconcileCompleteStack(presetConfig);
-    set({
-      config: normalized,
-      validation: validateCompleteStack(normalized),
-    });
-  },
-}));
+    applyPreset: (presetId) => {
+      const presetConfig = getPresetConfig(presetId);
+      if (presetConfig) apply(presetConfig);
+    },
+  };
+});

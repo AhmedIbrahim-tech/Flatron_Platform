@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   validateFrontendStack,
   validateBackendStack,
-  adjustFrontendStackToFramework,
-} from "./compatibility-rules";
+  reconcileFrontendOnFrameworkChange,
+  reconcileStack,
+} from "./capabilities";
+import { STACK_PRESETS } from "./presets";
 import type { FrontendConfiguration, BackendConfiguration } from "./types";
 
 describe("Frontend & Backend Compatibility Rules", () => {
@@ -84,7 +86,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
       expect(result.errors.some((e) => e.includes("State library 'Zustand' is not supported for Angular"))).toBe(true);
     });
 
-    it("5. Unsupported UI systems (shadcn/ui, Angular Material, NG-ZORRO) => invalid", () => {
+    it("5. shadcn/ui needs Tailwind CSS; Angular has no component libraries", () => {
       const reactShadcn: FrontendConfiguration = {
         framework: "React",
         tooling: "Vite",
@@ -97,9 +99,13 @@ describe("Frontend & Backend Compatibility Rules", () => {
         includeI18n: true,
         includeSonner: true,
       };
-      const reactResult = validateFrontendStack(reactShadcn);
-      expect(reactResult.isValid).toBe(false);
-      expect(reactResult.errors.some((e) => e.includes("not supported yet"))).toBe(true);
+      expect(validateFrontendStack(reactShadcn).isValid).toBe(true);
+      const shadcnBootstrap = validateFrontendStack({
+        ...reactShadcn,
+        styling: "Bootstrap",
+      });
+      expect(shadcnBootstrap.isValid).toBe(false);
+      expect(shadcnBootstrap.errors.some((e) => e.includes("requires Tailwind CSS"))).toBe(true);
 
       const angularMaterial: FrontendConfiguration = {
         framework: "Angular",
@@ -146,7 +152,7 @@ describe("Frontend & Backend Compatibility Rules", () => {
         tooling: "Angular CLI",
         state: "None",
         httpClient: "Angular Http",
-        forms: "None",
+        forms: "Angular Reactive Forms",
         ui: "None",
         styling: "Bootstrap",
         language: "TypeScript",
@@ -154,6 +160,9 @@ describe("Frontend & Backend Compatibility Rules", () => {
         includeSonner: false,
       };
       expect(validateFrontendStack(angularNoState).isValid).toBe(true);
+      expect(
+        validateFrontendStack({ ...angularNoState, forms: "None" }).isValid,
+      ).toBe(false);
     });
   });
 
@@ -195,6 +204,23 @@ describe("Frontend & Backend Compatibility Rules", () => {
       expect(result.isValid).toBe(true);
     });
 
+    it("limits SignalR to Web API projects", () => {
+      const base = STACK_PRESETS["backend-api"].config;
+      const backend: BackendConfiguration = { ...base.backend, auth: "None", signalR: true };
+
+      for (const presentation of ["Controllers", "Minimal API"] as const) {
+        expect(validateBackendStack({ ...backend, presentation }).isValid).toBe(true);
+      }
+      for (const presentation of ["MVC", "Razor Pages"] as const) {
+        const config = { ...base, backend: { ...backend, presentation } };
+        expect(validateBackendStack(config.backend).errors.join()).toMatch(/SignalR/);
+
+        const { config: next, adjustments } = reconcileStack(config);
+        expect(next.backend).toMatchObject({ presentation, signalR: false });
+        expect(adjustments).toEqual(["SignalR -> Off (Web API projects only)"]);
+      }
+    });
+
     it("should reject JWT auth on MVC / Razor pages", () => {
       const backendConfig: BackendConfiguration = {
         framework: "dotnet",
@@ -230,19 +256,19 @@ describe("Frontend & Backend Compatibility Rules", () => {
         includeSonner: true,
       };
 
-      const { adjusted, changed, adjustedFields } = adjustFrontendStackToFramework(
+      const { reconciled, changed, adjustments } = reconcileFrontendOnFrameworkChange(
         reactConfig,
         "Angular",
       );
 
       expect(changed).toBe(true);
-      expect(adjusted.framework).toBe("Angular");
-      expect(adjusted.tooling).toBe("Angular CLI");
-      expect(adjusted.state).toBe("NgRx");
-      expect(adjusted.ui).toBe("None");
-      expect(adjustedFields.length).toBeGreaterThanOrEqual(3);
+      expect(reconciled.framework).toBe("Angular");
+      expect(reconciled.tooling).toBe("Angular CLI");
+      expect(reconciled.state).toBe("NgRx");
+      expect(reconciled.ui).toBe("None");
+      expect(adjustments.length).toBeGreaterThanOrEqual(3);
 
-      const validation = validateFrontendStack(adjusted);
+      const validation = validateFrontendStack(reconciled);
       expect(validation.isValid).toBe(true);
     });
   });

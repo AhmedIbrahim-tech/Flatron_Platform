@@ -17,6 +17,7 @@ export interface CollapsibleSectionProps {
 }
 
 export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
   icon,
   title,
   summaryBadges = [],
@@ -63,11 +64,11 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
   return (
     <section className="rounded-2xl border border-border-subtle bg-surface shadow-xs transition-all duration-150">
-      {/* Clickable Header for Progressive Disclosure */}
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
+        aria-controls={expanded ? id : undefined}
         className="flex w-full items-center justify-between gap-3 p-4 sm:p-5 text-left transition-colors hover:bg-surface-hover/50 cursor-pointer rounded-2xl"
       >
         <div className="flex min-w-0 items-center gap-3.5">
@@ -116,7 +117,10 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
       {/* Expanded Controls Content */}
       {expanded && (
-        <div className="border-t border-border-subtle p-4 sm:p-5 space-y-4 animate-fade-in">
+        <div
+          id={id}
+          className="border-t border-border-subtle p-4 sm:p-5 space-y-4 animate-fade-in"
+        >
           {children}
         </div>
       )}

@@ -9,11 +9,13 @@ import {
   Layers,
   Radio,
   Flame,
+  FileText,
+  HeartPulse,
 } from "lucide-react";
 import {
   CollapsibleSection,
-  OptionCard,
-  OptionPill,
+  OptionGroup,
+  ToggleCard,
 } from "./ui";
 import {
   BACKEND_PRESENTATIONS,
@@ -23,6 +25,7 @@ import {
   BACKEND_AUTHS,
   BACKEND_MAPPINGS,
   BACKEND_LOGGINGS,
+  isApiPresentation,
 } from "../capabilities";
 import type {
   BackendPresentation,
@@ -50,6 +53,8 @@ export interface BackendSectionProps {
   onSetLogging: (l: BackendLogging) => void;
   onToggleSignalR: () => void;
   onToggleHangfire: () => void;
+  onToggleSwagger: () => void;
+  onToggleHealthChecks: () => void;
 }
 
 export const BackendSection: React.FC<BackendSectionProps> = ({
@@ -66,6 +71,8 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
   onSetLogging,
   onToggleSignalR,
   onToggleHangfire,
+  onToggleSwagger,
+  onToggleHealthChecks,
 }) => {
   const isFrontendOnly = config.projectType === "frontend";
   const b = config.backend;
@@ -81,11 +88,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
         b.signalR ? "SignalR" : null,
         b.hangfire ? "Hangfire" : null,
       ].filter((item): item is string => Boolean(item));
-
-  const isApiPresentation =
-    config.projectType === "fullstack" ||
-    b.presentation === "Controllers" ||
-    b.presentation === "Minimal API";
 
   return (
     <CollapsibleSection
@@ -117,73 +119,34 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
             </h4>
           </div>
 
-          {/* Presentation Layer (Shown for both Backend Only and Full Stack) */}
-          {config.projectType !== "frontend" ? (
-            <div>
-              <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                Presentation Layer
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {BACKEND_PRESENTATIONS.map((pres) => {
-                  const disabledState = pres.getDisabledState?.(config) || {
-                    disabled: false,
-                  };
-                  return (
-                    <OptionPill
-                      key={pres.value}
-                      selected={b.presentation === pres.value}
-                      disabled={disabledState.disabled}
-                      disabledReason={disabledState.reason}
-                      onClick={() => onSetPresentation(pres.value)}
-                      label={pres.label}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
+          <OptionGroup
+            label="Presentation Layer"
+            options={BACKEND_PRESENTATIONS}
+            value={b.presentation}
+            onChange={onSetPresentation}
+            config={config}
+          />
 
-          {/* Application Architecture (Cards) */}
-          <div>
-            <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-              Application Pattern
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {BACKEND_ARCHITECTURES.map((arch) => (
-                <OptionCard
-                  key={arch.value}
-                  selected={b.architecture === arch.value}
-                  onClick={() => onSetArchitecture(arch.value)}
-                  icon={
-                    arch.value === "CQRS + MediatR" ? (
-                      <Workflow className="h-4 w-4" />
-                    ) : (
-                      <Box className="h-4 w-4" />
-                    )
-                  }
-                  title={arch.label}
-                  description={arch.description}
-                />
-              ))}
-            </div>
-          </div>
+          <OptionGroup
+            label="Application Pattern"
+            options={BACKEND_ARCHITECTURES}
+            value={b.architecture}
+            onChange={onSetArchitecture}
+            config={config}
+            variant="card"
+            icons={{
+              "CQRS + MediatR": <Workflow className="h-4 w-4" />,
+              "Application Services": <Box className="h-4 w-4" />,
+            }}
+          />
 
-          {/* Object Mapping */}
-          <div>
-            <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-              Object Mapping
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {BACKEND_MAPPINGS.map((map) => (
-                <OptionPill
-                  key={map.value}
-                  selected={b.mapping === map.value}
-                  onClick={() => onSetMapping(map.value)}
-                  label={map.label}
-                />
-              ))}
-            </div>
-          </div>
+          <OptionGroup
+            label="Object Mapping"
+            options={BACKEND_MAPPINGS}
+            value={b.mapping}
+            onChange={onSetMapping}
+            config={config}
+          />
         </div>
 
         {/* 2. Data Group */}
@@ -196,37 +159,20 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                Data Access &amp; ORM
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {BACKEND_ORMS.map((orm) => (
-                  <OptionPill
-                    key={orm.value}
-                    selected={b.orm === orm.value}
-                    onClick={() => onSetOrm(orm.value)}
-                    label={orm.label}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-                Database Engine
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {BACKEND_DATABASES.map((db) => (
-                  <OptionPill
-                    key={db.value}
-                    selected={b.database === db.value}
-                    onClick={() => onSetDatabase(db.value)}
-                    label={db.label}
-                  />
-                ))}
-              </div>
-            </div>
+          <OptionGroup
+            label="Data Access & ORM"
+            options={BACKEND_ORMS}
+            value={b.orm}
+            onChange={onSetOrm}
+            config={config}
+          />
+          <OptionGroup
+            label="Database Engine"
+            options={BACKEND_DATABASES}
+            value={b.database}
+            onChange={onSetDatabase}
+            config={config}
+          />
           </div>
         </div>
 
@@ -239,28 +185,13 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
             </h4>
           </div>
 
-          <div>
-            <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-              Authentication Strategy
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {BACKEND_AUTHS.map((auth) => {
-                const disabledState = auth.getDisabledState?.(config) || {
-                  disabled: false,
-                };
-                return (
-                  <OptionPill
-                    key={auth.value}
-                    selected={b.auth === auth.value}
-                    disabled={disabledState.disabled}
-                    disabledReason={disabledState.reason}
-                    onClick={() => onSetAuth(auth.value)}
-                    label={auth.label}
-                  />
-                );
-              })}
-            </div>
-          </div>
+          <OptionGroup
+            label="Authentication Strategy"
+            options={BACKEND_AUTHS}
+            value={b.auth}
+            onChange={onSetAuth}
+            config={config}
+          />
         </div>
 
         {/* 4. Logging & Extensions */}
@@ -272,84 +203,48 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
             </h4>
           </div>
 
-          {/* Logging Provider */}
-          <div>
-            <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-              Logging Provider
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {BACKEND_LOGGINGS.map((log) => (
-                <OptionPill
-                  key={log.value}
-                  selected={(b.logging || "Serilog") === log.value}
-                  onClick={() => onSetLogging(log.value)}
-                  label={log.label}
-                />
-              ))}
-            </div>
-          </div>
+          <OptionGroup
+            label="Logging Provider"
+            options={BACKEND_LOGGINGS}
+            value={b.logging ?? "Serilog"}
+            onChange={onSetLogging}
+            config={config}
+          />
 
-          {/* Extensions */}
-          <div>
+          <div role="group" aria-label="Runtime Features">
             <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
               Runtime Features
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {/* SignalR */}
-              <button
-                type="button"
-                onClick={onToggleSignalR}
-                className={`flex items-center justify-between rounded-xl border p-3 text-xs transition-all cursor-pointer ${
-                  b.signalR
-                    ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                    : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Radio className="h-3.5 w-3.5 text-accent" />
-                  <span className="font-semibold text-xs font-heading">SignalR</span>
-                </div>
-                <span
-                  className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-                    b.signalR
-                      ? "bg-accent text-white"
-                      : "bg-surface text-text-muted border border-border-subtle"
-                  }`}
-                >
-                  {b.signalR ? "ON" : "OFF"}
-                </span>
-              </button>
-
-              {/* Hangfire */}
-              <button
-                type="button"
-                onClick={onToggleHangfire}
-                className={`flex items-center justify-between rounded-xl border p-3 text-xs transition-all cursor-pointer ${
-                  b.hangfire
-                    ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
-                    : "border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Flame className="h-3.5 w-3.5 text-accent" />
-                  <span className="font-semibold text-xs font-heading">Hangfire</span>
-                </div>
-                <span
-                  className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-                    b.hangfire
-                      ? "bg-accent text-white"
-                      : "bg-surface text-text-muted border border-border-subtle"
-                  }`}
-                >
-                  {b.hangfire ? "ON" : "OFF"}
-                </span>
-              </button>
+              {isApiPresentation(b.presentation) && (
+                <ToggleCard
+                  checked={b.signalR}
+                  onToggle={onToggleSignalR}
+                  icon={<Radio className="h-3.5 w-3.5" />}
+                  title="SignalR"
+                />
+              )}
+              <ToggleCard
+                checked={b.hangfire}
+                onToggle={onToggleHangfire}
+                icon={<Flame className="h-3.5 w-3.5" />}
+                title="Hangfire"
+              />
+              {isApiPresentation(b.presentation) && (
+                <ToggleCard
+                  checked={b.swagger !== false}
+                  onToggle={onToggleSwagger}
+                  icon={<FileText className="h-3.5 w-3.5" />}
+                  title="Swagger UI"
+                />
+              )}
+              <ToggleCard
+                checked={b.healthChecks !== false}
+                onToggle={onToggleHealthChecks}
+                icon={<HeartPulse className="h-3.5 w-3.5" />}
+                title="Health checks"
+              />
             </div>
-            {isApiPresentation ? (
-              <p className="mt-2 text-[11px] text-text-muted">
-                OpenAPI / Swagger UI is included automatically for Web API projects in Development.
-              </p>
-            ) : null}
           </div>
         </div>
       </div>
