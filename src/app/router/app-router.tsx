@@ -7,7 +7,6 @@ import { FeatureBuilderPage } from "@/app/pages/FeatureBuilderPage";
 import { ModuleExplorerPage } from "@/app/pages/ModuleExplorerPage";
 import { WhyFlatronPage } from "@/app/pages/WhyFlatronPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
-import { generatedWebsiteRoutes } from "@/app/router/generated-routes";
 
 // Docs components
 import { DocsLayout } from "@/features/docs/components/DocsLayout";
@@ -47,7 +46,6 @@ export const routes: RouteObject[] = [
           { path: "feature-vs-module", element: <FeatureVsModulePage /> },
         ],
       },
-      ...generatedWebsiteRoutes,
       { path: "*", element: <NotFoundPage /> },
     ],
   },
