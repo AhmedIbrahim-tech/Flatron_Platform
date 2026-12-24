@@ -7,6 +7,12 @@ import { DOC_PAGES } from "../docs-data";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
 import { Tag } from "lucide-react";
 
+const CATEGORY_COMMAND =
+  'npx flatron create feature Category --plural Categories --yes --field "Name:string:required:max=100"';
+
+const PRODUCT_COMMAND =
+  'npx flatron create feature Product --yes --field "Name:string:required:max=100" --field "Price:decimal:required:min=0" --field "Status:enum:name=ProductStatus:values=Active|Draft|Archived:required" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name"';
+
 export const FeatureBuilderDocPage: React.FC = () => {
   const meta = DOC_PAGES["feature-builder"];
 
@@ -39,7 +45,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
             ))}
           </div>
           <p className="text-sm text-text-secondary leading-relaxed">
-            When you generate a feature, Flatron creates the complete end-to-end domain feature: C# domain entities, EF Core configurations, MediatR CQRS commands/queries (or Application Services), FluentValidation schemas, controller endpoints (or Minimal APIs), and frontend TypeScript tables and dialogs.
+            When you generate a feature, Flatron creates the complete end-to-end domain feature: C# domain entities, EF Core configurations, MediatR CQRS commands/queries (or Application Services), validators, controller endpoints (or Minimal APIs), and frontend tables and dialogs.
           </p>
         </section>
 
@@ -63,7 +69,7 @@ export const FeatureBuilderDocPage: React.FC = () => {
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-4">
               <div className="font-heading font-bold text-text-primary mb-1">Security &amp; Labels</div>
-              <div className="text-text-muted">Fine-grained permission policies and bilingual singular/plural labels (English &amp; Arabic).</div>
+              <div className="text-text-muted">Permission policies (these need the Permissions module) and bilingual singular/plural labels (English &amp; Arabic).</div>
             </div>
           </div>
         </section>
@@ -95,8 +101,8 @@ export const FeatureBuilderDocPage: React.FC = () => {
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold text-text-primary font-heading">Relationship</td>
-                  <td className="p-3 font-mono">many-to-one, one-to-many, many-to-many</td>
-                  <td className="p-3">Target entity name, display property, cascade/restrict delete behaviors</td>
+                  <td className="p-3 font-mono">many-to-one, one-to-one, one-to-many, many-to-many</td>
+                  <td className="p-3">Target entity name, display property, restrict, cascade, set-null or no-action delete behavior</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold text-text-primary font-heading">Media</td>
@@ -140,18 +146,17 @@ export const FeatureBuilderDocPage: React.FC = () => {
             The Feature Builder automatically compiles the exact non-interactive CLI flags consumed by the Flatron generator:
           </p>
 
-          <CodeBlock
-            code={`flatron create feature Product --yes \\
-  --field "Name:string:required:max=100" \\
-  --field "Price:decimal:required:min=0" \\
-  --field "Status:enum:name=ProductStatus:values=Active|Draft|Archived:required" \\
-  --field "Category:relationship:target=Category:type=many-to-one:required:display=Name"`}
-            language="bash"
-            filename="Terminal"
-          />
+          <p className="text-sm text-text-secondary leading-relaxed">
+            A relationship needs its target to exist, so create <code className="font-mono text-xs text-accent">Category</code> first:
+          </p>
+          <CodeBlock code={CATEGORY_COMMAND} filename="1. Create Category" wrap />
+          <CodeBlock code={PRODUCT_COMMAND} filename="2. Create Product" wrap />
+          <p className="text-xs text-text-muted leading-relaxed">
+            Add <code className="font-mono text-accent">--dry-run</code> to list the files without writing them, or <code className="font-mono text-accent">--migration</code> to create the EF Core migration as well.
+          </p>
 
           <DocsCallout type="tip" title="Interactive Generation">
-            You can also run <code className="font-mono text-xs text-accent">flatron create feature Product</code> to use the step-by-step terminal prompt wizard.
+            You can also run <code className="font-mono text-xs text-accent">npx flatron create feature Product</code> to use the step-by-step terminal prompt wizard.
           </DocsCallout>
         </section>
 

@@ -5,6 +5,7 @@ import { DocsCallout } from "../components/DocsCallout";
 import { DocsNextPrevious } from "../components/DocsNextPrevious";
 import { DOC_PAGES } from "../docs-data";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
+import { getModuleRequirements } from "@/features/modules/module-requirements";
 import { CLI_MODULES } from "@/features/modules/modules-data";
 import { Boxes, ShieldCheck, Users, Lock, History, Bell, Globe, FileEdit, LayoutDashboard } from "lucide-react";
 
@@ -36,12 +37,12 @@ export const ModulesDocPage: React.FC = () => {
         />
 
         {/* Section 1: What is a Module? */}
-        <section id="what-is-a-feature" className="space-y-4">
+        <section id="what-is-a-module" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             What is a Module?
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            An <strong>Application Module</strong> is a self-contained, cross-cutting enterprise capability that can be installed into any Flatron project. Unlike domain features that model a specific entity (like <em>Product</em>), modules provide shared horizontal infrastructure used across the entire application.
+            An <strong>Application Module</strong> is a self-contained, cross-cutting enterprise capability that can be installed into a compatible Flatron project. Unlike domain features that model a specific entity (like <em>Product</em>), modules provide shared horizontal infrastructure used across the entire application.
           </p>
         </section>
 
@@ -75,14 +76,16 @@ export const ModulesDocPage: React.FC = () => {
                 </p>
 
                 <div className="border-t border-border-subtle pt-2.5 space-y-1 text-[11px] text-text-muted">
-                  {mod.requires.length > 0 && (
-                    <div className="font-mono text-[10px]">
-                      <span className="text-text-secondary font-semibold">Requires:</span>{" "}
-                      <span className="text-info">{mod.requires.join(", ")}</span>
-                    </div>
-                  )}
                   <div>
-                    <span className="font-semibold text-text-secondary">Category:</span> {mod.category}
+                    <span className="font-semibold text-text-secondary">Requires:</span>{" "}
+                    {[
+                      ...getModuleRequirements(mod),
+                      ...mod.requires.map((id) => `${CLI_MODULES[id].name} module`),
+                    ].join(", ")}
+                  </div>
+                  <div>
+                    <span className="font-semibold text-text-secondary">Database:</span>{" "}
+                    {mod.changesDatabase ? "adds tables, so it needs a migration" : "unchanged"}
                   </div>
                 </div>
               </div>
@@ -96,12 +99,15 @@ export const ModulesDocPage: React.FC = () => {
             Module Dependencies &amp; Prerequisites
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Some modules build on existing capabilities:
+            The CLI checks these before it writes anything, and installs a missing required module first:
           </p>
           <ul className="list-disc pl-5 text-xs text-text-secondary space-y-1 font-sans">
             <li><strong>User Management (<code className="font-mono text-accent">users</code>)</strong>: Requires the <code className="font-mono text-accent">auth</code> module.</li>
             <li><strong>Permissions (<code className="font-mono text-accent">permissions</code>)</strong>: Requires the <code className="font-mono text-accent">auth</code> module.</li>
             <li><strong>Notifications (<code className="font-mono text-accent">notifications</code>)</strong>: Requires the <code className="font-mono text-accent">auth</code> module for recipient user assignment.</li>
+            <li><strong>Database modules</strong>: Need EF Core or EF Core + Dapper; they cannot be added to a Dapper-only project.</li>
+            <li><strong>Users, Audit, Notifications and Localization</strong>: Need Controllers or Minimal API, not MVC or Razor Pages.</li>
+            <li><strong>Angular</strong>: Authentication, Users, Audit and Notifications need NgRx.</li>
           </ul>
         </section>
 
@@ -115,20 +121,20 @@ export const ModulesDocPage: React.FC = () => {
           </p>
 
           <CodeBlock
-            code={`# Install Authentication
-flatron create module auth
+            code={`# Install the Audit Trail
+npx flatron create module audit
 
-# Install Audit Trail
-flatron create module audit
+# Preview the changes without writing files
+npx flatron create module notifications --dry-run
 
-# Interactive module selection list
-flatron create module`}
+# Pick from a list
+npx flatron create module`}
             language="bash"
             filename="Terminal"
           />
 
           <DocsCallout type="tip" title="Automatic Integration">
-            Installing a module automatically updates your DbContext entity registrations, MediatR pipeline behaviors, and frontend route declarations.
+            Installing a module adds its files, packages, service registrations and frontend routes, and records it in <code className="font-mono text-xs text-accent">.fullstack-app.json</code>. It never updates your database: create a migration with <code className="font-mono text-xs text-accent">--migration</code> and apply it yourself.
           </DocsCallout>
         </section>
 

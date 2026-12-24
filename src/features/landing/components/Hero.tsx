@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, ArrowRight, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { BuilderTabs } from "@/features/stack-builder/components/ui/BuilderTabs";
+import { useCopy } from "@/shared/hooks/useCopy";
 import { GeneratedProjectPreview } from "./GeneratedProjectPreview";
 
 type CliTab = "npx" | "npm" | "pnpm";
@@ -21,7 +22,7 @@ const CLI_OPTIONS: CliOption[] = [
   {
     id: "npm",
     label: "npm global",
-    command: "npm install -g flatron && flatron nexus-app",
+    command: "npm install -g flatron\nflatron nexus-app",
   },
   {
     id: "pnpm",
@@ -32,24 +33,13 @@ const CLI_OPTIONS: CliOption[] = [
 
 export const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CliTab>("npx");
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy("Command copied to clipboard");
 
   const currentOption =
     CLI_OPTIONS.find((opt) => opt.id === activeTab) || CLI_OPTIONS[0];
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(currentOption.command);
-      setCopied(true);
-      toast.success("Command copied to clipboard");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Failed to copy command");
-    }
-  };
-
   return (
-    <section className="relative border-b border-border-subtle bg-base py-10 sm:py-16 lg:py-20 overflow-hidden">
+    <section className="relative border-b border-border-subtle bg-page py-10 sm:py-16 lg:py-20 overflow-hidden">
       {/* Subtle background ambient mesh */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent opacity-60" />
 
@@ -82,57 +72,50 @@ export const Hero: React.FC = () => {
             {/* Interactive Terminal Command Box */}
             <div className="max-w-lg">
               <div className="rounded-xl border border-border-subtle bg-surface shadow-card overflow-hidden">
-                {/* Tabs Bar */}
-                <div className="flex items-center justify-between border-b border-border-subtle bg-surface-secondary px-3.5 py-2">
-                  <div className="flex items-center gap-1">
-                    {CLI_OPTIONS.map((tab) => {
-                      const isActive = tab.id === activeTab;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab(tab.id);
-                            setCopied(false);
-                          }}
-                          className={`rounded-md px-2.5 py-1 font-mono text-xs transition-all cursor-pointer ${
-                            isActive
-                              ? "bg-surface text-text-primary font-semibold shadow-xs border border-border-subtle"
-                              : "text-text-muted hover:text-text-primary hover:bg-surface/50"
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <BuilderTabs
+                  label="Installation method"
+                  idPrefix="install-command"
+                  tabs={CLI_OPTIONS}
+                  active={activeTab}
+                  onChange={setActiveTab}
+                  trailing={
+                    <button
+                      onClick={() => copy(currentOption.command)}
+                      type="button"
+                      aria-label="Copy command"
+                      className="flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-text-secondary transition-all hover:bg-surface hover:text-text-primary"
+                    >
+                      {copied ? (
+                        <Check
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 text-success"
+                        />
+                      ) : (
+                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copied ? "Copied" : "Copy"}</span>
+                    </button>
+                  }
+                />
 
-                  <button
-                    onClick={handleCopy}
-                    type="button"
-                    className="flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs text-text-secondary hover:bg-surface hover:text-text-primary transition-all cursor-pointer"
-                    title="Copy command"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-success" />
-                        <span className="text-success font-medium font-sans">Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-text-muted" />
-                        <span className="font-sans">Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Command View in sleek code surface */}
-                <div className="flex items-center gap-3 px-4 py-3.5 font-mono text-xs sm:text-sm bg-[var(--bg-code)] text-[var(--text-code-primary)]">
-                  <span className="text-accent font-bold select-none">$</span>
-                  <span className="overflow-x-auto whitespace-nowrap font-mono text-slate-200">
-                    {currentOption.command}
-                  </span>
+                <div
+                  id="install-command-panel"
+                  role="tabpanel"
+                  aria-labelledby={`install-command-tab-${activeTab}`}
+                  tabIndex={0}
+                  className="min-h-[4.5rem] overflow-x-auto px-4 py-3.5 font-mono text-xs code-surface sm:text-sm"
+                >
+                  {currentOption.command.split("\n").map((line) => (
+                    <div key={line} className="whitespace-nowrap text-slate-200">
+                      <span
+                        aria-hidden="true"
+                        className="mr-3 select-none font-bold text-accent"
+                      >
+                        $
+                      </span>
+                      {line}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -141,7 +124,7 @@ export const Hero: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/builder"
-                className="flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-hover transition-all active:scale-[0.985] font-heading cursor-pointer"
+                className="flex items-center gap-2 rounded-xl bg-accent-solid px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-solid-hover transition-all active:scale-[0.985] font-heading cursor-pointer"
               >
                 <span>Configure in Stack Builder</span>
                 <ArrowRight className="h-4 w-4" />

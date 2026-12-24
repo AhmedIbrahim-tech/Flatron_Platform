@@ -136,7 +136,7 @@ export const DocsHomePage: React.FC = () => {
         </div>
         <Link
           to="/docs/feature-vs-module"
-          className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-hover transition-all shrink-0 font-heading"
+          className="flex items-center gap-1.5 rounded-lg bg-accent-solid px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition-all shrink-0 font-heading"
         >
           <span>Feature vs Module</span>
           <ArrowRight className="h-3.5 w-3.5" />

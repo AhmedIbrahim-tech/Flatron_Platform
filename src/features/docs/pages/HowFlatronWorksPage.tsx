@@ -5,6 +5,8 @@ import { DocsCallout } from "../components/DocsCallout";
 import { DocsNextPrevious } from "../components/DocsNextPrevious";
 import { DOC_PAGES } from "../docs-data";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
+import { buildManifestJson } from "@/features/stack-builder/capabilities";
+import { STACK_PRESETS } from "@/features/stack-builder/presets";
 import { Sliders, Terminal, Workflow, Boxes, ArrowDown } from "lucide-react";
 
 export const HowFlatronWorksPage: React.FC = () => {
@@ -115,7 +117,7 @@ export const HowFlatronWorksPage: React.FC = () => {
                 Stage 1: Solution Topology Scaffolding
               </h3>
               <p className="text-xs text-text-secondary leading-relaxed">
-                Initial creation sets up the multi-project .NET solution (<code className="font-mono text-xs">Domain</code>, <code className="font-mono text-xs">Application</code>, <code className="font-mono text-xs">Infrastructure</code>, <code className="font-mono text-xs">API</code>) and the frontend SPA workspace. Project references, dependency injection extensions, and database context base classes are immediately compiled.
+                Initial creation sets up the multi-project .NET solution (<code className="font-mono text-xs">Domain</code>, <code className="font-mono text-xs">Application</code>, <code className="font-mono text-xs">Infrastructure</code>, <code className="font-mono text-xs">API</code>) and the frontend SPA workspace. The CLI also sets up project references, dependency injection, persistence and package installation.
               </p>
             </div>
 
@@ -133,7 +135,7 @@ export const HowFlatronWorksPage: React.FC = () => {
                 Stage 3: Cross-Cutting Capability Modules
               </h3>
               <p className="text-xs text-text-secondary leading-relaxed">
-                When your app needs security, audit trails, or notifications, you don't hand-craft JWT middleware or DB change interceptors from scratch. You install verified modules via <code className="font-mono text-xs text-accent">flatron create module &lt;name&gt;</code>.
+                When your app needs security, audit trails, or notifications, you don't hand-craft JWT middleware or DB change interceptors from scratch. You install modules via <code className="font-mono text-xs text-accent">flatron create module &lt;name&gt;</code>.
               </p>
             </div>
           </div>
@@ -145,59 +147,17 @@ export const HowFlatronWorksPage: React.FC = () => {
             Stack Manifest (<code className="font-mono text-base text-accent">.fullstack-app.json</code>)
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Flatron saves your stack configuration inside the generated project as a declarative JSON manifest. This allows future CLI commands (such as feature generation) to read your project's chosen ORM, frontend framework, and architectural patterns:
+            Flatron saves your stack configuration inside the generated project as a declarative JSON manifest. Later commands, such as feature generation, read it to match your ORM, frontend framework and architecture. Commit it with your code:
           </p>
 
           <CodeBlock
-            code={`{
-  "generatorVersion": "1.1.0",
-  "projectName": "NexusApp",
-  "paths": {
-    "backend": "Backend",
-    "frontend": "Frontend"
-  },
-  "backend": {
-    "enabled": true,
-    "dotnet": "10",
-    "targetFramework": "net10.0",
-    "presentation": "controllers",
-    "architecture": "cqrs-mediatr",
-    "orm": "efcore",
-    "database": "postgresql",
-    "mapping": "manual",
-    "authentication": "identity-jwt",
-    "realtime": "none",
-    "logging": "serilog",
-    "backgroundJobs": "none"
-  },
-  "frontend": {
-    "enabled": true,
-    "library": "react",
-    "framework": "vite",
-    "language": "typescript",
-    "styling": "tailwind",
-    "state": "zustand",
-    "httpClient": "axios",
-    "forms": "react-hook-form-zod",
-    "componentSystem": "none",
-    "localization": true,
-    "realtime": "none"
-  },
-  "packageManager": "npm",
-  "modules": {
-    "auth": { "enabled": false },
-    "users": { "enabled": false },
-    "permissions": { "enabled": false },
-    "audit": { "enabled": false },
-    "notifications": { "enabled": false },
-    "localization": { "enabled": false },
-    "richText": { "enabled": false },
-    "dashboard": { "enabled": false }
-  }
-}`}
+            code={buildManifestJson(STACK_PRESETS["fullstack-react"].config)}
             language="json"
             filename=".fullstack-app.json"
           />
+          <p className="text-xs text-text-muted leading-relaxed">
+            This is the manifest of the React + Vite preset. Choosing an authentication mode installs the <code className="font-mono text-accent">auth</code> module during project creation, and full-stack projects also start with the dashboard.
+          </p>
         </section>
 
         {/* Section 4: Progressive Expansion */}
@@ -206,7 +166,7 @@ export const HowFlatronWorksPage: React.FC = () => {
             Progressive Expansion
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Because Flatron generates clean, readable code with explicit project boundaries, you can edit, refactor, or delete any generated file without breaking future CLI commands. Flatron respects your existing code.
+            Because Flatron generates clean, readable code with explicit project boundaries, you can edit and refactor it freely. Flatron records a hash of every file it writes in <code className="font-mono text-xs text-accent">.flatron/generated-files.json</code>, so installing a module stops before replacing a file you have changed, unless you pass <code className="font-mono text-xs text-accent">--force</code>.
           </p>
 
           <DocsCallout type="note" title="Zero Magic">

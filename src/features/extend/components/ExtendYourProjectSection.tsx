@@ -10,7 +10,7 @@ import {
 
 export const ExtendYourProjectSection: React.FC = () => {
   return (
-    <section id="extend" className="relative w-full py-16 sm:py-20 border-b border-border-subtle bg-base">
+    <section id="extend" className="relative w-full py-16 sm:py-20 border-b border-border-subtle bg-page">
       <div className="app-container">
         {/* Section Header */}
         <div className="max-w-2xl">
@@ -36,9 +36,9 @@ export const ExtendYourProjectSection: React.FC = () => {
               <span className="font-semibold text-text-primary">Scaffold Solution</span>
             </div>
             <p className="mt-2 text-xs text-text-muted">Initialize full-stack clean architecture</p>
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[var(--bg-code)] px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
+            <div className="mt-3 flex items-center gap-2 rounded-lg code-surface px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
               <Terminal className="h-3.5 w-3.5 text-accent" />
-              <span className="text-slate-200">flatron nexus-app</span>
+              <span className="text-slate-200">npx flatron nexus-app</span>
             </div>
           </div>
 
@@ -50,7 +50,7 @@ export const ExtendYourProjectSection: React.FC = () => {
               <span className="font-semibold text-text-primary">Enter Workspace</span>
             </div>
             <p className="mt-2 text-xs text-text-muted">Navigate into the project directory</p>
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[var(--bg-code)] px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
+            <div className="mt-3 flex items-center gap-2 rounded-lg code-surface px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
               <Terminal className="h-3.5 w-3.5 text-info" />
               <span className="text-slate-200">cd nexus-app</span>
             </div>
@@ -63,10 +63,10 @@ export const ExtendYourProjectSection: React.FC = () => {
               </span>
               <span className="font-semibold text-text-primary">Generate Features</span>
             </div>
-            <p className="mt-2 text-xs text-text-muted">Scaffold entities, CRUD, and modules</p>
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[var(--bg-code)] px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
+            <p className="mt-2 text-xs text-text-muted">Scaffold entities, CRUD, and endpoints</p>
+            <div className="mt-3 flex items-center gap-2 rounded-lg code-surface px-3 py-2 font-mono text-xs text-accent-text border border-[var(--bg-code-border)]">
               <Terminal className="h-3.5 w-3.5 text-success" />
-              <span className="text-slate-200">flatron create [feature|module]</span>
+              <span className="text-slate-200">npx flatron create feature Product</span>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@ export const ExtendYourProjectSection: React.FC = () => {
               <div className="mt-4 space-y-2.5 text-xs text-text-secondary">
                 <div className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 text-success shrink-0" />
-                  <span>C# Domain Entities, Repositories, &amp; CQRS Handlers</span>
+                  <span>C# domain entities, CQRS handlers or services, and endpoints</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 text-success shrink-0" />
@@ -114,7 +114,7 @@ export const ExtendYourProjectSection: React.FC = () => {
               </code>
               <Link
                 to="/features"
-                className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-accent-hover transition-all active:scale-[0.985] font-heading"
+                className="flex items-center gap-1.5 rounded-lg bg-accent-solid px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition-all active:scale-[0.985] font-heading"
               >
                 <span>Feature Builder</span>
                 <ArrowRight className="h-3.5 w-3.5" />

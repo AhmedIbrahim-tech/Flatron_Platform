@@ -1,20 +1,36 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { DOC_SECTIONS } from "../docs-data";
-import { DocsSearch } from "./DocsSearch";
-import { BookOpen, Sparkles } from "lucide-react";
+import { BookOpen, Search, Sparkles } from "lucide-react";
 
 export interface DocsSidebarProps {
   onItemClick?: () => void;
+  onSearch: () => void;
 }
 
-export const DocsSidebar: React.FC<DocsSidebarProps> = ({ onItemClick }) => {
+export const DocsSidebar: React.FC<DocsSidebarProps> = ({
+  onItemClick,
+  onSearch,
+}) => {
   const location = useLocation();
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Quick Search */}
-      <DocsSearch />
+      <button
+        type="button"
+        onClick={onSearch}
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-xs text-text-muted shadow-xs transition-all hover:border-accent/40 hover:text-text-primary"
+      >
+        <span className="flex items-center gap-2">
+          <Search className="h-3.5 w-3.5" />
+          <span>Search docs...</span>
+        </span>
+        <kbd className="hidden rounded border border-border-subtle bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] sm:inline-flex">
+          Ctrl/⌘ K
+        </kbd>
+      </button>
 
       {/* Docs Start Here Link */}
       <div>
@@ -38,7 +54,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({ onItemClick }) => {
           <div className="px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-text-muted">
             {section.title}
           </div>
-          <nav className="flex flex-col space-y-0.5">
+          <nav aria-label={section.title} className="flex flex-col space-y-0.5">
             {section.pages.map((page) => {
               const href = `/docs/${page.slug}`;
               const isActive = location.pathname === href;
@@ -46,6 +62,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({ onItemClick }) => {
                 <Link
                   key={page.slug}
                   to={href}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={onItemClick}
                   className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs transition-all ${
                     isActive

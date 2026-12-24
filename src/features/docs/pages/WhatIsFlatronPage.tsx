@@ -4,6 +4,8 @@ import { DocsToc } from "../components/DocsToc";
 import { DocsCallout } from "../components/DocsCallout";
 import { DocsNextPrevious } from "../components/DocsNextPrevious";
 import { DOC_PAGES } from "../docs-data";
+import { ArchitectureTree } from "@/features/stack-builder/components/ArchitectureTree";
+import { STACK_PRESETS } from "@/features/stack-builder/presets";
 import { Check, X, Terminal, Monitor, Code2, ShieldCheck } from "lucide-react";
 
 export const WhatIsFlatronPage: React.FC = () => {
@@ -62,7 +64,7 @@ export const WhatIsFlatronPage: React.FC = () => {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
-                  <span>100% standard C# and TypeScript code output.</span>
+                  <span>Standard C# and TypeScript or JavaScript output.</span>
                 </li>
               </ul>
             </div>
@@ -140,18 +142,11 @@ export const WhatIsFlatronPage: React.FC = () => {
             Flatron scaffolds an industry-standard Clean Architecture solution structured with explicit dependency boundaries:
           </p>
 
-          <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-xs font-mono text-xs space-y-2 text-text-secondary">
-            <div className="text-text-primary font-bold">MyApp/</div>
-            <div className="pl-4">├── Backend/</div>
-            <div className="pl-8">├── Domain/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Core entities, common base types, exceptions</span></div>
-            <div className="pl-8">├── Application/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># CQRS commands/queries or Application Services</span></div>
-            <div className="pl-8">├── Infrastructure/ &nbsp;&nbsp;<span className="text-text-muted"># EF Core / Dapper persistence, identity, DI</span></div>
-            <div className="pl-8">├── API/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Controllers / Endpoints, middleware, Program.cs</span></div>
-            <div className="pl-8">└── MyApp.slnx &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Solution file</span></div>
-            <div className="pl-4">├── Frontend/</div>
-            <div className="pl-8">├── src/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># React (Vite/Next) or Angular SPA client</span></div>
-            <div className="pl-8">└── package.json &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Client package manifest</span></div>
-            <div className="pl-4">└── .fullstack-app.json &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-text-muted"># Stack manifest for reproducible generation</span></div>
+          <div className="overflow-hidden rounded-xl border border-[var(--bg-code-border)]">
+            <ArchitectureTree
+              config={STACK_PRESETS["fullstack-react"].config}
+              depth={2}
+            />
           </div>
         </section>
 

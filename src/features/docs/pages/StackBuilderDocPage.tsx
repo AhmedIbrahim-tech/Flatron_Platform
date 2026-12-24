@@ -110,9 +110,10 @@ export const StackBuilderDocPage: React.FC = () => {
               <div className="font-heading text-xs font-bold text-text-primary mb-2">React Ecosystem</div>
               <ul className="space-y-1.5 text-xs text-text-secondary font-mono">
                 <li>• Tooling: Vite, Next.js</li>
+                <li>• Language: TypeScript, JavaScript</li>
                 <li>• State: Zustand, Redux Toolkit, None</li>
-                <li>• Forms: React Hook Form + Zod</li>
-                <li>• UI: Material UI, Ant Design, None</li>
+                <li>• Forms: React Hook Form + Zod, None</li>
+                <li>• UI: shadcn/ui, Material UI, Ant Design, None</li>
                 <li>• Styling: Tailwind CSS, Bootstrap</li>
               </ul>
             </div>
@@ -121,9 +122,10 @@ export const StackBuilderDocPage: React.FC = () => {
               <div className="font-heading text-xs font-bold text-text-primary mb-2">Angular Ecosystem</div>
               <ul className="space-y-1.5 text-xs text-text-secondary font-mono">
                 <li>• Tooling: Angular CLI</li>
+                <li>• Language: TypeScript</li>
                 <li>• State: NgRx, None</li>
                 <li>• Forms: Angular Reactive Forms</li>
-                <li>• UI: Ant Design Angular, None</li>
+                <li>• UI: None</li>
                 <li>• Styling: Tailwind CSS, Bootstrap</li>
               </ul>
             </div>
@@ -136,7 +138,7 @@ export const StackBuilderDocPage: React.FC = () => {
             Compatibility Constraints
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            The Stack Builder validates every change against verified production rules:
+            The Stack Builder applies the same rules as the CLI. When a change rules out another choice, the builder adjusts it and tells you:
           </p>
 
           <div className="space-y-2.5 text-xs text-text-secondary">
@@ -147,6 +149,14 @@ export const StackBuilderDocPage: React.FC = () => {
             <div className="flex items-start gap-2 rounded-lg border border-border-subtle bg-surface p-3">
               <ShieldAlert className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <span><strong>MVC / Razor Pages with Cookies:</strong> Server-rendered apps require Cookie authentication rather than JWT Bearer tokens.</span>
+            </div>
+            <div className="flex items-start gap-2 rounded-lg border border-border-subtle bg-surface p-3">
+              <ShieldAlert className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+              <span><strong>Angular authentication requires NgRx:</strong> A full-stack Angular project with authentication cannot use state management <em>None</em>.</span>
+            </div>
+            <div className="flex items-start gap-2 rounded-lg border border-border-subtle bg-surface p-3">
+              <ShieldAlert className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+              <span><strong>shadcn/ui requires Tailwind CSS:</strong> With Bootstrap, choose Material UI, Ant Design or <em>None</em>.</span>
             </div>
           </div>
         </section>
@@ -163,12 +173,12 @@ export const StackBuilderDocPage: React.FC = () => {
             <div className="rounded-xl border border-border-subtle bg-surface p-3.5 text-center">
               <FolderTree className="h-5 w-5 text-accent mx-auto mb-1.5" />
               <span className="font-heading font-bold text-text-primary block">Architecture Tree</span>
-              <span className="text-[11px] text-text-muted">Live filesystem preview of projects and files.</span>
+              <span className="text-[11px] text-text-muted">The main projects, folders and files.</span>
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-3.5 text-center">
               <FileCode2 className="h-5 w-5 text-info mx-auto mb-1.5" />
               <span className="font-heading font-bold text-text-primary block">Stack Manifest</span>
-              <span className="text-[11px] text-text-muted">Complete JSON blueprint configuration.</span>
+              <span className="text-[11px] text-text-muted">The .fullstack-app.json the CLI writes.</span>
             </div>
             <div className="rounded-xl border border-border-subtle bg-surface p-3.5 text-center">
               <Terminal className="h-5 w-5 text-success mx-auto mb-1.5" />

@@ -36,7 +36,7 @@ export const FeatureVsModulePage: React.FC = () => {
                 <span>Feature</span>
               </div>
               <div className="font-heading text-base sm:text-lg font-bold text-text-primary">
-                "What does my business do?"
+                &ldquo;What does my business do?&rdquo;
               </div>
               <p className="mt-2 text-xs text-text-secondary leading-relaxed">
                 A domain-specific entity unique to your organization or product rules (e.g., <em>Product</em>, <em>Invoice</em>, <em>Patient</em>, <em>Booking</em>).
@@ -50,7 +50,7 @@ export const FeatureVsModulePage: React.FC = () => {
                 <span>Module</span>
               </div>
               <div className="font-heading text-base sm:text-lg font-bold text-text-primary">
-                "What reusable capability does my application need?"
+                &ldquo;What reusable capability does my application need?&rdquo;
               </div>
               <p className="mt-2 text-xs text-text-secondary leading-relaxed">
                 A horizontal application infrastructure capability that can be reused across any project (e.g., <em>Authentication</em>, <em>Audit Trail</em>, <em>Notifications</em>).

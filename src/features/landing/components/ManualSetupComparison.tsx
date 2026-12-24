@@ -25,7 +25,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     category: "Architecture",
     feature: "CQRS / Handlers",
     manual: "Manual MediatR pipeline behaviors and DI container setup",
-    flatron: "Automated CQRS commands, queries, and behaviors",
+    flatron: "CQRS commands, queries, handlers, and validation behaviors",
   },
   {
     category: "Data",
@@ -53,9 +53,12 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
 ];
 
-export const ManualSetupComparison: React.FC = () => {
+/** `heading` is "h1" where this section opens the page. */
+export const ManualSetupComparison: React.FC<{ heading?: "h1" | "h2" }> = ({
+  heading: Heading = "h2",
+}) => {
   return (
-    <section id="comparison" className="relative w-full py-16 sm:py-20 bg-base">
+    <section id="comparison" className="relative w-full py-16 sm:py-20 bg-page">
       <div className="app-container">
         {/* Header */}
         <div className="max-w-2xl">
@@ -63,56 +66,68 @@ export const ManualSetupComparison: React.FC = () => {
             <span className="flex h-2 w-2 rounded-full bg-accent" />
             <span>Why Flatron</span>
           </div>
-          <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <Heading className="mt-3 font-heading text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
             Manual assembly vs Flatron
-          </h2>
+          </Heading>
           <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
             Compare manually assembling enterprise .NET architectures against generating a verified, reproducible solution.
           </p>
         </div>
 
-        {/* Comparison Table */}
         <div className="mt-8 overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
-          {/* Table Header */}
-          <div className="grid grid-cols-12 border-b border-border-subtle bg-surface-secondary px-5 py-3.5 text-xs font-semibold text-text-muted">
-            <div className="col-span-4 sm:col-span-3 font-mono text-[11px] uppercase tracking-wider">
-              Capability
-            </div>
-            <div className="col-span-4 sm:col-span-4 font-mono text-[11px] uppercase tracking-wider text-text-muted">
-              Manual Setup
-            </div>
-            <div className="col-span-4 sm:col-span-5 font-mono text-[11px] uppercase tracking-wider text-accent font-bold">
-              Flatron Toolchain
-            </div>
-          </div>
-
-          {/* Table Rows */}
-          <div className="divide-y divide-border-subtle">
-            {COMPARISON_ROWS.map((row, idx) => (
-              <div
-                key={idx}
-                className="grid grid-cols-12 items-center gap-2 px-5 py-4 text-xs transition-colors hover:bg-surface-secondary/60"
-              >
-                {/* Column 1: Feature */}
-                <div className="col-span-4 sm:col-span-3">
-                  <div className="font-semibold text-text-primary font-heading">{row.feature}</div>
-                  <div className="text-[10px] font-mono text-text-muted mt-0.5">{row.category}</div>
-                </div>
-
-                {/* Column 2: Manual */}
-                <div className="col-span-4 sm:col-span-4 flex items-start gap-2 text-text-muted">
-                  <X className="h-3.5 w-3.5 text-danger shrink-0 mt-0.5 opacity-70" />
-                  <span className="text-xs leading-relaxed">{row.manual}</span>
-                </div>
-
-                {/* Column 3: Flatron */}
-                <div className="col-span-4 sm:col-span-5 flex items-start gap-2 text-text-primary font-medium">
-                  <Check className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
-                  <span className="text-xs leading-relaxed text-text-primary">{row.flatron}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <table className="block w-full text-left text-xs sm:table">
+            <thead className="sr-only border-b border-border-subtle bg-surface-secondary font-mono text-[11px] uppercase tracking-wider text-text-muted sm:not-sr-only sm:table-header-group">
+              <tr>
+                <th scope="col" className="w-1/4 px-5 py-3.5 font-semibold">
+                  Capability
+                </th>
+                <th scope="col" className="px-5 py-3.5 font-semibold">
+                  Manual setup
+                </th>
+                <th scope="col" className="px-5 py-3.5 font-bold text-accent">
+                  Flatron
+                </th>
+              </tr>
+            </thead>
+            <tbody className="block divide-y divide-border-subtle sm:table-row-group">
+              {COMPARISON_ROWS.map((row) => (
+                <tr
+                  key={row.feature}
+                  className="block space-y-2 px-5 py-4 transition-colors hover:bg-surface-secondary/60 sm:table-row"
+                >
+                  <th
+                    scope="row"
+                    className="block text-left font-normal sm:table-cell sm:px-5 sm:py-4"
+                  >
+                    <span className="block font-heading font-semibold text-text-primary">
+                      {row.feature}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[11px] text-text-muted">
+                      {row.category}
+                    </span>
+                  </th>
+                  <td className="block leading-relaxed text-text-muted sm:table-cell sm:px-5 sm:py-4">
+                    <span className="flex items-start gap-2">
+                      <X
+                        aria-hidden="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger"
+                      />
+                      {row.manual}
+                    </span>
+                  </td>
+                  <td className="block font-medium leading-relaxed text-text-primary sm:table-cell sm:px-5 sm:py-4">
+                    <span className="flex items-start gap-2">
+                      <Check
+                        aria-hidden="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success"
+                      />
+                      {row.flatron}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
