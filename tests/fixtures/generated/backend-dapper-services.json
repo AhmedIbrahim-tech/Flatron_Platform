@@ -119,6 +119,7 @@
   "Infrastructure/Infrastructure.csproj",
   "Infrastructure/Persistence/Configurations/.gitkeep",
   "Infrastructure/Persistence/DbConnectionFactory.cs",
+  "Infrastructure/Persistence/PostgreSqlTypeHandlers.cs",
   "Infrastructure/Seeders/DatabaseSeeder.cs",
   "NexusApp.slnx",
   "README.md"
