@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # New advisories and CLI changes can break this site without a commit here.
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    # Windows also covers copying the generated commands into PowerShell.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b
+      - run: npm test -- --exclude "tests/cli/**"
+      - run: npm run build
+      - run: npm audit --audit-level=low
+
+  cli-contract:
+    # Compares every option, module and validation rule with the real CLI.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Flatron_Platform
+      - uses: actions/checkout@v4
+        with:
+          repository: AhmedIbrahim-tech/flatron
+          path: flatron
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+      - run: npm ci
+        working-directory: flatron
+      - run: npm ci
+        working-directory: Flatron_Platform
+      - run: npm run contract:check
+        working-directory: Flatron_Platform
+      - run: npx vitest run tests/cli
+        working-directory: Flatron_Platform
+        env:
+          REQUIRE_FLATRON_CLI: "1"
