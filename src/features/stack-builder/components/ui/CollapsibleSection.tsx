@@ -39,10 +39,10 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
               {icon}
             </span>
             <div>
-              <h3 className="text-xs font-semibold text-text-muted font-heading">
+              <h2 className="text-xs font-semibold text-text-muted font-heading">
                 {title}
-              </h3>
-              <p className="text-[11px] text-text-muted/80">
+              </h2>
+              <p className="text-[11px] text-text-muted">
                 {notIncludedMessage || "Not included in this project mode."}
               </p>
             </div>
@@ -64,55 +64,55 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
   return (
     <section className="rounded-2xl border border-border-subtle bg-surface shadow-xs transition-all duration-150">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-controls={expanded ? id : undefined}
-        className="flex w-full items-center justify-between gap-3 p-4 sm:p-5 text-left transition-colors hover:bg-surface-hover/50 cursor-pointer rounded-2xl"
-      >
-        <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-accent border border-border-subtle shadow-xs">
-            {icon}
-          </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-text-primary font-heading">
-                {title}
-              </h3>
-              {badge}
-            </div>
-
-            {summaryBadges.length > 0 && (
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
-                {summaryBadges.map((item, idx) => (
-                  <React.Fragment key={idx}>
-                    <span className="inline-block truncate max-w-[240px] text-text-secondary font-mono text-[11px]">
-                      {item}
-                    </span>
-                    {idx < summaryBadges.length - 1 && (
-                      <span className="text-text-muted select-none">·</span>
-                    )}
-                  </React.Fragment>
-                ))}
+      <h2>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          aria-controls={expanded ? id : undefined}
+          className="flex w-full items-center justify-between gap-3 p-4 sm:p-5 text-left transition-colors hover:bg-surface-hover/50 cursor-pointer rounded-2xl"
+        >
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-accent border border-border-subtle shadow-xs">
+              {icon}
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-bold text-text-primary font-heading">{title}</span>
+                {badge}
               </div>
-            )}
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline text-xs font-mono text-text-muted">
-            {expanded ? "Collapse" : "Configure"}
-          </span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary">
-            {expanded ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </span>
-        </div>
-      </button>
+              {summaryBadges.length > 0 && (
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
+                  {summaryBadges.map((item, idx) => (
+                    <React.Fragment key={idx}>
+                      <span className="inline-block truncate max-w-[240px] text-text-secondary font-mono text-[11px]">
+                        {item}
+                      </span>
+                      {idx < summaryBadges.length - 1 && (
+                        <span className="text-text-muted select-none">·</span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline text-xs font-mono text-text-muted">
+              {expanded ? "Collapse" : "Configure"}
+            </span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary">
+              {expanded ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </span>
+          </div>
+        </button>
+      </h2>
 
       {expanded && (
         <div

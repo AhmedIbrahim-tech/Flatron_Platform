@@ -30,7 +30,7 @@ export function ErrorPanel({ error }: { error: unknown }) {
           : "This page ran into an unexpected error. Reload it, or start again from the home page."}
       </p>
       {import.meta.env.DEV && error instanceof Error && (
-        <pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-border-subtle bg-surface p-3 text-left font-mono text-xs text-text-muted">
+        <pre tabIndex={0} className="mt-4 max-w-full overflow-x-auto rounded-lg border border-border-subtle bg-surface p-3 text-left font-mono text-xs text-text-muted">
           {error.message}
         </pre>
       )}

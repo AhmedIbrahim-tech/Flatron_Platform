@@ -42,7 +42,8 @@ export const FloatingScrollControls: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-2 animate-fade-in pointer-events-none"
+      className="fixed bottom-24 right-6 z-40 flex flex-col items-center gap-2 animate-fade-in pointer-events-none"
+      role="group"
       aria-label="Scroll controls"
     >
       {showUp && (

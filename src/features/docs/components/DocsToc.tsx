@@ -51,15 +51,7 @@ export const DocsToc: React.FC<DocsTocProps> = ({ items }) => {
             <li key={item.id} className={item.level === 3 ? "pl-3" : ""}>
               <a
                 href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const target = document.getElementById(item.id);
-                  if (target) {
-                    target.scrollIntoView({ behavior: "smooth" });
-                    history.replaceState(null, "", `#${item.id}`);
-                    setActiveId(item.id);
-                  }
-                }}
+                onClick={() => setActiveId(item.id)}
                 className={`block py-0.5 transition-colors font-sans ${
                   isActive
                     ? "font-semibold text-accent -ml-[13px] pl-3 border-l-2 border-accent"

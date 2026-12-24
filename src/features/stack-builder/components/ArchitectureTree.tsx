@@ -57,7 +57,7 @@ export function ArchitectureTree({
   const root = buildArchitectureTree(config);
 
   return (
-    <div className="overflow-x-auto code-surface p-4 font-mono text-xs leading-relaxed text-[var(--text-code-primary)] select-text">
+    <div className="w-max min-w-full code-surface p-4 font-mono text-xs leading-relaxed text-[var(--text-code-primary)] select-text">
       <p className="mb-2 text-[11px] text-slate-400">
         Main files and folders the CLI generates
       </p>

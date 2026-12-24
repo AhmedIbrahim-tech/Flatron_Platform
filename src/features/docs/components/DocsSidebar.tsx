@@ -70,7 +70,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
                 >
                   <span>{page.title}</span>
                   {page.slug === "feature-vs-module" && (
-                    <span className="flex items-center gap-0.5 rounded bg-accent/15 px-1 py-0.2 text-[9px] font-mono font-bold text-accent">
+                    <span className="flex items-center gap-0.5 rounded border border-accent/25 bg-surface px-1 py-0.2 text-[9px] font-mono font-bold text-accent">
                       <Sparkles className="h-2.5 w-2.5" />
                       Key
                     </span>

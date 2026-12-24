@@ -167,7 +167,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         </button>
       </div>
 
-      <div tabIndex={wrap ? undefined : 0} role={wrap ? undefined : "region"} aria-label={wrap ? undefined : `${filename ?? language} code`} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
+      <div tabIndex={wrap ? undefined : 0} role={wrap ? undefined : "region"} aria-label={wrap ? undefined : `${filename ?? language} code: ${lines[0]}`} className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
         <pre className="flex flex-col gap-0.5 font-mono">
           {lines.map((line, idx) => (
             <span key={idx} className="flex min-h-[1.25rem]">

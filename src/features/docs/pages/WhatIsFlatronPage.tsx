@@ -136,7 +136,12 @@ export const WhatIsFlatronPage: React.FC = () => {
             Flatron scaffolds an industry-standard Clean Architecture solution structured with explicit dependency boundaries:
           </p>
 
-          <div className="overflow-hidden rounded-xl border border-[var(--bg-code-border)]">
+          <div
+            role="region"
+            aria-label="Generated project structure"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-[var(--bg-code-border)]"
+          >
             <ArchitectureTree
               config={STACK_PRESETS["fullstack-react"].config}
               depth={2}

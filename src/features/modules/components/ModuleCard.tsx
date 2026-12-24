@@ -44,7 +44,7 @@ export const ModuleCard = ({
               {module.id}
             </span>
           </span>
-          <span className="rounded-md border border-info/20 bg-info/10 px-2 py-0.5 font-mono text-[11px] font-medium text-info">
+          <span className="rounded-md border border-info/20 bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-info">
             {module.category}
           </span>
         </span>

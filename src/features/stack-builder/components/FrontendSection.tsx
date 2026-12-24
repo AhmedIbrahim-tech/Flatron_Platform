@@ -122,9 +122,9 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
         <div className="space-y-3">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <Layers className="h-4 w-4 text-accent" />
-            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
               Frontend Framework
-            </h4>
+            </h3>
           </div>
 
           <OptionGroup

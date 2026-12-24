@@ -56,11 +56,16 @@ export const FeatureVsModulePage: React.FC = () => {
         </section>
 
         <section id="comparison-matrix" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
+          <h2 id="comparison-matrix-title" className="font-heading text-xl font-bold text-text-primary">
             Comparison Matrix
           </h2>
 
-          <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs">
+          <div
+            role="region"
+            aria-labelledby="comparison-matrix-title"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs"
+          >
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border-subtle bg-surface-secondary text-text-muted font-mono uppercase tracking-wider">
                 <tr>

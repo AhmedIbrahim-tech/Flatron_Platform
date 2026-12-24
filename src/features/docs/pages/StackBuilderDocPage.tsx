@@ -28,14 +28,19 @@ export const StackBuilderDocPage: React.FC = () => {
         </section>
 
         <section id="project-scope" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
+          <h2 id="project-scope-title" className="font-heading text-xl font-bold text-text-primary">
             Project Scope &amp; Presentation Rules
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
             Flatron supports three project scopes with specific presentation constraints:
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs mt-3">
+          <div
+            role="region"
+            aria-labelledby="project-scope-title"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs mt-3"
+          >
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border-subtle bg-surface-secondary text-text-muted font-mono uppercase tracking-wider">
                 <tr>

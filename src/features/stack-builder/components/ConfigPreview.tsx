@@ -69,7 +69,7 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             type="button"
             onClick={() => downloadManifest(config)}
             className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-mono text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs"
-            aria-label="Download .fullstack-app.json"
+            aria-label="Save .fullstack-app.json"
           >
             <Download className="h-3 w-3 text-text-muted" />
             <span className="hidden sm:inline font-sans">Save</span>

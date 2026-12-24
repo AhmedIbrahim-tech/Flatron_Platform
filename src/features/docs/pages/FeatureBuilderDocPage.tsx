@@ -73,10 +73,15 @@ export const FeatureBuilderDocPage: React.FC = () => {
         </section>
 
         <section id="field-types-and-rules" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
+          <h2 id="field-types-and-rules-title" className="font-heading text-xl font-bold text-text-primary">
             Supported Field Types &amp; Rules
           </h2>
-          <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs mt-3">
+          <div
+            role="region"
+            aria-labelledby="field-types-and-rules-title"
+            tabIndex={0}
+            className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs mt-3"
+          >
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border-subtle bg-surface-secondary text-text-muted font-mono uppercase tracking-wider">
                 <tr>
