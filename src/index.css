@@ -100,6 +100,10 @@
     outline-offset: 2px;
   }
 
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   html {
     scroll-behavior: smooth;
     scroll-padding-block: 5rem 2rem;

@@ -27,7 +27,10 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
           <Search className="h-3.5 w-3.5" />
           <span>Search docs...</span>
         </span>
-        <kbd className="hidden rounded border border-border-subtle bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] sm:inline-flex">
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded border border-border-subtle bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] sm:inline-flex"
+        >
           Ctrl/⌘ K
         </kbd>
       </button>

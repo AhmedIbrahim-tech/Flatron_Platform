@@ -41,7 +41,7 @@ export const QuickStartPage: React.FC = () => {
 
         <section id="step-1-scaffold" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">1</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">1</span>
             <span>Scaffold a Solution</span>
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
@@ -64,7 +64,7 @@ export const QuickStartPage: React.FC = () => {
 
         <section id="step-2-enter-workspace" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-info/10 text-info font-mono text-xs font-bold">2</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-lg bg-info/10 text-info font-mono text-xs font-bold">2</span>
             <span>Enter the Project Directory</span>
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
@@ -78,7 +78,7 @@ export const QuickStartPage: React.FC = () => {
 
         <section id="step-3-run-app" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success/10 text-success font-mono text-xs font-bold">3</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-lg bg-success/10 text-success font-mono text-xs font-bold">3</span>
             <span>Run Backend &amp; Frontend</span>
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
@@ -120,7 +120,7 @@ export const QuickStartPage: React.FC = () => {
 
         <section id="step-4-create-feature" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">4</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">4</span>
             <span>Create a Business Domain Feature</span>
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
@@ -138,7 +138,7 @@ export const QuickStartPage: React.FC = () => {
 
         <section id="step-5-install-module" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-warning/10 text-warning font-mono text-xs font-bold">5</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-lg bg-warning/10 text-warning font-mono text-xs font-bold">5</span>
             <span>Install an Application Module</span>
           </h2>
           <p className="text-sm text-text-secondary leading-relaxed">

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "../support/dom";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { lazy } from "react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, matchRoutes, RouterProvider } from "react-router-dom";
@@ -122,4 +122,12 @@ describe("router errors", () => {
     ).toBeTruthy();
     consoleError.mockRestore();
   });
+});
+
+it("moves focus to the heading of the new page", async () => {
+  const { router } = await open("/");
+  await act(() => router.navigate("/docs"));
+  const heading = await screen.findByRole("heading", { level: 1, name: /documentation/i }, { timeout: 10_000 });
+
+  await waitFor(() => expect(document.activeElement).toBe(heading));
 });

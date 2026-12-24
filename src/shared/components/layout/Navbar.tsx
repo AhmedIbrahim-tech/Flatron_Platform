@@ -105,8 +105,10 @@ export const Navbar: React.FC = () => {
         <div className="hidden items-center gap-2.5 md:flex">
           <div className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 font-mono text-xs text-text-secondary shadow-xs">
             <Terminal className="h-3.5 w-3.5 text-accent" />
-            <span className="text-text-muted">npx</span>
-            <span className="text-text-primary font-semibold">flatron</span>
+            <span>
+              <span className="text-text-muted">npx</span>{" "}
+              <span className="text-text-primary font-semibold">flatron</span>
+            </span>
           </div>
 
           <div className="h-4 w-px bg-border-subtle mx-1" />

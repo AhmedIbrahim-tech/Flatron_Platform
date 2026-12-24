@@ -1,5 +1,5 @@
-import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Suspense, useRef } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { PageFallback } from "@/app/router/PageFallback";
 import { RouteMeta } from "@/app/router/RouteMeta";
 import { Navbar } from "@/shared/components/layout/Navbar";
@@ -8,6 +8,8 @@ import { ScrollToTop } from "@/shared/components/layout/ScrollToTop";
 import { FloatingScrollControls } from "@/shared/components/layout/FloatingScrollControls";
 
 export function WebsiteLayout() {
+  const focusedPathRef = useRef(useLocation().pathname);
+
   return (
     <div className="flex min-h-screen flex-col bg-page text-text-primary transition-colors duration-200">
       <a
@@ -17,11 +19,11 @@ export function WebsiteLayout() {
         Skip to main content
       </a>
       <RouteMeta />
-      <ScrollToTop />
       <Navbar />
       <main id="main" tabIndex={-1} className="w-full flex-1 pb-16 outline-none">
         <Suspense fallback={<PageFallback />}>
           <Outlet />
+          <ScrollToTop focusedPathRef={focusedPathRef} />
         </Suspense>
       </main>
       <Footer />
