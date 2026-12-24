@@ -204,9 +204,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
   },
 };
 
-/**
- * Returns a deep clone of the configuration for a given preset
- */
 export function getPresetConfig(presetId: string): StackConfiguration | null {
   const preset = STACK_PRESETS[presetId];
   if (!preset) return null;

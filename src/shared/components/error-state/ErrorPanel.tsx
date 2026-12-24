@@ -1,7 +1,6 @@
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
 
-/** A release replaces hashed files, so an open tab can ask for one that is gone. */
 function isStaleBuildError(error: unknown): boolean {
   return (
     error instanceof Error &&
@@ -42,7 +41,6 @@ export function ErrorPanel({ error }: { error: unknown }) {
         >
           Reload page
         </Button>
-        {/* A full load, not a client navigation: the app itself may be broken. */}
         <Button
           variant="secondary"
           icon={<Home className="h-4 w-4" />}

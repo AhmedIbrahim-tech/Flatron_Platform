@@ -83,7 +83,6 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
               {badge}
             </div>
 
-            {/* Selection Summary Badges in Header */}
             {summaryBadges.length > 0 && (
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
                 {summaryBadges.map((item, idx) => (
@@ -115,7 +114,6 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         </div>
       </button>
 
-      {/* Expanded Controls Content */}
       {expanded && (
         <div
           id={id}

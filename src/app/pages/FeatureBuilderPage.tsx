@@ -7,7 +7,6 @@ export const FeatureBuilderPage: React.FC = () => {
   return (
     <div className="relative min-h-screen py-8 animate-fade-in-up">
       <div className="app-container">
-        {/* Navigation Breadcrumb */}
         <div className="mb-6 flex items-center justify-between">
           <Link
             to="/builder"

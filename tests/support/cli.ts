@@ -14,10 +14,6 @@ export async function importCli<T>(relativePath: string): Promise<T> {
   return (await import(/* @vite-ignore */ url)) as T;
 }
 
-/**
- * Tests that call the real CLI. A missing CLI is reported, and is an error
- * wherever the comparison is supposed to run.
- */
 export function describeWithCli(name: string, tests: () => void) {
   if (cliPath) {
     describe(name, tests);

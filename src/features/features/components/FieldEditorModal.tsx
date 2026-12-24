@@ -75,7 +75,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   const [name, setName] = useState(initialField?.name || "");
   const [required, setRequired] = useState(initialField?.required ?? true);
 
-  // Scalar states
   const [scalarType, setScalarType] = useState<ScalarFieldType>(
     initialField?.kind === "scalar" ? initialField.type : "string",
   );
@@ -110,7 +109,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
       : "2",
   );
 
-  // Enum states
   const [enumName, setEnumName] = useState(
     initialField?.kind === "enum" ? initialField.enumName : "",
   );
@@ -119,7 +117,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   );
   const [newValueInput, setNewValueInput] = useState("");
 
-  // Relationship states
   const [targetEntity, setTargetEntity] = useState(
     initialField?.kind === "relationship" ? initialField.target : "",
   );
@@ -135,7 +132,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
       : "restrict",
   );
 
-  // Media states
   const [mediaKind, setMediaKind] = useState<MediaKind>(
     initialField?.kind === "media" ? initialField.mediaKind : "image",
   );
@@ -343,7 +339,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Field Kind Switcher */}
           <fieldset>
             <legend className="text-xs font-semibold text-text-secondary">Field Kind</legend>
             <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
@@ -376,7 +371,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             </div>
           </fieldset>
 
-          {/* Common: Name & Required */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="field-field-name" className="text-xs font-semibold text-text-secondary">
@@ -418,7 +412,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             </div>
           </div>
 
-          {/* Contextual Options based on Kind */}
           {kind === "scalar" && (
             <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
               <div>
@@ -747,7 +740,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             </div>
           )}
 
-          {/* Footer buttons */}
           <div className="flex items-center justify-end gap-3 border-t border-border-subtle pt-4">
             <button
               type="button"

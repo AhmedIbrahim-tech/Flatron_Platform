@@ -3,7 +3,6 @@ import { CodeBlock } from "@/shared/components/ui/CodeBlock";
 import { buildCliCommand } from "../capabilities";
 import type { StackConfiguration } from "../types";
 
-/** Only rendered for a valid stack: an invalid one has no command to run. */
 export function CliPreview({ config }: { config: StackConfiguration }) {
   return (
     <div className="space-y-3.5 bg-surface p-4">

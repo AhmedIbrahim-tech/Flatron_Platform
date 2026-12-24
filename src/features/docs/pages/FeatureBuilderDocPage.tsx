@@ -25,7 +25,6 @@ export const FeatureBuilderDocPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: What is a Feature? */}
         <section id="what-is-a-feature" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             What is a Feature?
@@ -49,7 +48,6 @@ export const FeatureBuilderDocPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 2: Configurable Capabilities */}
         <section id="configurable-capabilities" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Configurable Capabilities
@@ -74,7 +72,6 @@ export const FeatureBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Field Types and Rules */}
         <section id="field-types-and-rules" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Supported Field Types &amp; Rules
@@ -119,7 +116,6 @@ export const FeatureBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 4: Concrete Example: Product */}
         <section id="concrete-example" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Concrete Example: Product Feature
@@ -137,7 +133,6 @@ export const FeatureBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 5: CLI Generation */}
         <section id="cli-generation" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             CLI Command Format

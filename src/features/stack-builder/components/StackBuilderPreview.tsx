@@ -25,7 +25,6 @@ import { ConfigPreview } from "./ConfigPreview";
 import { CliPreview } from "./CliPreview";
 import { BuilderActions } from "./BuilderActions";
 
-/** `heading` is "h1" where the builder is the page rather than a section of it. */
 export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
   heading: Heading = "h2",
 }) => {
@@ -68,7 +67,6 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
       className="relative border-b border-border-subtle bg-page py-12 sm:py-16"
     >
       <div className="app-container">
-        {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
@@ -92,21 +90,16 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
           </Link>
         </div>
 
-        {/* Preset Selector */}
         <div className="mb-4">
           <PresetBar config={config} onSelectPreset={applyPreset} />
         </div>
 
-        {/* Live Stack Summary Bar */}
         <div className="mb-6">
           <StackSummaryBar config={config} />
         </div>
 
-        {/* 2-Column Responsive Builder Layout (60% / 40%) */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left: Collapsible Configuration Sections */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-7">
-            {/* 1. Project Section */}
             <ProjectSection
               config={config}
               validation={validation}
@@ -116,7 +109,6 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               onSetType={setProjectType}
             />
 
-            {/* 2. Backend Section */}
             <BackendSection
               config={config}
               expanded={expandedSections.backend}
@@ -135,7 +127,6 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               onToggleHealthChecks={toggleHealthChecks}
             />
 
-            {/* 3. Frontend Section */}
             <FrontendSection
               config={config}
               expanded={expandedSections.frontend}
@@ -152,7 +143,6 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               onToggleI18n={toggleFrontendI18n}
             />
 
-            {/* 4. Project Tooling Section */}
             <ProjectToolingSection
               config={config}
               expanded={expandedSections.tooling ?? false}
@@ -160,13 +150,10 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               onSetPackageManager={setPackageManager}
             />
 
-            {/* 5. Builder Sticky Action Bar */}
             <BuilderActions config={config} validation={validation} />
           </div>
 
-          {/* Right: Sticky Live Inspector Preview */}
           <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-5">
-            {/* Live Validation Banner */}
             {!validation.isValid ? (
               <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-xs text-danger shadow-xs">
                 <div className="mb-1.5 flex items-center gap-1.5 font-bold font-heading">
@@ -185,7 +172,6 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               </StatusBadge>
             )}
 
-            {/* Live Preview Panel with Architecture, Config & CLI Tabs */}
             <PreviewPanel
               id="builder-preview-panel"
               labelledBy={`builder-preview-tab-${activeInspectorTab}`}

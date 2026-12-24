@@ -41,7 +41,6 @@ interface StackBuilderState {
     advanced?: boolean;
   };
 
-  // Actions
   setProjectType: (type: ProjectType) => void;
   setProjectName: (name: string) => void;
   setBackendPresentation: (presentation: BackendPresentation) => void;
@@ -77,10 +76,6 @@ interface StackBuilderState {
 const initialConfig: StackConfiguration = STACK_PRESETS["fullstack-react"].config;
 
 export const useStackBuilderStore = create<StackBuilderState>((set, get) => {
-  /**
-   * Every change goes through the same reconciliation, so no action can leave a
-   * stack the CLI rejects, and the user is told about each dependent change.
-   */
   const apply = (raw: StackConfiguration) => {
     const { config, adjustments } = reconcileStack(raw);
     if (adjustments.length > 0) {

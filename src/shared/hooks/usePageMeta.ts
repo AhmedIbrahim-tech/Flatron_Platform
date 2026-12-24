@@ -5,7 +5,6 @@ export const SITE_URL = "https://flatron.vercel.app";
 export interface PageMeta {
   title: string;
   description: string;
-  /** Canonical path, when the same page is reachable from more than one URL. */
   path: string;
   noIndex?: boolean;
 }
@@ -14,7 +13,6 @@ function setAttribute(selector: string, name: string, value: string) {
   document.head.querySelector(selector)?.setAttribute(name, value);
 }
 
-/** Keeps the tags already present in index.html in step with the current page. */
 export function usePageMeta({ title, description, path, noIndex }: PageMeta) {
   useEffect(() => {
     const url = `${SITE_URL}${path}`;

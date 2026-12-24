@@ -2,7 +2,6 @@
 
 @layer base {
   :root {
-    /* LIGHT MODE PALETTE (Refined enterprise cool-slate & crisp white, inspired by SWA) */
     --bg-base: #F1F5F9;
     --bg-canvas: #F8FAFC;
     --bg-surface: #FFFFFF;
@@ -12,44 +11,37 @@
     --bg-surface-hover: #F8FAFC;
     --bg-surface-overlay: rgba(15, 23, 42, 0.45);
     
-    /* Code surfaces in light mode: sleek deep technical navy */
     --bg-code: #0B111A;
     --bg-code-header: #111A27;
     --bg-code-border: #1E2E42;
     --text-code-primary: #F8FAFC;
     --text-code-secondary: #94A3B8;
 
-    /* Borders */
     --border-subtle: #E2E8F0;
     --border-main: #CBD5E1;
     --border-strong: #94A3B8;
     --border-line: rgba(15, 23, 42, 0.08);
     --border-hover: #94A3B8;
 
-    /* Typography */
     --text-primary: #0F172A;
     --text-secondary: #334155;
     --text-muted: #56657A;
     --text-dim: #94A3B8;
     --text-inverse: #FFFFFF;
 
-    /* Brand Accent: Flatron Orange */
     --accent: #AD4019;
     --accent-hover: #8F3413;
-    /* Button fill: white text on it stays above 4.5:1 */
     --accent-solid: #C44E24;
     --accent-solid-hover: #AD4019;
     --accent-subtle: rgba(229, 107, 63, 0.10);
     --accent-border: rgba(229, 107, 63, 0.35);
     --accent-text: #AD4019;
 
-    /* Informational / Technical Accent: Clean Cyan/Blue */
     --info: #0369A1;
     --info-hover: #075985;
     --info-subtle: rgba(2, 132, 199, 0.09);
     --info-border: rgba(2, 132, 199, 0.28);
 
-    /* Status Colors */
     --status-success: #046548;
     --success-subtle: rgba(16, 185, 129, 0.10);
     --success-border: rgba(16, 185, 129, 0.30);
@@ -62,7 +54,6 @@
     --danger-subtle: rgba(239, 68, 68, 0.10);
     --danger-border: rgba(239, 68, 68, 0.30);
 
-    /* Elevation & Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
     --elevation-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
     --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
@@ -71,7 +62,6 @@
   }
 
   .dark {
-    /* DARK MODE PALETTE (Deep enterprise navy/slate with elevated surfaces) */
     --bg-base: #0B111A;
     --bg-canvas: #0E1622;
     --bg-surface: #111A27;
@@ -81,28 +71,24 @@
     --bg-surface-hover: #1A2738;
     --bg-surface-overlay: rgba(0, 0, 0, 0.70);
 
-    /* Code surfaces in dark mode */
     --bg-code: #080D14;
     --bg-code-header: #0E1622;
     --bg-code-border: #1E2E42;
     --text-code-primary: #F8FAFC;
     --text-code-secondary: #94A3B8;
 
-    /* Borders */
     --border-subtle: #1E2E42;
     --border-main: #273A52;
     --border-strong: #385273;
     --border-line: rgba(255, 255, 255, 0.07);
     --border-hover: #476288;
 
-    /* Typography */
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
     --text-muted: #8596AD;
     --text-dim: #475569;
     --text-inverse: #0F172A;
 
-    /* Brand Accent: Flatron Orange */
     --accent: #F07A4B;
     --accent-hover: #F58F66;
     --accent-solid: #C44E24;
@@ -111,13 +97,11 @@
     --accent-border: rgba(229, 107, 63, 0.38);
     --accent-text: #F07A4B;
 
-    /* Informational / Technical Accent */
     --info: #38BDF8;
     --info-hover: #60A5FA;
     --info-subtle: rgba(56, 189, 248, 0.12);
     --info-border: rgba(56, 189, 248, 0.35);
 
-    /* Status Colors */
     --status-success: #34D399;
     --success-subtle: rgba(52, 211, 153, 0.12);
     --success-border: rgba(52, 211, 153, 0.35);
@@ -130,7 +114,6 @@
     --danger-subtle: rgba(248, 113, 113, 0.12);
     --danger-border: rgba(248, 113, 113, 0.35);
 
-    /* Elevation & Shadows */
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
     --elevation-card: 0 2px 8px 0 rgba(0, 0, 0, 0.35);
     --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.4);
@@ -138,7 +121,6 @@
     --elevation-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
   }
 
-  /* Code panels stay dark in both themes, so they keep the dark-theme accents. */
   .code-surface {
     --accent: #F07A4B;
     --status-success: #34D399;
@@ -187,14 +169,11 @@
   }
 }
 
-/* `inline` makes utilities read the variables where they are used, so a
-   subtree such as .code-surface can override them. */
 @theme inline {
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'IBM Plex Sans', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Not "base": a color with that name takes over the text-base font size. */
   --color-page: var(--bg-base);
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
@@ -236,7 +215,6 @@
   --shadow-modal: var(--elevation-modal);
 }
 
-/* Layout Container Utilities */
 .app-container {
   width: calc(100% - 32px);
   max-width: 1600px;
@@ -256,13 +234,11 @@
   }
 }
 
-/* Fluid Hero Container */
 .app-hero-container {
   width: 100%;
   max-width: 1160px;
 }
 
-/* Animation utilities */
 @keyframes fadeInSlideUp {
   from {
     opacity: 0;
@@ -291,7 +267,6 @@
   animation: fadeInQuick 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

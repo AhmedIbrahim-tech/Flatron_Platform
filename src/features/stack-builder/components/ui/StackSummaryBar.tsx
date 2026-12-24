@@ -40,7 +40,6 @@ export const StackSummaryBar: React.FC<StackSummaryBarProps> = ({ config }) => {
         Target Stack:
       </span>
 
-      {/* Project Scope */}
       {projectChips.map((chip) => (
         <span
           key={chip.id}
@@ -50,13 +49,10 @@ export const StackSummaryBar: React.FC<StackSummaryBarProps> = ({ config }) => {
         </span>
       ))}
 
-      {/* Backend Group */}
       <LabelledChips label="Backend" chips={backendChips} />
 
-      {/* Frontend Group */}
       <LabelledChips label="Frontend" chips={frontendChips} />
 
-      {/* Optional Features Group */}
       {advancedChips.length > 0 && (
         <div className="inline-flex flex-wrap items-center gap-1.5 pl-2 border-l border-border-subtle">
           {advancedChips.map((chip) => (

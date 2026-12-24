@@ -57,7 +57,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
       ? buildInteractiveFeatureCommand(feature.name, target)
       : buildFeatureCliCommand(feature, target);
   const command = buildCommand(shell);
-  // Most commands read the same everywhere; ask only when they do not.
   const dependsOnShell = buildCommand("bash") !== buildCommand("powershell");
 
   const relationsCount = feature.fields.filter((f) => f.kind === "relationship").length;
@@ -65,7 +64,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
 
   return (
     <aside className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-card space-y-4">
-      {/* Header */}
       <div>
         <div className="flex items-center justify-between">
           <span className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
@@ -86,7 +84,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
           </div>
         </div>
 
-        {/* Validation Banner */}
         {!validation.isValid && (
           <div role="alert" className="mt-3 rounded-xl border border-danger/40 bg-danger/10 p-3.5 text-xs text-danger shadow-xs">
             <div className="mb-1.5 flex items-center gap-1.5 font-bold font-heading">
@@ -128,7 +125,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
           </p>
         )}
 
-        {/* Non-blocking CLI prerequisite warnings (e.g. relationship target entities) */}
         {validation.isValid && validation.warnings.length > 0 && (
           <div className="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning shadow-xs">
             <div className="mb-1 flex items-center gap-1.5 font-bold font-heading">
@@ -144,7 +140,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
         )}
       </div>
 
-      {/* Feature Specification Summary — Clean Definition List */}
       <div className="border-t border-border-subtle pt-4">
         <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-3">
           Blueprint Summary
@@ -174,7 +169,6 @@ export const FeatureReviewPanel: React.FC<FeatureReviewPanelProps> = ({
         </dl>
       </div>
 
-      {/* Direct workflow notice */}
       <div className="rounded-xl border border-border-subtle bg-surface-secondary/70 p-3.5 text-xs text-text-secondary font-sans">
         <div className="text-text-primary font-bold mb-1.5 flex items-center gap-1.5 font-heading">
           <span>Execution Workflow:</span>

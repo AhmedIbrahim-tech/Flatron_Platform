@@ -34,7 +34,6 @@ export const PresetBar: React.FC<PresetBarProps> = ({
         </span>
       </div>
 
-      {/* Horizontal Preset Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1.5">
         {presetsList.map((preset) => {
           const isSelected = isPresetActive(preset, config);

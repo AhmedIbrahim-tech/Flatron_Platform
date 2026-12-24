@@ -21,7 +21,6 @@ export const HowFlatronWorksPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: Mental Model */}
         <section id="mental-model" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             The Flatron Mental Model
@@ -30,9 +29,7 @@ export const HowFlatronWorksPage: React.FC = () => {
             Flatron is designed around a progressive, continuous development flow. Unlike traditional template generators that abandon you after initial scaffolding, Flatron stays with your project as it evolves:
           </p>
 
-          {/* Visual Lightweight Flow Timeline */}
           <div className="my-6 rounded-2xl border border-border-subtle bg-surface p-6 shadow-card space-y-3">
-            {/* Step 1 */}
             <div className="flex items-center gap-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent border border-accent/25">
                 <Sliders className="h-4 w-4" />
@@ -51,7 +48,6 @@ export const HowFlatronWorksPage: React.FC = () => {
               <ArrowDown className="h-4 w-4 text-accent" />
             </div>
 
-            {/* Step 2 */}
             <div className="flex items-center gap-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info border border-info/25">
                 <Terminal className="h-4 w-4" />
@@ -70,7 +66,6 @@ export const HowFlatronWorksPage: React.FC = () => {
               <ArrowDown className="h-4 w-4 text-info" />
             </div>
 
-            {/* Step 3 */}
             <div className="flex items-center gap-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success border border-success/25">
                 <Workflow className="h-4 w-4" />
@@ -89,7 +84,6 @@ export const HowFlatronWorksPage: React.FC = () => {
               <ArrowDown className="h-4 w-4 text-success" />
             </div>
 
-            {/* Step 4 */}
             <div className="flex items-center gap-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning border border-warning/25">
                 <Boxes className="h-4 w-4" />
@@ -106,7 +100,6 @@ export const HowFlatronWorksPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 2: Execution Lifecycle */}
         <section id="execution-lifecycle" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             The 3-Stage Lifecycle
@@ -141,7 +134,6 @@ export const HowFlatronWorksPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Manifest System */}
         <section id="manifest-system" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Stack Manifest (<code className="font-mono text-base text-accent">.fullstack-app.json</code>)
@@ -160,7 +152,6 @@ export const HowFlatronWorksPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 4: Progressive Expansion */}
         <section id="progressive-expansion" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Progressive Expansion

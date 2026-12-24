@@ -1,6 +1,5 @@
 import type { ModuleDefinition } from "./types";
 
-/** What a project needs before the module can be installed. */
 export function getModuleRequirements(module: ModuleDefinition): string[] {
   return [
     module.requiresBackend && ".NET backend",

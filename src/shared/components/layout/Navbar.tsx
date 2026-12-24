@@ -64,7 +64,6 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-surface/90 backdrop-blur-md transition-colors duration-150">
       <div className="app-container flex h-14 items-center justify-between">
-        {/* Brand & Desktop Navigation */}
         <div className="flex items-center gap-6 lg:gap-8">
           <Link to="/" className="group flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-secondary border border-border-subtle text-accent shadow-xs group-hover:border-accent/50 group-hover:bg-accent/10 transition-all">
@@ -80,7 +79,6 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* Desktop Nav Items */}
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const activeClass = item.active
@@ -104,9 +102,7 @@ export const Navbar: React.FC = () => {
           </nav>
         </div>
 
-        {/* Right side tools: Quick CLI badge, Theme Toggle, External links */}
         <div className="hidden items-center gap-2.5 md:flex">
-          {/* Quick CLI Pill */}
           <div className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 font-mono text-xs text-text-secondary shadow-xs">
             <Terminal className="h-3.5 w-3.5 text-accent" />
             <span className="text-text-muted">npx</span>
@@ -115,7 +111,6 @@ export const Navbar: React.FC = () => {
 
           <div className="h-4 w-px bg-border-subtle mx-1" />
 
-          {/* Theme Toggle Button */}
           <button
             type="button"
             onClick={toggleTheme}
@@ -129,7 +124,6 @@ export const Navbar: React.FC = () => {
             )}
           </button>
 
-          {/* GitHub Repo Link */}
           <a
             href="https://github.com/AhmedIbrahim-tech/flatron"
             target="_blank"
@@ -142,7 +136,6 @@ export const Navbar: React.FC = () => {
             <ArrowUpRight className="h-3 w-3 text-text-muted" />
           </a>
 
-          {/* npm Package Link */}
           <a
             href="https://www.npmjs.com/package/flatron"
             target="_blank"
@@ -156,7 +149,6 @@ export const Navbar: React.FC = () => {
           </a>
         </div>
 
-        {/* Mobile menu and theme toggle */}
         <div className="flex items-center gap-1.5 md:hidden">
           <button
             type="button"

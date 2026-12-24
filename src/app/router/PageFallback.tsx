@@ -1,4 +1,3 @@
-/** Shown while the first page's code loads; later navigations keep the old page. */
 export function PageFallback() {
   return (
     <div

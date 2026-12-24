@@ -93,9 +93,6 @@ function toProjectPascalCase(input: string): string {
     .join("");
 }
 
-/**
- * Validates project name identically to flatron CLI src/utils/validation.js.
- */
 export function validateProjectName(value: unknown): ValidationResult {
   if (typeof value !== "string") {
     return { isValid: false, errors: ["Project name is required."] };
@@ -177,14 +174,9 @@ export function validateProjectName(value: unknown): ValidationResult {
   return { isValid: true, errors: [] };
 }
 
-/** Same wording as the CLI, so both products explain the rule identically. */
 export const ANGULAR_AUTH_REQUIRES_NGRX =
   "Angular authentication requires NgRx. Use NgRx state, or set authentication to None to keep state None.";
 
-/**
- * The generated Angular auth client is built on NgRx, so an authenticated
- * Full Stack Angular project cannot go without a store.
- */
 export function requiresAngularNgRx(config: StackConfiguration): boolean {
   return (
     config.projectType === "fullstack" &&
@@ -193,9 +185,6 @@ export function requiresAngularNgRx(config: StackConfiguration): boolean {
   );
 }
 
-// ---------------------------------------------------------
-// 1. PROJECT CAPABILITIES
-// ---------------------------------------------------------
 export const PROJECT_MODES: OptionDefinition<ProjectType>[] = [
   {
     value: "fullstack",
@@ -223,9 +212,6 @@ export const PACKAGE_MANAGERS: OptionDefinition<PackageManager>[] = [
   { value: "yarn", label: "Yarn", description: "Yarn classic / modern" },
 ];
 
-// ---------------------------------------------------------
-// 2. BACKEND CAPABILITIES
-// ---------------------------------------------------------
 export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
   {
     value: "Controllers",
@@ -402,9 +388,6 @@ export const BACKEND_LOGGINGS: OptionDefinition<BackendLogging>[] = [
   },
 ];
 
-// ---------------------------------------------------------
-// 3. FRONTEND CAPABILITIES
-// ---------------------------------------------------------
 export const FRONTEND_FRAMEWORKS: OptionDefinition<FrontendFramework>[] = [
   {
     value: "React",
@@ -679,14 +662,6 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
   },
 ];
 
-// ---------------------------------------------------------
-// 4. DETERMINISTIC RECONCILIATION ENGINE
-// ---------------------------------------------------------
-
-/**
- * Normalizes frontend configuration when switching between React and Angular.
- * Eliminates cross-framework pollution completely.
- */
 export function reconcileFrontendOnFrameworkChange(
   current: FrontendConfiguration,
   targetFramework: FrontendFramework,
@@ -730,7 +705,6 @@ export function reconcileFrontendOnFrameworkChange(
       next.includeSonner = false;
     }
   } else {
-    // React
     if (next.tooling === "Angular CLI") {
       next.tooling = "Vite";
       adjustments.push("Tooling -> Vite");
@@ -764,10 +738,6 @@ export function reconcileFrontendOnFrameworkChange(
   };
 }
 
-/**
- * Moves a configuration to the nearest one the CLI accepts and says what moved,
- * so callers can tell the user instead of changing their choices silently.
- */
 export function reconcileStack(config: StackConfiguration): {
   config: StackConfiguration;
   adjustments: string[];
@@ -816,9 +786,6 @@ export function reconcileCompleteStack(
   return reconcileStack(config).config;
 }
 
-// ---------------------------------------------------------
-// 5. VALIDATION ENGINE (Matches CLI validation strictly)
-// ---------------------------------------------------------
 function toValidationResult(errors: string[]): ValidationResult {
   return { isValid: errors.length === 0, errors, warnings: [] };
 }
@@ -937,9 +904,6 @@ export function validateCompleteStack(
   return toValidationResult(errors);
 }
 
-// ---------------------------------------------------------
-// 6. PRESET DETERMINISTIC MATCHING
-// ---------------------------------------------------------
 export function isPresetActive(
   preset: PresetDefinition,
   config: StackConfiguration,
@@ -981,9 +945,6 @@ export function isPresetActive(
   return true;
 }
 
-// ---------------------------------------------------------
-// 7. CLI COMMAND GENERATOR (Canonical Flatron CLI Flags)
-// ---------------------------------------------------------
 const PRESENTATION_VALUES: Record<BackendPresentation, string> = {
   Controllers: "controllers",
   "Minimal API": "minimal-api",
@@ -1053,12 +1014,10 @@ const UI_VALUES: Record<FrontendUi, string> = {
   None: "none",
 };
 
-/** Swagger and SignalR hubs are generated for Web API projects only. */
 export function isApiPresentation(presentation: BackendPresentation): boolean {
   return presentation === "Controllers" || presentation === "Minimal API";
 }
 
-/** The arguments passed to `flatron`, one array entry per argument. */
 export function buildCliArgs(config: StackConfiguration): string[] {
   const args: string[] = [
     config.projectName?.trim() || "nexus-app",
@@ -1106,17 +1065,10 @@ export function buildCliArgs(config: StackConfiguration): string[] {
   return args;
 }
 
-/**
- * Every argument is a fixed keyword except the project name, which
- * `validateProjectName` limits to characters no shell interprets.
- */
 export function buildCliCommand(config: StackConfiguration): string {
   return `npx flatron ${buildCliArgs(config).join(" ")}`;
 }
 
-// ---------------------------------------------------------
-// 8. STACK SUMMARY ITEMS GENERATOR
-// ---------------------------------------------------------
 export interface SummaryChip {
   id: string;
   category: "project" | "backend" | "frontend" | "advanced";
@@ -1128,7 +1080,6 @@ export interface SummaryChip {
 export function generateStackSummary(config: StackConfiguration): SummaryChip[] {
   const chips: SummaryChip[] = [];
 
-  // Project
   const modeLabel =
     config.projectType === "fullstack"
       ? "Full Stack"
@@ -1275,16 +1226,11 @@ export function generateStackSummary(config: StackConfiguration): SummaryChip[] 
   return chips;
 }
 
-/** Version of the CLI that writes the manifest. */
 export const CLI_GENERATOR_VERSION = "1.1.0";
-/** Version recorded for each installed application module. */
 export const MODULE_GENERATOR_VERSION = "4.0.0";
 
 export { toProjectPascalCase as toPascalCase };
 
-// ---------------------------------------------------------
-// 9. NORMALIZED MANIFEST GENERATOR (.fullstack-app.json)
-// ---------------------------------------------------------
 interface ManifestModule {
   enabled: boolean;
   version?: string;
@@ -1421,7 +1367,6 @@ function buildManifestFrontend(
   };
 }
 
-/** The `.fullstack-app.json` contents once project creation has finished. */
 export function buildManifest(config: StackConfiguration): ProjectManifest {
   const isFullstack = config.projectType === "fullstack";
   const backend = buildManifestBackend(config);
@@ -1433,8 +1378,6 @@ export function buildManifest(config: StackConfiguration): ProjectManifest {
   }
   if (isFullstack) {
     installed.push("dashboard");
-    // UI localization is always kept. Its database counterpart is skipped when
-    // the stack cannot host it, which is not an error.
     if (
       frontend.localization &&
       validateModuleCompatibility("localization", { backend, frontend })

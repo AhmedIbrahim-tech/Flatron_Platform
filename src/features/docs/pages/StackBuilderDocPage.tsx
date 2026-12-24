@@ -18,7 +18,6 @@ export const StackBuilderDocPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: Overview */}
         <section id="overview" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Overview
@@ -28,7 +27,6 @@ export const StackBuilderDocPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 2: Project Scope & Presentation */}
         <section id="project-scope" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Project Scope &amp; Presentation Rules
@@ -71,7 +69,6 @@ export const StackBuilderDocPage: React.FC = () => {
           </DocsCallout>
         </section>
 
-        {/* Section 3: Backend Options */}
         <section id="backend-options" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Backend Architecture &amp; Data Options
@@ -96,7 +93,6 @@ export const StackBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 4: Frontend Options */}
         <section id="frontend-options" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Frontend Frameworks &amp; Tooling
@@ -132,7 +128,6 @@ export const StackBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 5: Compatibility Rules */}
         <section id="compatibility-rules" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Compatibility Constraints
@@ -161,7 +156,6 @@ export const StackBuilderDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 6: Builder Outputs */}
         <section id="builder-outputs" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Builder Outputs

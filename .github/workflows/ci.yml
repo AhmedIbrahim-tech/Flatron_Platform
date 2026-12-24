@@ -5,7 +5,6 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # New advisories and CLI changes can break this site without a commit here.
     - cron: "0 5 * * 1"
   workflow_dispatch:
 
@@ -18,7 +17,6 @@ concurrency:
 
 jobs:
   checks:
-    # Windows also covers copying the generated commands into PowerShell.
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +37,6 @@ jobs:
       - run: npm audit --audit-level=low
 
   cli-contract:
-    # Compares every option, module and validation rule with the real CLI.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

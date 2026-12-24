@@ -10,7 +10,6 @@ interface State {
   hasError: boolean;
 }
 
-/** Last resort for errors outside the router, which handles its own. */
 export class ErrorBoundary extends Component<Props, State> {
   override state: State = { error: null, hasError: false };
 

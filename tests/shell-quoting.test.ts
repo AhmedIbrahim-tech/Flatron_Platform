@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,13 +12,6 @@ import {
 import type { Shell } from "@/features/features/shell";
 import type { FeatureDefinition } from "@/features/features/types";
 
-/**
- * Pastes generated commands into real shells, with `npx` replaced by a script
- * that records the arguments it receives.
- *
- * These labels really run if quoting ever breaks, so keep them harmless: only
- * `echo` and variable reads.
- */
 const LABELS = [
   "Product",
   "Order $(echo injected) `echo injected` $HOME $env:USERNAME",
@@ -39,15 +32,11 @@ const features: [string, FeatureDefinition][] = [
 function findOnPath(...names: string[]): string | undefined {
   const lookup = process.platform === "win32" ? "where" : "which";
   for (const name of names) {
-    try {
-      return execFileSync(lookup, [name], { encoding: "utf8", stdio: "pipe" }).split(/\r?\n/)[0];
-    } catch {
-      // Not installed; try the next name.
-    }
+    const { status, stdout } = spawnSync(lookup, [name], { encoding: "utf8" });
+    if (status === 0) return stdout.split(/\r?\n/)[0];
   }
 }
 
-/** Git's bash on Windows, because `bash` there can start WSL instead. */
 function findBash(): string | undefined {
   if (process.platform !== "win32") return findOnPath("bash");
   const git = findOnPath("git");
@@ -78,7 +67,6 @@ const SCRIPTS: Record<
   },
   powershell: {
     file: "command.ps1",
-    // The BOM makes Windows PowerShell read the file as UTF-8.
     wrap: (command) => `\uFEFFfunction npx { & node "${recorder}" @args }\n${command}\n`,
     args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"],
   },

@@ -26,13 +26,10 @@ describe("Scroll Navigation & Controls Logic", () => {
       return isLongDocument && !isNearBottom;
     };
 
-    // Short page: never show down button
     expect(isDownVisible(0, 800, 900)).toBe(false);
 
-    // Long page at top: show down button
     expect(isDownVisible(0, 800, 3000)).toBe(true);
 
-    // Long page near bottom: hide down button
     expect(isDownVisible(2100, 800, 3000)).toBe(false);
   });
 });

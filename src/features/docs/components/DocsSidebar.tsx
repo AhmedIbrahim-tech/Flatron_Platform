@@ -32,7 +32,6 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
         </kbd>
       </button>
 
-      {/* Docs Start Here Link */}
       <div>
         <Link
           to="/docs"
@@ -48,7 +47,6 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
         </Link>
       </div>
 
-      {/* Structured Sections */}
       {DOC_SECTIONS.map((section) => (
         <div key={section.title} className="space-y-1.5">
           <div className="px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-text-muted">

@@ -2,12 +2,10 @@ import type { ProjectManifest } from "@/features/stack-builder/capabilities";
 import { CLI_MODULES } from "./modules-data";
 import type { ModuleCompatibilityStatus, ModuleId } from "./types";
 
-/** The parts of `.fullstack-app.json` that module rules look at. */
 export type ModuleHost = Pick<ProjectManifest, "backend" | "frontend"> & {
   modules?: Partial<ProjectManifest["modules"]>;
 };
 
-/** Dependencies first, the requested module last. */
 export function resolveModuleInstallOrder(id: ModuleId): ModuleId[] {
   const ordered: ModuleId[] = [];
   const visit = (current: ModuleId) => {
@@ -24,10 +22,6 @@ export function isModuleInstalled(host: ModuleHost, id: ModuleId): boolean {
   return Boolean(host.modules?.[key]?.enabled);
 }
 
-/**
- * Port of `validateModuleCompatibility` in the CLI's module.registry.js. The
- * reasons use the same wording; tests compare both over a matrix of stacks.
- */
 export function validateModuleCompatibility(
   id: ModuleId,
   host: ModuleHost,

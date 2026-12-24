@@ -110,7 +110,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
       }
     >
       <div className="space-y-5">
-        {/* 1. Architecture Group */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <Layers className="h-4 w-4 text-accent" />
@@ -149,7 +148,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
         </div>
 
-        {/* 2. Data Group */}
         <div className="space-y-3 border-t border-border-subtle pt-4">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <Database className="h-4 w-4 text-info" />
@@ -176,7 +174,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           </div>
         </div>
 
-        {/* 3. Security Group */}
         <div className="space-y-3 border-t border-border-subtle pt-4">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <ShieldCheck className="h-4 w-4 text-success" />
@@ -194,7 +191,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
         </div>
 
-        {/* 4. Logging & Extensions */}
         <div className="space-y-3 border-t border-border-subtle pt-4">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <Cpu className="h-4 w-4 text-warning" />

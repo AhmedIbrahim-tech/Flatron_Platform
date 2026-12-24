@@ -3,7 +3,6 @@ import { buildManifest } from "./capabilities";
 
 export interface TreeNode {
   name: string;
-  /** Directories end their displayed name with a slash. */
   kind: "dir" | "file";
   note?: string;
   children?: TreeNode[];
@@ -152,11 +151,6 @@ function angularNodes(config: StackConfiguration): TreeNode[] {
   ];
 }
 
-/**
- * The main files and folders `flatron` generates for a configuration. Every
- * node must exist in real CLI output: tests check them against fixtures
- * captured from generated projects.
- */
 export function buildArchitectureTree(config: StackConfiguration): TreeNode {
   const { projectType, frontend } = config;
   const backend = projectType === "frontend" ? [] : backendNodes(config);
@@ -186,7 +180,6 @@ export function buildArchitectureTree(config: StackConfiguration): TreeNode {
   ]);
 }
 
-/** Paths relative to the project root, directories included. */
 export function listTreePaths(root: TreeNode): string[] {
   const walk = (node: TreeNode, prefix: string): string[] =>
     (node.children ?? []).flatMap((child) => {

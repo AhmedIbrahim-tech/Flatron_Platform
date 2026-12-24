@@ -24,7 +24,6 @@ export const QuickStartPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: Prerequisites */}
         <section id="prerequisites" className="space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Prerequisites
@@ -40,7 +39,6 @@ export const QuickStartPage: React.FC = () => {
           </ul>
         </section>
 
-        {/* Section 2: Step 1 Scaffold */}
         <section id="step-1-scaffold" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">1</span>
@@ -64,7 +62,6 @@ export const QuickStartPage: React.FC = () => {
           />
         </section>
 
-        {/* Section 3: Step 2 Enter Workspace */}
         <section id="step-2-enter-workspace" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-info/10 text-info font-mono text-xs font-bold">2</span>
@@ -79,7 +76,6 @@ export const QuickStartPage: React.FC = () => {
           />
         </section>
 
-        {/* Section 4: Step 3 Run */}
         <section id="step-3-run-app" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success/10 text-success font-mono text-xs font-bold">3</span>
@@ -122,7 +118,6 @@ export const QuickStartPage: React.FC = () => {
           </DocsCallout>
         </section>
 
-        {/* Section 5: Step 4 Create Feature */}
         <section id="step-4-create-feature" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">4</span>
@@ -141,7 +136,6 @@ export const QuickStartPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 6: Step 5 Install Module */}
         <section id="step-5-install-module" className="mt-10 space-y-3">
           <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-warning/10 text-warning font-mono text-xs font-bold">5</span>

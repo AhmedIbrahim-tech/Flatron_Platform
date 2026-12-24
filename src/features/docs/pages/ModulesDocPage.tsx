@@ -36,7 +36,6 @@ export const ModulesDocPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: What is a Module? */}
         <section id="what-is-a-module" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             What is a Module?
@@ -46,7 +45,6 @@ export const ModulesDocPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 2: The 8 Available Modules */}
         <section id="the-8-available-modules" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             The 8 Available Modules
@@ -93,7 +91,6 @@ export const ModulesDocPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Dependencies & Requirements */}
         <section id="module-dependencies" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Module Dependencies &amp; Prerequisites
@@ -111,7 +108,6 @@ export const ModulesDocPage: React.FC = () => {
           </ul>
         </section>
 
-        {/* Section 4: Installing Modules */}
         <section id="installing-modules" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Installing Modules via CLI

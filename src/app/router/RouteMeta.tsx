@@ -6,7 +6,6 @@ function ApplyMeta({ meta }: { meta: PageMeta }) {
   return null;
 }
 
-/** Applies the metadata declared in the matched route's `handle`, if any. */
 export function RouteMeta() {
   const meta = useMatches().at(-1)?.handle as PageMeta | undefined;
   return meta ? <ApplyMeta meta={meta} /> : null;

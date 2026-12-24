@@ -53,14 +53,12 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
 ];
 
-/** `heading` is "h1" where this section opens the page. */
 export const ManualSetupComparison: React.FC<{ heading?: "h1" | "h2" }> = ({
   heading: Heading = "h2",
 }) => {
   return (
     <section id="comparison" className="relative w-full py-16 sm:py-20 bg-page">
       <div className="app-container">
-        {/* Header */}
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs">
             <span className="flex h-2 w-2 rounded-full bg-accent" />

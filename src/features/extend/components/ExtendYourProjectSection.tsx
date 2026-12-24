@@ -12,7 +12,6 @@ export const ExtendYourProjectSection: React.FC = () => {
   return (
     <section id="extend" className="relative w-full py-16 sm:py-20 border-b border-border-subtle bg-page">
       <div className="app-container">
-        {/* Section Header */}
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs">
             <span className="flex h-2 w-2 rounded-full bg-accent" />
@@ -26,7 +25,6 @@ export const ExtendYourProjectSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 3-Step Lifecycle */}
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-xs">
             <div className="flex items-center gap-2.5 text-xs font-mono text-text-secondary">
@@ -71,9 +69,7 @@ export const ExtendYourProjectSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Two Entry Cards */}
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* Card 1: Feature Builder */}
           <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs hover:border-border-hover transition-all">
             <div>
               <div className="flex items-center justify-between">
@@ -122,7 +118,6 @@ export const ExtendYourProjectSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 2: Module Explorer */}
           <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs hover:border-border-hover transition-all">
             <div>
               <div className="flex items-center justify-between">

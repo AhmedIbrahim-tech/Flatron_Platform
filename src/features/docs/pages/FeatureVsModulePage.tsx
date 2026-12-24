@@ -18,7 +18,6 @@ export const FeatureVsModulePage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: The Core Mental Model */}
         <section id="the-core-mental-model" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             The Core Mental Model
@@ -27,9 +26,7 @@ export const FeatureVsModulePage: React.FC = () => {
             When expanding your Flatron application, deciding between a <strong>Feature</strong> and a <strong>Module</strong> comes down to a single distinction:
           </p>
 
-          {/* Emphasized Core Questions */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-            {/* Feature Box */}
             <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 shadow-xs">
               <div className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-wider text-accent mb-2">
                 <Workflow className="h-4 w-4" />
@@ -43,7 +40,6 @@ export const FeatureVsModulePage: React.FC = () => {
               </p>
             </div>
 
-            {/* Module Box */}
             <div className="rounded-2xl border border-info/30 bg-info/5 p-6 shadow-xs">
               <div className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-wider text-info mb-2">
                 <Boxes className="h-4 w-4" />
@@ -59,7 +55,6 @@ export const FeatureVsModulePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 2: Comparison Matrix */}
         <section id="comparison-matrix" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Comparison Matrix
@@ -110,7 +105,6 @@ export const FeatureVsModulePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: Decision Guide */}
         <section id="decision-guide" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Decision Guide: Feature or Module?
@@ -153,7 +147,6 @@ export const FeatureVsModulePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 4: Real-World Architecture Example */}
         <section id="real-world-example" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Real-World Architecture Example

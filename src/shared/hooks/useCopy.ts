@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-/**
- * Copies text and reports the result. The toast region is `aria-live`, so the
- * outcome is announced to screen readers as well as shown.
- */
 export function useCopy(successMessage = "Copied to clipboard") {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);

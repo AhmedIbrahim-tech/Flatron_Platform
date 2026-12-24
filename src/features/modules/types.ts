@@ -25,9 +25,7 @@ export interface ModuleDefinition {
   requiresBackend: boolean;
   requiresFrontend: boolean;
   requiresEfCore: boolean;
-  /** Needs Controllers or Minimal API; MVC and Razor Pages cannot host it. */
   requiresApiPresentation: boolean;
-  /** Its Angular UI is built on NgRx. */
   requiresAngularNgRx: boolean;
   changesDatabase: boolean;
   packages?: {

@@ -58,7 +58,7 @@ export interface MediaFieldConfig {
   mediaKind: MediaKind;
   cardinality: "single" | "multiple";
   required: boolean;
-  maxSize?: number; // bytes
+  maxSize?: number;
   maxFiles?: number;
 }
 
@@ -104,9 +104,7 @@ export interface FeatureDefinition {
   operations?: Partial<FeatureOperations>;
   labels?: FeatureLabels;
   permissions: boolean;
-  /** Also create the EF Core migration. */
   migration?: boolean;
-  /** Print the planned files without writing them. */
   dryRun?: boolean;
   fields: FeatureField[];
 }

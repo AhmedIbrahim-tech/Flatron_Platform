@@ -2,7 +2,6 @@ import type { DotnetVersion } from "./dotnet-versions";
 
 export type ProjectType = "fullstack" | "backend" | "frontend";
 
-// Backend Types
 export type BackendPresentation =
   | "Controllers"
   | "Minimal API"
@@ -47,13 +46,10 @@ export interface BackendConfiguration {
   logging?: BackendLogging;
   signalR: boolean;
   hangfire: boolean;
-  /** Included unless set to false. */
   swagger?: boolean;
-  /** Included unless set to false. */
   healthChecks?: boolean;
 }
 
-// Frontend Types
 export type FrontendFramework = "React" | "Angular";
 export type FrontendTooling = "Vite" | "Next.js" | "Angular CLI";
 export type FrontendLanguage = "TypeScript" | "JavaScript";

@@ -1,7 +1,3 @@
-/**
- * Updates src/contract/cli-contract.json from the Flatron CLI.
- * With --check it only reports whether the snapshot is current.
- */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

@@ -116,7 +116,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // set-null on required to-one is invalid
       const setNullRequired = validateFeatureField({
         kind: "relationship",
         name: "Category",
@@ -128,7 +127,6 @@ describe("Feature Builder validation", () => {
       expect(setNullRequired.isValid).toBe(false);
       expect(setNullRequired.errors.some((e) => e.includes("set-null"))).toBe(true);
 
-      // set-null on optional to-one is valid (with prerequisite warning)
       const setNullOptional = validateFeatureField({
         kind: "relationship",
         name: "Category",
@@ -140,7 +138,6 @@ describe("Feature Builder validation", () => {
       expect(setNullOptional.isValid).toBe(true);
       expect(setNullOptional.warnings.some((w) => w.includes("Category"))).toBe(true);
 
-      // to-many cannot be marked required
       expect(
         validateFeatureField({
           kind: "relationship",
@@ -153,7 +150,6 @@ describe("Feature Builder validation", () => {
     });
 
     it("rejects invalid scalar and media constraints", () => {
-      // string minLength > maxLength
       expect(
         validateFeatureField({
           kind: "scalar",
@@ -165,7 +161,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // decimal scale > precision
       expect(
         validateFeatureField({
           kind: "scalar",
@@ -177,7 +172,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // numeric minimum > maximum
       expect(
         validateFeatureField({
           kind: "scalar",
@@ -189,7 +183,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // media non-integer / non-positive maxSize
       expect(
         validateFeatureField({
           kind: "media",
@@ -212,7 +205,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // media maxFiles on single cardinality
       expect(
         validateFeatureField({
           kind: "media",
@@ -225,7 +217,6 @@ describe("Feature Builder validation", () => {
         }).isValid,
       ).toBe(false);
 
-      // media multiple marked required
       expect(
         validateFeatureField({
           kind: "media",

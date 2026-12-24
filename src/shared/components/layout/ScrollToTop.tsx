@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
-/**
- * On navigation, scrolls to the hash target or the top of the page and moves
- * focus to the new content, so keyboard and screen-reader users start there.
- */
 export function ScrollToTop() {
   const { pathname, hash } = useLocation();
   const previousPath = useRef(pathname);

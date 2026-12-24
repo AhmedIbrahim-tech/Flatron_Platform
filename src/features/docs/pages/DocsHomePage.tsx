@@ -21,12 +21,10 @@ export const DocsHomePage: React.FC = () => {
         section="Getting Started"
       />
 
-      {/* Quick Summary Callout */}
       <DocsCallout type="note" title="Core Philosophy">
         Flatron is a <strong>CLI-first scaffolding toolkit</strong> paired with an interactive visual configuration platform. It generates standard native C# and TypeScript source code directly in your solution with <strong>zero runtime lock-in</strong>.
       </DocsCallout>
 
-      {/* 4 Core Entry Cards */}
       <h2 className="font-heading text-lg font-bold text-text-primary mt-8 mb-4">
         Start Here
       </h2>
@@ -61,7 +59,6 @@ export const DocsHomePage: React.FC = () => {
         />
       </div>
 
-      {/* The 4-Step Lifecycle Flow */}
       <h2 className="font-heading text-lg font-bold text-text-primary mt-10 mb-4">
         The Flatron Workflow
       </h2>
@@ -123,7 +120,6 @@ export const DocsHomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Critical Architecture Callout */}
       <div className="mt-8 rounded-2xl border border-accent/20 bg-accent/5 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 font-heading text-sm font-bold text-text-primary">

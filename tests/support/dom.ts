@@ -1,7 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
-// jsdom lays nothing out, so it lacks these browser APIs.
 Element.prototype.scrollIntoView = () => {};
 window.scrollTo = () => {};
 window.matchMedia = (query) =>

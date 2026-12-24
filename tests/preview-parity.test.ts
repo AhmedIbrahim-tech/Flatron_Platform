@@ -83,7 +83,6 @@ describe("stacks used for the recordings", () => {
     const missing = Object.values(contract.options).flatMap(({ flag, supported }) =>
       supported.map((value) => `${flag} ${value}`).filter((pair) => !used.includes(pair)),
     );
-    // Defaults the builder leaves out of the command.
     expect(missing.filter((pair) => pair !== "--logging serilog")).toEqual([]);
   });
 });

@@ -79,7 +79,6 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
       </div>
 
       <div className="mt-5 space-y-4">
-        {/* Name and Plural */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-name`} className="text-xs font-semibold text-text-secondary">
@@ -146,7 +145,6 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           </div>
         </div>
 
-        {/* Target Layer */}
         <fieldset>
           <legend className="text-xs font-semibold text-text-secondary">
             Scaffolding Layer
@@ -180,7 +178,6 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           </div>
         </fieldset>
 
-        {/* Surface & Type */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-surface`} className="text-xs font-semibold text-text-secondary">
@@ -328,7 +325,6 @@ export const FeatureIdentitySection: React.FC<FeatureIdentitySectionProps> = ({
           </div>
         </fieldset>
 
-        {/* Module Flags Integration */}
         <div role="group" aria-label="Module hooks" className="border-t border-border-subtle pt-4">
           <span className="text-xs font-semibold text-text-secondary">
             Cross-Cutting Module Hooks

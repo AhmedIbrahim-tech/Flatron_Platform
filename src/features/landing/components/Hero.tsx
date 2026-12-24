@@ -40,15 +40,11 @@ export const Hero: React.FC = () => {
 
   return (
     <section className="relative border-b border-border-subtle bg-page py-10 sm:py-16 lg:py-20 overflow-hidden">
-      {/* Subtle background ambient mesh */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent opacity-60" />
 
       <div className="app-container">
-        {/* Two-Column Grid: Left Positioning & CTA / Right Generated Output */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* LEFT: Product Positioning, Command & CTAs */}
           <div className="lg:col-span-6 space-y-6 animate-fade-in-up">
-            {/* Category tag */}
             <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs font-mono font-medium text-text-secondary shadow-xs">
               <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse" />
               <span>CLI & Visual Scaffolding Toolchain</span>
@@ -56,7 +52,6 @@ export const Hero: React.FC = () => {
               <span className="text-info font-semibold">.NET 10 &amp; SPA</span>
             </div>
 
-            {/* Editorial Headline */}
             <h1 className="font-heading text-3xl font-bold tracking-tight text-text-primary sm:text-5xl lg:text-[3.25rem] sm:leading-[1.12]">
               Scaffold production-ready <br className="hidden sm:inline" />
               <span className="bg-gradient-to-r from-accent via-accent-hover to-info bg-clip-text text-transparent">
@@ -64,12 +59,10 @@ export const Hero: React.FC = () => {
               </span>
             </h1>
 
-            {/* Subtitle */}
             <p className="max-w-xl text-sm sm:text-base text-text-secondary leading-relaxed font-sans">
               Generate enterprise clean architecture solutions, CQRS features, and ready-made business modules from your terminal or interactive builder.
             </p>
 
-            {/* Interactive Terminal Command Box */}
             <div className="max-w-lg">
               <div className="rounded-xl border border-border-subtle bg-surface shadow-card overflow-hidden">
                 <BuilderTabs
@@ -120,7 +113,6 @@ export const Hero: React.FC = () => {
               </div>
             </div>
 
-            {/* Action CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/builder"
@@ -138,7 +130,6 @@ export const Hero: React.FC = () => {
               </Link>
             </div>
 
-            {/* SWA-Inspired Stat Metric Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-border-subtle">
               <div className="rounded-xl border border-border-subtle bg-surface p-3 shadow-xs">
                 <div className="text-lg font-bold font-heading text-text-primary">.NET 10</div>
@@ -159,7 +150,6 @@ export const Hero: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Live Generated Project Preview */}
           <div className="lg:col-span-6 w-full">
             <GeneratedProjectPreview />
           </div>

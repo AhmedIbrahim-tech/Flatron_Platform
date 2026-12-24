@@ -7,7 +7,6 @@ import { DEFAULT_FEATURE, serializeFieldFlag } from "@/features/features/command
 import type { StackConfiguration } from "@/features/stack-builder/types";
 import { FIXTURE_STACKS } from "./fixtures/stacks";
 
-/** The value `flag` gets for each choice the builder offers. */
 function choices<T extends string>(
   flag: string,
   offered: OptionDefinition<T>[],
@@ -22,7 +21,6 @@ function choices<T extends string>(
   return { flag, emitted };
 }
 
-/** Values the builder shows as unavailable everywhere; the CLI rejects them too. */
 const DISPLAY_ONLY = ["angular-material", "antd-angular"];
 
 describe("CLI contract snapshot", () => {

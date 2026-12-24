@@ -6,7 +6,6 @@ export type BuilderTabItem<T extends string> = {
   icon?: ReactNode;
 };
 
-/** Tabs and their panel are linked by ids derived from `idPrefix`. */
 export function BuilderTabs<T extends string>({
   tabs,
   active,

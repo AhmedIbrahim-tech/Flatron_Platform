@@ -18,7 +18,6 @@ export const WhoIsFlatronForPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: Ideal Audiences */}
         <section id="ideal-audiences" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Ideal Audiences
@@ -70,7 +69,6 @@ export const WhoIsFlatronForPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 2: Target Use Cases */}
         <section id="target-scenarios" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Target Use Cases
@@ -97,7 +95,6 @@ export const WhoIsFlatronForPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 3: When NOT to Use Flatron */}
         <section id="who-it-is-not-for" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             When Not to Use Flatron

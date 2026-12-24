@@ -9,7 +9,6 @@ export interface OptionGroupProps<T extends string> {
   options: OptionDefinition<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** Used to work out which options the current stack rules out, and why. */
   config: StackConfiguration;
   variant?: "pill" | "card";
   icons?: Partial<Record<T, ReactNode>>;
@@ -19,11 +18,6 @@ export interface OptionGroupProps<T extends string> {
 const NEXT_KEYS = ["ArrowRight", "ArrowDown"];
 const PREVIOUS_KEYS = ["ArrowLeft", "ArrowUp"];
 
-/**
- * A single-choice group with native radio keyboard behaviour: one tab stop, and
- * arrow keys to move. Unavailable options stay reachable so that keyboard and
- * screen-reader users can find out why they are unavailable.
- */
 export function OptionGroup<T extends string>({
   label,
   options,

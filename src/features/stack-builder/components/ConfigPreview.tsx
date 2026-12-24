@@ -21,7 +21,6 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
 
   return (
     <div className="p-4 space-y-3.5 bg-surface">
-      {/* Top toggle bar */}
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-3">
         <div className="flex items-center gap-1 rounded-lg bg-surface-secondary p-0.5 text-xs">
           <button
@@ -80,7 +79,6 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
 
       {viewMode === "structured" ? (
         <div className="space-y-3 font-mono text-xs">
-          {/* Project Box */}
           <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
             <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">
               Project Manifest
@@ -101,7 +99,6 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             </div>
           </div>
 
-          {/* Backend Box */}
           {isBackend && (
             <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
               <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">
@@ -138,7 +135,6 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             </div>
           )}
 
-          {/* Frontend Box */}
           {isFrontend && (
             <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
               <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">

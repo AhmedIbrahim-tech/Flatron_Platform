@@ -53,7 +53,6 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
       }
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Project Name Input */}
         <div>
           <label
             htmlFor="projectName"
@@ -93,7 +92,6 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
           )}
         </div>
 
-        {/* Fixed .NET Target */}
         <div>
           <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
             Target Framework
@@ -110,7 +108,6 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
         </div>
       </div>
 
-      {/* Project Mode Cards */}
       <div className="pt-2">
         <OptionGroup
           label="Architecture Scope"

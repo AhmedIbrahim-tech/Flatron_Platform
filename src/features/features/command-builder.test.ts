@@ -136,7 +136,6 @@ describe("Feature Command Builder", () => {
     expect(buildInteractiveFeatureCommand("Order")).toBe("npx flatron create feature Order");
   });
 
-  // GOLDEN PARITY CASE C: Product CRUD feature with scalar and relationship fields
   it("Golden Parity Case C: Product CRUD with string, decimal, and relationship", () => {
     const feature: FeatureDefinition = {
       name: "Product",
@@ -392,7 +391,7 @@ describe("Feature Command Builder", () => {
         mediaKind: "file",
         cardinality: "single",
         required: false,
-        maxSize: 1.1 * 1048576, // 1153433.6
+        maxSize: 1.1 * 1048576,
       });
       expect(flagFromFloat).toBe("Document:file:single:optional:max-size=1153434");
       expect(flagFromFloat).not.toMatch(/max-size=\d+\.\d+/);

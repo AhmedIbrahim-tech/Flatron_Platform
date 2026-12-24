@@ -7,7 +7,6 @@ export interface CodeBlockProps {
   language?: string;
   filename?: string;
   showLineNumbers?: boolean;
-  /** Wrap long lines instead of scrolling. Copying is unaffected. */
   wrap?: boolean;
   className?: string;
 }

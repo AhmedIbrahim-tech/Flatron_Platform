@@ -6,11 +6,6 @@ import { NotFoundPage } from "@/app/pages/NotFoundPage";
 import type { PageMeta } from "@/shared/hooks/usePageMeta";
 import { RouteError } from "./RouteError";
 
-/**
- * Loads a page's code on first visit. This is React's `lazy`, not the route
- * property of the same name: React Router renders nothing when that one fails,
- * instead of the route's error element.
- */
 function lazyPage<Name extends string>(
   load: () => Promise<Record<Name, ComponentType>>,
   name: Name,
@@ -76,7 +71,6 @@ const pages: RouteObject[] = [
   {
     path: "/docs",
     Component: lazyPage(() => import("@/features/docs/components/DocsLayout"), "DocsLayout"),
-    // Page titles come from docs-data, which is loaded with the layout.
     children: [
       {
         index: true,
@@ -123,7 +117,6 @@ export const routes: RouteObject[] = [
   {
     element: <WebsiteLayout />,
     errorElement: <RouteError />,
-    // Each page catches its own errors, so the site navigation stays usable.
     children: pages.map((page) => ({ ...page, errorElement: <RouteError /> })),
   },
 ];

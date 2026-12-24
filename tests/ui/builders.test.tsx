@@ -159,7 +159,6 @@ describe("feature builder public pages", () => {
     await user.click(screen.getByRole("radio", { name: /Frontend Only/ }));
     expect(warning()).toBeNull();
     expect(screen.queryByText(/only if the backend of this feature/)).not.toBeNull();
-    // The surface also decides who may read the API, so it stays visible and editable.
     await user.click(screen.getByRole("radio", { name: /Backend Only/ }));
     expect(warning()).not.toBeNull();
     expect((surface as HTMLSelectElement).disabled).toBe(false);

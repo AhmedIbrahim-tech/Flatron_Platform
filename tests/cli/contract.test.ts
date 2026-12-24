@@ -30,7 +30,6 @@ import { FIXTURE_STACKS } from "../fixtures/stacks";
 
 const BASE = STACK_PRESETS["fullstack-react"].config;
 
-/** Every combination of the given values, as objects. */
 function combine<T extends object>(values: { [K in keyof T]: T[K][] }): T[] {
   return (Object.keys(values) as (keyof T)[]).reduce<T[]>(
     (rows, key) =>
@@ -171,7 +170,6 @@ describeWithCli("Platform against the real CLI", () => {
 
       for (const side of ["backend", "frontend"] as const) {
         if (!manifest[side].enabled) continue;
-        // The CLI adds the runtime version when it writes the manifest.
         const expected = Object.fromEntries(
           Object.entries(manifest[side]).filter(
             ([key]) => key !== "dotnet" && key !== "targetFramework",

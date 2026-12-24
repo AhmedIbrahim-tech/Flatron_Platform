@@ -13,7 +13,6 @@ export const FeatureBuilder: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
 
-  // The feature is added to the stack configured in the Stack Builder.
   const projectHasAuth = useStackBuilderStore(
     ({ config }) => config.projectType !== "frontend" && config.backend.auth !== "None",
   );
@@ -66,7 +65,6 @@ export const FeatureBuilder: React.FC = () => {
 
   return (
     <div className="w-full space-y-6">
-      {/* Page Header */}
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
           <PackagePlus className="h-3.5 w-3.5 text-accent" />
@@ -80,9 +78,7 @@ export const FeatureBuilder: React.FC = () => {
         </p>
       </div>
 
-      {/* Main 2-Column Grid (66% editor / 34% review) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Designer */}
         <div className="space-y-5 lg:col-span-8">
           <FeatureIdentitySection
             feature={feature}
@@ -99,13 +95,11 @@ export const FeatureBuilder: React.FC = () => {
           />
         </div>
 
-        {/* Right: Inspector & CLI Command Preview */}
         <div className="lg:sticky lg:top-20 lg:col-span-4">
           <FeatureReviewPanel feature={feature} validation={validation} />
         </div>
       </div>
 
-      {/* Field Editor Modal */}
       {isModalOpen && (
         <FieldEditorModal
           initialField={

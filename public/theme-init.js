@@ -1,11 +1,9 @@
-// Runs before first paint so the page never flashes in the wrong theme.
-// It is a file, not an inline script, so the CSP needs no inline exception.
 (function () {
-  var saved = null;
+  var saved;
   try {
     saved = localStorage.getItem("flatron-theme");
   } catch (error) {
-    // Storage can be blocked; fall back to the system preference.
+    saved = null;
   }
   var light =
     saved === "light" ||

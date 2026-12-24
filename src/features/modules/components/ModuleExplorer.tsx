@@ -35,7 +35,6 @@ export const ModuleExplorer = () => {
 
   return (
     <div className="w-full space-y-6">
-      {/* Intro Header */}
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
           <Boxes className="h-3.5 w-3.5 text-accent" />
@@ -49,9 +48,7 @@ export const ModuleExplorer = () => {
         </p>
       </div>
 
-      {/* Integrated Search & Filter Toolbar */}
       <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* Search */}
         <div className="relative flex-1 max-w-md">
           <Search aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input
@@ -64,7 +61,6 @@ export const ModuleExplorer = () => {
           />
         </div>
 
-        {/* Category Filter Pills */}
         <div
           role="group"
           aria-label="Filter by category"
@@ -95,9 +91,7 @@ export const ModuleExplorer = () => {
         {`${filteredModules.length} modules shown`}
       </p>
 
-      {/* Main 2-Column Layout (66% catalog / 34% inspector rail) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Module Cards Catalog */}
         <div className="lg:col-span-8">
           {filteredModules.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-main bg-surface p-12 text-center shadow-xs">
@@ -122,7 +116,6 @@ export const ModuleExplorer = () => {
           )}
         </div>
 
-        {/* Right: Selected Module Details Inspector */}
         <div className="lg:sticky lg:top-20 lg:col-span-4">
           <ModuleDetailsPanel module={selectedModule} />
         </div>

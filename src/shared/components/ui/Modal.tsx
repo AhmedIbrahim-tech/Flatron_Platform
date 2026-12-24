@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 export interface ModalProps {
   title: string;
   description?: string;
-  /** Hide the visible heading when the content already introduces itself. */
   hideHeader?: boolean;
   placement?: "center" | "top";
   onClose: () => void;
@@ -12,11 +11,6 @@ export interface ModalProps {
   className?: string;
 }
 
-/**
- * Built on the native modal `<dialog>`: the browser makes the page behind it
- * inert, keeps focus inside, handles Escape, and returns focus on close.
- * Mark the control that should receive focus first with `data-autofocus`.
- */
 export function Modal({
   title,
   description,
@@ -41,7 +35,6 @@ export function Modal({
       requestClose();
     };
     const handleClick = (event: MouseEvent) => {
-      // The dialog has no padding, so only the backdrop targets it directly.
       if (event.target === dialog) requestClose();
     };
     dialog.addEventListener("cancel", handleCancel);

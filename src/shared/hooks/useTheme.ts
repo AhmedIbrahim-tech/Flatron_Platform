@@ -4,7 +4,6 @@ export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "flatron-theme";
 
-/** `public/theme-init.js` applies the same rule before first paint. */
 function readInitialTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
@@ -22,7 +21,7 @@ export function useTheme() {
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Storage can be blocked; the choice then lasts for this visit only.
+      console.warn("The selected theme could not be saved in this browser.");
     }
   };
 

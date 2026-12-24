@@ -35,11 +35,6 @@ const VALID_DELETE_BEHAVIORS = new Set<DeleteBehavior>([
   "no-action",
 ]);
 
-/**
- * Standalone default fields for the initial Product feature sample.
- * Does not reference external entities so the generated command runs cleanly
- * on a freshly scaffolded Flatron project.
- */
 export const DEFAULT_FEATURE_FIELDS: FeatureField[] = [
   {
     kind: "scalar",
@@ -79,7 +74,6 @@ export const DEFAULT_FEATURE: FeatureDefinition = {
   mode: "fullstack",
   surface: "dashboard",
   featureType: "crud",
-  // The CLI rejects --permissions until the Permissions module is installed.
   permissions: false,
   fields: DEFAULT_FEATURE_FIELDS,
 };
@@ -112,10 +106,6 @@ function hasControlChars(value: string): boolean {
   return false;
 }
 
-/**
- * Deterministically convert megabytes (MiB) to an integer byte count expected
- * by the Flatron CLI (`parseIntStrict` for `max-size`).
- */
 export function mbToBytes(
   mb: number,
   fallbackMb = DEFAULT_MEDIA_MAX_SIZE_MB,
@@ -125,9 +115,6 @@ export function mbToBytes(
   return Math.max(1, Math.round(effectiveMb * BYTES_PER_MIB));
 }
 
-/**
- * Normalize a configured media max-size (in bytes) to a strictly positive integer.
- */
 export function normalizeMediaMaxSizeBytes(
   bytes: number | undefined,
 ): number | undefined {
@@ -137,9 +124,6 @@ export function normalizeMediaMaxSizeBytes(
   return Math.max(1, Math.round(bytes));
 }
 
-/**
- * Validates feature entity name matching Library safe-generation.js
- */
 export function validateFeatureName(name: string): { ok: boolean; isValid: boolean; error?: string; name?: string } {
   if (!name || typeof name !== "string") {
     return { ok: false, isValid: false, error: "Feature name is required." };
@@ -172,9 +156,6 @@ export function validateFeatureName(name: string): { ok: boolean; isValid: boole
   return { ok: true, isValid: true, name: pascal };
 }
 
-/**
- * Validates field property name matching Library safe-generation.js
- */
 export function validateFieldName(name: string): { ok: boolean; isValid: boolean; error?: string; name?: string } {
   if (!name || typeof name !== "string") {
     return { ok: false, isValid: false, error: "Field name is required." };
@@ -198,9 +179,6 @@ export function validateFieldName(name: string): { ok: boolean; isValid: boolean
   return { ok: true, isValid: true, name: pascal };
 }
 
-/**
- * Validates optional plural name matching CLI feature.config.js (uses validateFeatureName).
- */
 export function validatePluralName(plural: string | undefined): {
   ok: boolean;
   isValid: boolean;
@@ -230,11 +208,6 @@ export function validatePluralName(plural: string | undefined): {
 
 const MAX_LABEL_LENGTH = 100;
 
-/**
- * Labels are the only free text in a command. Quotes and backslashes cannot
- * survive every shell and npm launcher intact, so they are refused, and the
- * CLI reads a value starting with "-" as another flag.
- */
 export function validateLabel(value: string): string | undefined {
   const label = value.trim();
   if (hasControlChars(label) || /["\\]/.test(label)) {
@@ -268,7 +241,6 @@ function getGeneratedForeignKeyName(field: FeatureField): string | null {
   return null;
 }
 
-/** Range errors shared by every numeric scalar type. */
 function validateNumericRange(field: { name: string; minimum?: number; maximum?: number }): string[] {
   const errors: string[] = [];
   if (field.minimum !== undefined && !Number.isFinite(field.minimum)) {
@@ -289,11 +261,6 @@ function validateNumericRange(field: { name: string; minimum?: number; maximum?:
   return errors;
 }
 
-/**
- * Validates a single feature field against the Flatron CLI parser & normalizer rules
- * (field-parser.js, field-types.js, safe-generation.js), including duplicate checks
- * against sibling fields.
- */
 export function validateFeatureField(
   field: FeatureField,
   existingFields?: FeatureField[],
@@ -528,7 +495,6 @@ export function validateFeatureField(
       break;
   }
 
-  // Final CLI-parity check: CLI field-parser.js rejects BANNED tokens anywhere in the serialized --field flag
   const serialized = serializeFieldFlag(field);
   if (BANNED_FIELD_TOKENS.test(serialized) && !errors.some((e) => e.includes("disallowed tokens"))) {
     errors.push(`Field "${field.name}" contains disallowed tokens.`);
@@ -542,10 +508,6 @@ export function validateFeatureField(
   };
 }
 
-/**
- * Validates the complete FeatureDefinition against the Flatron CLI contract
- * (feature.config.js, safe-generation.js, field-parser.js, field-types.js).
- */
 export function validateFeatureDefinition(
   feature: FeatureDefinition,
   { projectHasAuth = false }: { projectHasAuth?: boolean } = {},
@@ -631,10 +593,6 @@ export function validateFeatureDefinition(
   };
 }
 
-/**
- * Serialize a single field into the exact Flatron CLI --field definition string.
- * Strictly adheres to Library field-parser.js formatFieldFlag implementation.
- */
 export function serializeFieldFlag(field: FeatureField): string {
   const fieldName = stripControlChars(field.name);
 
@@ -755,7 +713,6 @@ const LABEL_FLAGS = {
   arPlural: "--label-ar-plural",
 } satisfies Record<keyof FeatureLabels, string>;
 
-/** The arguments passed to `flatron`, one array entry per argument. */
 export function buildFeatureCliArgs(feature: FeatureDefinition): string[] {
   const isReadOnly = feature.featureType === "readonly";
   const args = [stripControlChars(feature.name) || "MyFeature", "--yes"];
@@ -793,15 +750,10 @@ export function buildFeatureCliArgs(feature: FeatureDefinition): string[] {
   return args;
 }
 
-/** Free text and field definitions are quoted even when they are one word. */
 const QUOTED_AFTER = new Set(["--field", ...Object.values(LABEL_FLAGS)]);
 
 const CREATE_FEATURE = "npx flatron create feature";
 
-/**
- * The non-interactive command for a feature, on one line because PowerShell
- * and bash continue lines differently.
- */
 export function buildFeatureCliCommand(
   feature: FeatureDefinition,
   shell: Shell = "bash",
@@ -814,7 +766,6 @@ export function buildFeatureCliCommand(
   return [CREATE_FEATURE, ...args].join(" ");
 }
 
-/** The command that opens the CLI wizard instead of passing every choice. */
 export function buildInteractiveFeatureCommand(
   featureName?: string,
   shell: Shell = "bash",

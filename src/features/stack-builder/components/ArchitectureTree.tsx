@@ -52,7 +52,6 @@ export function ArchitectureTree({
   depth = Infinity,
 }: {
   config: StackConfiguration;
-  /** How many levels to show below the project root. */
   depth?: number;
 }) {
   const root = buildArchitectureTree(config);

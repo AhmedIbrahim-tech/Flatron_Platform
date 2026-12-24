@@ -20,7 +20,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           section={meta.section}
         />
 
-        {/* Section 1: Overview */}
         <section id="overview" className="space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Overview
@@ -33,7 +32,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Section 2: What Flatron Is & Is Not */}
         <section id="what-flatron-is-and-is-not" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             What Flatron Is &amp; What It Is Not
@@ -43,7 +41,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            {/* What it IS */}
             <div className="rounded-xl border border-success/30 bg-success/5 p-5">
               <div className="flex items-center gap-2 font-heading text-xs uppercase tracking-wider font-bold text-success mb-3">
                 <Check className="h-4 w-4" />
@@ -69,7 +66,6 @@ export const WhatIsFlatronPage: React.FC = () => {
               </ul>
             </div>
 
-            {/* What it is NOT */}
             <div className="rounded-xl border border-danger/30 bg-danger/5 p-5">
               <div className="flex items-center gap-2 font-heading text-xs uppercase tracking-wider font-bold text-danger mb-3">
                 <X className="h-4 w-4" />
@@ -101,7 +97,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           </DocsCallout>
         </section>
 
-        {/* Section 3: Platform & CLI Relationship */}
         <section id="cli-and-platform-relationship" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Platform &amp; CLI Relationship
@@ -133,7 +128,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 4: Generated Architecture */}
         <section id="generated-output" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Generated Architecture
@@ -150,7 +144,6 @@ export const WhatIsFlatronPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 5: Key Principles */}
         <section id="key-benefits" className="mt-10 space-y-4">
           <h2 className="font-heading text-xl font-bold text-text-primary">
             Key Principles

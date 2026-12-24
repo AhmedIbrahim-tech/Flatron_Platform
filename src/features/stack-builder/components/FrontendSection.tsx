@@ -80,7 +80,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
           f.ui !== "None" ? (f.ui === "Ant Design Angular" ? "NG-ZORRO" : "Material") : "No UI Kit",
         ];
 
-  // Filter ecosystem-specific options for React
   const reactToolings = FRONTEND_TOOLINGS.filter((t) => t.value !== "Angular CLI");
   const reactStates = FRONTEND_STATES.filter((s) => s.value !== "NgRx");
   const reactHttpClients = FRONTEND_HTTP_CLIENTS.filter((h) => h.value !== "Angular Http");
@@ -120,7 +119,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
       }
     >
       <div className="space-y-5">
-        {/* 1. Primary Decision: Framework */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
             <Layers className="h-4 w-4 text-accent" />
@@ -139,7 +137,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
           />
         </div>
 
-        {/* 2. Ecosystem Specific Options */}
         {f.framework === "React" ? (
           <div className="space-y-4 border-t border-border-subtle pt-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,7 +199,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
             />
           </div>
         ) : (
-          /* Angular fixes these choices, so they are shown read-only */
           <div className="space-y-4 border-t border-border-subtle pt-4">
             <div className="rounded-xl border border-border-subtle bg-surface-secondary/60 p-4 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
@@ -261,7 +257,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
           </div>
         )}
 
-        {/* 3. Localization Toggle */}
         <div className="border-t border-border-subtle pt-4">
           <ToggleCard
             checked={f.includeI18n}
