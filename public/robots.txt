@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://flatron.vercel.app/sitemap.xml
