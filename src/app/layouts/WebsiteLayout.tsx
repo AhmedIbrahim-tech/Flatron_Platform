@@ -14,7 +14,7 @@ export function WebsiteLayout() {
     <div className="flex min-h-screen flex-col bg-page text-text-primary transition-colors duration-200">
       <a
         href="#main"
-        className="sr-only z-[60] rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-text-primary shadow-card focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[60] rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-text-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to main content
       </a>

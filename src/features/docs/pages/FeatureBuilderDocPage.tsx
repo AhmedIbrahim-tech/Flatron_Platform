@@ -1,11 +1,9 @@
 import React from "react";
-import { DocsPageHeader } from "../components/DocsPageHeader";
-import { DocsToc } from "../components/DocsToc";
-import { DocsCallout } from "../components/DocsCallout";
-import { DocsNextPrevious } from "../components/DocsNextPrevious";
-import { DOC_PAGES } from "../docs-data";
+import { Link } from "react-router-dom";
+import { DocsArticle } from "../components/DocsArticle";
+import { DocsSection } from "../components/DocsSection";
+import { DocsTable } from "../components/DocsTable";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
-import { Tag } from "lucide-react";
 
 const CATEGORY_COMMAND =
   'npx flatron create feature Category --plural Categories --yes --field "Name:string:required:max=100"';
@@ -13,157 +11,71 @@ const CATEGORY_COMMAND =
 const PRODUCT_COMMAND =
   'npx flatron create feature Product --yes --field "Name:string:required:max=100" --field "Price:decimal:required:min=0" --field "Status:enum:name=ProductStatus:values=Active|Draft|Archived:required" --field "Category:relationship:target=Category:type=many-to-one:required:display=Name"';
 
-export const FeatureBuilderDocPage: React.FC = () => {
-  const meta = DOC_PAGES["feature-builder"];
+export const FeatureBuilderDocPage: React.FC = () => (
+  <DocsArticle slug="feature-builder">
+    <DocsSection id="what-is-a-feature" title="What is a feature?">
+      <p>
+        A feature is one entity of your business, such as a product, an order or an employee. Describe it in the{" "}
+        <Link to="/features">Feature Builder</Link>, or answer the questions of the CLI.
+      </p>
+      <p>
+        Flatron then writes the entity, its database mapping, the handlers or services, the validators, the endpoints, and the pages of the client.
+      </p>
+    </DocsSection>
 
-  return (
-    <div className="flex items-start gap-8 w-full">
-      <div className="flex-1 min-w-0">
-        <DocsPageHeader
-          title={meta.title}
-          description={meta.description}
-          section={meta.section}
-        />
+    <DocsSection id="configurable-capabilities" title="What you can configure">
+      <dl>
+        <dt>Layers</dt>
+        <dd>The API and the client together, or only one of them.</dd>
+        <dt>Dashboard and public pages</dt>
+        <dd>
+          A dashboard feature is for signed-in people. A public one gets a list and a details page that visitors can read without signing in, files included. Changing data always requires sign-in when the project has authentication.
+        </dd>
+        <dt>Operations</dt>
+        <dd>Search, pagination, create, update, delete and restore. A read-only feature has no write operations.</dd>
+        <dt>Permissions</dt>
+        <dd>One policy for each operation. This needs the permissions module.</dd>
+        <dt>Labels</dt>
+        <dd>The singular and plural names in English and Arabic.</dd>
+      </dl>
+    </DocsSection>
 
-        <section id="what-is-a-feature" className="space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
-            What is a Feature?
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            In Flatron, a <strong>Feature</strong> represents a core business entity or domain capability specific to your application's domain model.
-          </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            {["Product", "Order", "Customer", "Invoice", "Employee", "Warehouse", "Project", "Contract"].map((item) => (
-              <span
-                key={item}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1 font-mono text-xs text-text-primary shadow-xs"
-              >
-                <Tag className="h-3 w-3 text-accent" />
-                <span>{item}</span>
-              </span>
-            ))}
-          </div>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            When you generate a feature, Flatron creates the complete end-to-end domain feature: C# domain entities, EF Core configurations, MediatR CQRS commands/queries (or Application Services), validators, controller endpoints (or Minimal APIs), and frontend tables and dialogs.
-          </p>
-        </section>
+    <DocsSection id="field-types-and-rules" title="Fields and rules">
+      <DocsTable
+        labelledBy="field-types-and-rules-title"
+        columns={["Kind", "Types", "Rules and options"]}
+        rows={[
+          ["Value", "string, int, long, decimal, double, boolean, Guid, DateTime, DateTimeOffset", "Required, minimum and maximum length or value, decimal precision and scale"],
+          ["Enum", "Your own", <>A name and values separated by a pipe: <code>Active|Draft|Archived</code></>],
+          ["Relationship", "many-to-one, one-to-one, one-to-many, many-to-many", "Target entity, the property to show, and what happens on delete: restrict, cascade, set null or no action"],
+          ["Media", "file, image", "One or several, the maximum size in MB and the maximum number"],
+          ["Rich text", "richText", "Formatted text, stored as Tiptap JSON"],
+        ]}
+      />
+    </DocsSection>
 
-        <section id="configurable-capabilities" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
-            Configurable Capabilities
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-border-subtle bg-surface p-4">
-              <div className="font-heading font-bold text-text-primary mb-1">Layers &amp; Surface</div>
-              <div className="text-text-muted">Full-stack, backend-only or frontend-only, with dashboard pages, public pages or both. With a public surface, visitors can read the data and its files without signing in. Changing data always requires sign-in when the project has authentication.</div>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-surface p-4">
-              <div className="font-heading font-bold text-text-primary mb-1">Feature Type &amp; CRUD</div>
-              <div className="text-text-muted">Full CRUD or Read-Only with toggleable Create, Update, Delete, and Restore operations.</div>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-surface p-4">
-              <div className="font-heading font-bold text-text-primary mb-1">Search &amp; Pagination</div>
-              <div className="text-text-muted">Paginated list queries with keyword search filters and sort orders.</div>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-surface p-4">
-              <div className="font-heading font-bold text-text-primary mb-1">Security &amp; Labels</div>
-              <div className="text-text-muted">Permission policies (these need the Permissions module) and bilingual singular/plural labels (English &amp; Arabic).</div>
-            </div>
-          </div>
-        </section>
+    <DocsSection id="concrete-example" title="Example: a product">
+      <DocsTable
+        labelledBy="concrete-example-title"
+        columns={["Field", "Type", "Rules"]}
+        rows={[
+          ["Name", "string", "Required, up to 100 characters"],
+          ["Price", "decimal", "Required, 0 or more"],
+          ["Status", "ProductStatus", "Required: Active, Draft or Archived"],
+          ["Category", "Many products to one category", "Required"],
+        ]}
+      />
+    </DocsSection>
 
-        <section id="field-types-and-rules" className="mt-10 space-y-4">
-          <h2 id="field-types-and-rules-title" className="font-heading text-xl font-bold text-text-primary">
-            Supported Field Types &amp; Rules
-          </h2>
-          <div
-            role="region"
-            aria-labelledby="field-types-and-rules-title"
-            tabIndex={0}
-            className="overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-xs mt-3"
-          >
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border-subtle bg-surface-secondary text-text-muted font-mono uppercase tracking-wider">
-                <tr>
-                  <th className="p-3">Field Kind</th>
-                  <th className="p-3">Supported Types</th>
-                  <th className="p-3">Validation &amp; Options</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle text-text-secondary">
-                <tr>
-                  <td className="p-3 font-semibold text-text-primary font-heading">Scalar</td>
-                  <td className="p-3 font-mono">string, int, long, decimal, double, boolean, Guid, DateTime, DateTimeOffset</td>
-                  <td className="p-3">Required/optional, min/max length, min/max value, decimal precision/scale</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-text-primary font-heading">Enum</td>
-                  <td className="p-3 font-mono">Custom Enum</td>
-                  <td className="p-3">Custom enum type name and pipe-separated values (e.g. <code className="font-mono text-accent">Active|Draft|Archived</code>)</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-text-primary font-heading">Relationship</td>
-                  <td className="p-3 font-mono">many-to-one, one-to-one, one-to-many, many-to-many</td>
-                  <td className="p-3">Target entity name, display property, restrict, cascade, set-null or no-action delete behavior</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-text-primary font-heading">Media</td>
-                  <td className="p-3 font-mono">file, image</td>
-                  <td className="p-3">Single or multiple files, max file size in MB, max attachments limit</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-text-primary font-heading">Rich Text</td>
-                  <td className="p-3 font-mono">richText (Tiptap JSON)</td>
-                  <td className="p-3">Formatted WYSIWYG documents with structured JSON storage</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="concrete-example" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
-            Concrete Example: Product Feature
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Consider a typical e-commerce <code className="font-mono text-xs text-accent">Product</code> entity with fields:
-          </p>
-
-          <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-xs font-mono text-xs space-y-1.5 text-text-secondary">
-            <div className="text-text-primary font-bold">Product (Entity)</div>
-            <div className="pl-4">├── Name: string (required, max=100)</div>
-            <div className="pl-4">├── Price: decimal (required, precision=18, scale=2, min=0)</div>
-            <div className="pl-4">├── Status: enum ProductStatus (Active | Draft | Archived)</div>
-            <div className="pl-4">└── Category: relationship (Target: Category, Type: many-to-one)</div>
-          </div>
-        </section>
-
-        <section id="cli-generation" className="mt-10 space-y-4">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
-            CLI Command Format
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            The Feature Builder automatically compiles the exact non-interactive CLI flags consumed by the Flatron generator:
-          </p>
-
-          <p className="text-sm text-text-secondary leading-relaxed">
-            A relationship needs its target to exist, so create <code className="font-mono text-xs text-accent">Category</code> first:
-          </p>
-          <CodeBlock code={CATEGORY_COMMAND} filename="1. Create Category" wrap />
-          <CodeBlock code={PRODUCT_COMMAND} filename="2. Create Product" wrap />
-          <p className="text-xs text-text-muted leading-relaxed">
-            Add <code className="font-mono text-accent">--dry-run</code> to list the files without writing them, or <code className="font-mono text-accent">--migration</code> to create the EF Core migration as well.
-          </p>
-
-          <DocsCallout type="tip" title="Interactive Generation">
-            You can also run <code className="font-mono text-xs text-accent">npx flatron create feature Product</code> to use the step-by-step terminal prompt wizard.
-          </DocsCallout>
-        </section>
-
-        <DocsNextPrevious previous={meta.previous} next={meta.next} />
-      </div>
-
-      <DocsToc items={meta.toc} />
-    </div>
-  );
-};
+    <DocsSection id="cli-generation" title="The same example in the CLI">
+      <p>
+        The target of a relationship must exist, so create <code>Category</code> first:
+      </p>
+      <CodeBlock code={CATEGORY_COMMAND} filename="1. Category" wrap />
+      <CodeBlock code={PRODUCT_COMMAND} filename="2. Product" wrap />
+      <p>
+        Add <code>--dry-run</code> to list the files without writing them, or <code>--migration</code> to create the EF Core migration as well. Without the flags, <code>npx flatron create feature Product</code> asks you step by step.
+      </p>
+    </DocsSection>
+  </DocsArticle>
+);

@@ -79,7 +79,7 @@ describe("stack builder", () => {
 
 describe("module explorer", () => {
   it("shows requirements, packages and the database change", async () => {
-    render(<ModuleExplorer />);
+    render(<ModuleExplorer />, { wrapper: MemoryRouter });
     const details = screen.getByRole("complementary", { name: "Authentication details" });
     expect(details.textContent).toContain("EF Core or EF Core + Dapper");
     expect(details.textContent).toContain("NgRx, when the frontend is Angular");
@@ -90,14 +90,14 @@ describe("module explorer", () => {
   it("gives the CLI's reason when a module does not fit the stack", async () => {
     store().applyPreset("backend-api");
     store().setBackendPresentation("MVC");
-    render(<ModuleExplorer />);
+    render(<ModuleExplorer />, { wrapper: MemoryRouter });
     await userEvent.click(screen.getByRole("button", { name: /^Audit Trail/ }));
     const details = screen.getByRole("complementary", { name: "Audit Trail details" });
     expect(details.textContent).toContain('The current project uses "mvc"');
   });
 
   it("filters by text", async () => {
-    render(<ModuleExplorer />);
+    render(<ModuleExplorer />, { wrapper: MemoryRouter });
     await userEvent.type(screen.getByRole("searchbox", { name: "Search modules" }), "tiptap");
     expect(screen.getByRole("status").textContent).toBe("1 modules shown");
   });
@@ -133,7 +133,7 @@ describe("field editor", () => {
     render(<FeatureBuilder />, { wrapper: MemoryRouter });
     await user.click(screen.getAllByRole("button", { name: "Add Field" })[0]);
     const dialog = within(screen.getByRole("dialog"));
-    const name = dialog.getByLabelText(/^Field Name/);
+    const name = dialog.getByLabelText(/^Name/);
 
     await user.type(name, "1x{Enter}");
     expect(name.getAttribute("aria-invalid")).toBe("true");
@@ -141,9 +141,9 @@ describe("field editor", () => {
 
     await user.clear(name);
     await user.type(name, "Weight");
-    await user.type(dialog.getByLabelText("Min Length"), "9");
-    await user.clear(dialog.getByLabelText("Max Length"));
-    await user.type(dialog.getByLabelText("Max Length"), "2{Enter}");
+    await user.type(dialog.getByLabelText("Minimum length"), "9");
+    await user.clear(dialog.getByLabelText("Maximum length"));
+    await user.type(dialog.getByLabelText("Maximum length"), "2{Enter}");
     expect(dialog.getByRole("alert").textContent).toContain("min length cannot exceed max length");
     expect(name.getAttribute("aria-invalid")).toBe("false");
   });
@@ -178,13 +178,13 @@ describe("feature builder public pages", () => {
       expect(warning()).not.toBeNull();
     }
 
-    await user.click(screen.getByRole("radio", { name: /Frontend Only/ }));
+    await user.click(screen.getByRole("radio", { name: /Frontend only/ }));
     expect(warning()).toBeNull();
     expect(screen.queryByText(/only if the backend of this feature/)).not.toBeNull();
-    await user.click(screen.getByRole("radio", { name: /Backend Only/ }));
+    await user.click(screen.getByRole("radio", { name: /Backend only/ }));
     expect(warning()).not.toBeNull();
     expect((surface as HTMLSelectElement).disabled).toBe(false);
-    await user.click(screen.getByRole("radio", { name: /Full Stack/ }));
+    await user.click(screen.getByRole("radio", { name: /Full stack/ }));
     expect(warning()).not.toBeNull();
 
     act(() => store().setBackendAuth("None"));

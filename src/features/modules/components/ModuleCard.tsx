@@ -1,4 +1,4 @@
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { ModuleDefinition } from "../types";
 
 interface ModuleCardProps {
@@ -25,42 +25,22 @@ export const ModuleCard = ({
       type="button"
       aria-pressed={isSelected}
       onClick={() => onSelect(module)}
-      className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
-        isSelected
-          ? "border-accent/80 bg-accent-subtle shadow-xs ring-1 ring-accent/30"
-          : "border-border-subtle bg-surface shadow-xs hover:border-border-hover hover:bg-surface-secondary"
+      className={`grid w-full cursor-pointer gap-x-6 gap-y-1 px-3 py-4 text-left text-sm transition-colors sm:grid-cols-[13rem_1fr] ${
+        isSelected ? "bg-accent-subtle" : "hover:bg-surface-hover"
       }`}
     >
-      <span className="block w-full">
-        <span className="flex items-start justify-between gap-2">
-          <span>
-            <span className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight text-text-primary">
-              {module.name}
-              {isSelected && (
-                <Check aria-hidden="true" className="h-4 w-4 text-accent" />
-              )}
+      <span className="text-base font-semibold text-text-primary">{module.name}</span>
+      <span className="text-text-secondary">
+        {module.description}
+        <span className="mt-1 flex flex-wrap gap-x-4 text-xs text-text-muted">
+          {facts.join(" · ")}
+          {!isCompatible && (
+            <span className="flex items-center gap-1 font-medium text-warning">
+              <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
+              Not for this stack
             </span>
-            <span className="font-mono text-[11px] text-text-muted">
-              {module.id}
-            </span>
-          </span>
-          <span className="rounded-md border border-info/20 bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-info">
-            {module.category}
-          </span>
+          )}
         </span>
-        <span className="mt-2.5 block text-xs leading-relaxed text-text-secondary">
-          {module.description}
-        </span>
-      </span>
-
-      <span className="mt-4 flex w-full flex-wrap items-center justify-between gap-1.5 border-t border-border-subtle pt-3 font-mono text-[11px] text-text-muted">
-        <span>{facts.join(" · ")}</span>
-        {!isCompatible && (
-          <span className="flex items-center gap-1 font-semibold text-warning">
-            <AlertTriangle aria-hidden="true" className="h-3 w-3" />
-            Not for this stack
-          </span>
-        )}
       </span>
     </button>
   );

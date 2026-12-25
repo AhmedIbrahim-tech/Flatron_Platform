@@ -190,26 +190,26 @@ export const PROJECT_MODES: OptionDefinition<ProjectType>[] = [
     value: "fullstack",
     label: "Full Stack",
     shortLabel: "Full Stack",
-    description: ".NET 10 Web API + Modern Frontend client",
+    description: "A .NET 10 API and a React or Angular client",
   },
   {
     value: "backend",
     label: "Backend Only",
     shortLabel: "Backend",
-    description: "ASP.NET Core Clean Architecture solution",
+    description: "A .NET 10 API, or pages rendered on the server",
   },
   {
     value: "frontend",
     label: "Frontend Only",
     shortLabel: "Frontend",
-    description: "Standalone React or Angular client application",
+    description: "A React or Angular client for an API you already have",
   },
 ];
 
 export const PACKAGE_MANAGERS: OptionDefinition<PackageManager>[] = [
-  { value: "npm", label: "npm", description: "Node package manager (default)" },
-  { value: "pnpm", label: "pnpm", description: "Fast, disk space efficient" },
-  { value: "yarn", label: "Yarn", description: "Yarn classic / modern" },
+  { value: "npm", label: "npm", description: "Included with Node.js" },
+  { value: "pnpm", label: "pnpm", description: "Shares packages between projects" },
+  { value: "yarn", label: "Yarn", description: "Classic or modern" },
 ];
 
 export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
@@ -217,19 +217,19 @@ export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
     value: "Controllers",
     label: "Controllers",
     shortLabel: "Controllers",
-    description: "ASP.NET Core Web API Controllers",
+    description: "API endpoints in controller classes",
   },
   {
     value: "Minimal API",
     label: "Minimal API",
     shortLabel: "Minimal API",
-    description: "Fast, endpoint-based API routes",
+    description: "API endpoints without controller classes",
   },
   {
     value: "MVC",
     label: "MVC",
     shortLabel: "MVC",
-    description: "Model-View-Controller with Razor Views",
+    description: "Pages rendered on the server, with controllers and views",
     getDisabledState: (config) =>
       config.projectType === "fullstack"
         ? {
@@ -242,7 +242,7 @@ export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
     value: "Razor Pages",
     label: "Razor Pages",
     shortLabel: "Razor Pages",
-    description: "Page-focused server-rendered UI",
+    description: "Pages rendered on the server, one class for each page",
     getDisabledState: (config) =>
       config.projectType === "fullstack"
         ? {
@@ -258,13 +258,13 @@ export const BACKEND_ARCHITECTURES: OptionDefinition<BackendArchitecture>[] = [
     value: "CQRS + MediatR",
     label: "CQRS + MediatR",
     shortLabel: "CQRS",
-    description: "Features with isolated Commands, Queries & Handlers",
+    description: "One handler for each command and query, with MediatR",
   },
   {
     value: "Application Services",
     label: "Application Services",
     shortLabel: "Services",
-    description: "Modular application service interfaces & implementations",
+    description: "One service class for each feature",
   },
 ];
 
@@ -273,19 +273,19 @@ export const BACKEND_ORMS: OptionDefinition<BackendOrm>[] = [
     value: "EF Core",
     label: "EF Core",
     shortLabel: "EF Core",
-    description: "Entity Framework Core with Migrations",
+    description: "Entities, LINQ queries and migrations",
   },
   {
     value: "Dapper",
     label: "Dapper",
     shortLabel: "Dapper",
-    description: "High-performance micro-ORM with SQL queries",
+    description: "SQL you write yourself, without migrations",
   },
   {
     value: "EF Core + Dapper",
     label: "EF Core + Dapper (Hybrid)",
     shortLabel: "Hybrid",
-    description: "EF Core for writes/migrations & Dapper for fast reads",
+    description: "EF Core for writes and migrations, Dapper for reads",
   },
 ];
 
@@ -294,19 +294,19 @@ export const BACKEND_DATABASES: OptionDefinition<BackendDatabase>[] = [
     value: "SQL Server",
     label: "SQL Server",
     shortLabel: "SQL Server",
-    description: "Microsoft SQL Server database engine",
+    description: "SQL Server or LocalDB",
   },
   {
     value: "PostgreSQL",
     label: "PostgreSQL",
     shortLabel: "Postgres",
-    description: "Npgsql open-source relational database",
+    description: "PostgreSQL, through Npgsql",
   },
   {
     value: "SQLite",
     label: "SQLite",
     shortLabel: "SQLite",
-    description: "Zero-configuration embedded file database",
+    description: "One file, no database server",
   },
 ];
 
@@ -315,7 +315,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "Identity + JWT",
     label: "Identity + JWT",
     shortLabel: "Identity + JWT",
-    description: "ASP.NET Identity user store with JWT Bearer tokens",
+    description: "Accounts and roles, with JWT access tokens",
     getDisabledState: (config) => {
       if (config.backend.orm === "Dapper") {
         return {
@@ -339,7 +339,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "Identity + Cookies",
     label: "Identity + Cookies",
     shortLabel: "Identity + Cookies",
-    description: "ASP.NET Identity with Cookie session management",
+    description: "Accounts and roles, with a session cookie",
     getDisabledState: (config) => {
       if (config.backend.orm === "Dapper") {
         return {
@@ -354,7 +354,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Public access without authentication layer",
+    description: "No accounts. Everyone can use everything.",
   },
 ];
 
@@ -363,13 +363,13 @@ export const BACKEND_MAPPINGS: OptionDefinition<BackendMapping>[] = [
     value: "AutoMapper",
     label: "AutoMapper",
     shortLabel: "AutoMapper",
-    description: "Automated profile-based object mapping",
+    description: "Mapping profiles between entities and DTOs",
   },
   {
     value: "Manual Mapping",
     label: "Manual Mapping",
     shortLabel: "Manual",
-    description: "Zero-dependency static C# extension methods",
+    description: "Extension methods, with no extra package",
   },
 ];
 
@@ -378,13 +378,13 @@ export const BACKEND_LOGGINGS: OptionDefinition<BackendLogging>[] = [
     value: "Serilog",
     label: "Serilog",
     shortLabel: "Serilog",
-    description: "Structured JSON logging with Serilog sinks (default)",
+    description: "Structured logs with Serilog",
   },
   {
     value: "Built-in ILogger",
     label: "Built-in ILogger",
     shortLabel: "ILogger",
-    description: "Standard Microsoft.Extensions.Logging provider",
+    description: "The logging built into .NET",
   },
 ];
 
@@ -393,13 +393,13 @@ export const FRONTEND_FRAMEWORKS: OptionDefinition<FrontendFramework>[] = [
     value: "React",
     label: "React 19",
     shortLabel: "React",
-    description: "Modern component-driven UI with React 19",
+    description: "React 19 with function components",
   },
   {
     value: "Angular",
     label: "Angular",
     shortLabel: "Angular",
-    description: "Enterprise standalone Angular CLI architecture",
+    description: "Standalone components, built with the Angular CLI",
   },
 ];
 
@@ -408,7 +408,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Vite",
     label: "Vite",
     shortLabel: "Vite",
-    description: "Next-generation frontend tooling with instant HMR",
+    description: "A single-page application",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Vite is configured for React" }
@@ -418,7 +418,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Next.js",
     label: "Next.js",
     shortLabel: "Next.js",
-    description: "Full-stack React framework with App Router",
+    description: "Pages rendered on the server, with the App Router",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Next.js is a React framework" }
@@ -428,7 +428,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Angular CLI",
     label: "Angular CLI",
     shortLabel: "Angular CLI",
-    description: "Official Angular CLI build and development tool",
+    description: "The official Angular tooling",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "Angular CLI is only for Angular" }
@@ -441,13 +441,13 @@ export const FRONTEND_LANGUAGES: OptionDefinition<FrontendLanguage>[] = [
     value: "TypeScript",
     label: "TypeScript",
     shortLabel: "TypeScript",
-    description: "Strict static typing with modern ECMAScript",
+    description: "Typed code, checked when you build",
   },
   {
     value: "JavaScript",
     label: "JavaScript",
     shortLabel: "JavaScript",
-    description: "Standard ES module JavaScript",
+    description: "The same code without types",
     getDisabledState: (config) => {
       if (config.frontend.framework === "Angular") {
         return { disabled: true, reason: "Angular requires TypeScript" };
@@ -462,13 +462,13 @@ export const FRONTEND_STYLINGS: OptionDefinition<FrontendStyling>[] = [
     value: "Tailwind CSS",
     label: "Tailwind CSS",
     shortLabel: "Tailwind",
-    description: "Utility-first modern CSS design system",
+    description: "Utility classes in the markup",
   },
   {
     value: "Bootstrap",
     label: "Bootstrap 5",
     shortLabel: "Bootstrap",
-    description: "Responsive component framework and grid",
+    description: "Ready-made component classes and a grid",
   },
 ];
 
@@ -477,7 +477,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "Zustand",
     label: "Zustand",
     shortLabel: "Zustand",
-    description: "Small, fast and scalable bearbones state-management",
+    description: "Small stores with hooks",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Zustand is a React state library" }
@@ -487,7 +487,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "Redux Toolkit",
     label: "Redux Toolkit",
     shortLabel: "Redux",
-    description: "Standard approach for writing Redux logic",
+    description: "One Redux store with slices",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Redux Toolkit is for React" }
@@ -497,7 +497,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "NgRx",
     label: "NgRx",
     shortLabel: "NgRx",
-    description: "Reactive state management for Angular",
+    description: "One store with actions and effects",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "NgRx is only for Angular" }
@@ -507,7 +507,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Local component state without global store",
+    description: "State stays inside each page",
     getDisabledState: (config) =>
       requiresAngularNgRx(config)
         ? { disabled: true, reason: ANGULAR_AUTH_REQUIRES_NGRX }
@@ -520,7 +520,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Axios",
     label: "Axios",
     shortLabel: "Axios",
-    description: "Promise-based HTTP client with interceptors",
+    description: "The axios library, with interceptors",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -533,7 +533,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Fetch",
     label: "Fetch API",
     shortLabel: "Fetch",
-    description: "Native browser fetch wrapper with type safety",
+    description: "The browser's fetch, with no extra package",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -546,7 +546,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Angular Http",
     label: "Angular Http",
     shortLabel: "HttpClient",
-    description: "Built-in HttpClient with RxJS Observables",
+    description: "Angular's own HttpClient",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "Angular Http is only for Angular" }
@@ -559,7 +559,7 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "React Hook Form + Zod",
     label: "RHF + Zod",
     shortLabel: "RHF + Zod",
-    description: "Performant, flexible form validation with Zod schemas",
+    description: "Zod schemas check the form before it is sent",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -572,7 +572,7 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "Angular Reactive Forms",
     label: "Reactive Forms",
     shortLabel: "Reactive Forms",
-    description: "Model-driven form handling with FormBuilder & Validators",
+    description: "Angular's own form classes and validators",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? {
@@ -585,7 +585,7 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Standard HTML form inputs without validation library",
+    description: "Plain form inputs, checked by the API",
     getDisabledState: (config) =>
       config.frontend.framework === "Angular"
         ? {
@@ -601,7 +601,7 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "Material UI",
     label: "Material UI",
     shortLabel: "MUI",
-    description: "Google Material Design components for React",
+    description: "Material Design components",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Material UI (MUI) is only for React" }
@@ -611,7 +611,7 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "Ant Design",
     label: "Ant Design",
     shortLabel: "Ant Design",
-    description: "Enterprise-class UI design language for React",
+    description: "Ant Design components",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Ant Design is only for React" }
@@ -621,13 +621,13 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Custom CSS / components without library dependency",
+    description: "The generated components only",
   },
   {
     value: "shadcn/ui",
     label: "shadcn/ui",
     shortLabel: "shadcn/ui",
-    description: "Accessible Radix UI components with Tailwind CSS",
+    description: "Component source you own, built on Radix UI",
     getDisabledState: (config) => {
       if (config.frontend.framework !== "React") {
         return { disabled: true, reason: "shadcn/ui is only for React" };
@@ -642,7 +642,7 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "Angular Material",
     label: "Angular Material",
     shortLabel: "Angular Material",
-    description: "Official Material Design components for Angular",
+    description: "Material Design components",
     getDisabledState: () => ({
       disabled: true,
       badge: "Not supported yet",
@@ -653,7 +653,7 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "Ant Design Angular",
     label: "NG-ZORRO",
     shortLabel: "NG-ZORRO",
-    description: "Ant Design library implementation for Angular",
+    description: "Ant Design components",
     getDisabledState: () => ({
       disabled: true,
       badge: "Not supported yet",

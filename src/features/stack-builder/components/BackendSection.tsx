@@ -1,12 +1,7 @@
 import React from "react";
 import {
-  Server,
   Workflow,
   Box,
-  Database,
-  ShieldCheck,
-  Cpu,
-  Layers,
   Radio,
   Flame,
   FileText,
@@ -92,7 +87,6 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
   return (
     <CollapsibleSection
       id="backend-section"
-      icon={<Server className="h-4 w-4 text-accent" />}
       title="Backend Architecture"
       summaryBadges={summaryBadges}
       expanded={expanded}
@@ -101,25 +95,13 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
       notIncludedMessage="Backend is omitted in Frontend Only projects."
       actionText="Enable Backend (Full Stack)"
       onIncludeAction={() => onSetProjectType("fullstack")}
-      badge={
-        !isFrontendOnly ? (
-          <span className="inline-flex items-center gap-1 rounded-md bg-surface-secondary border border-border-subtle px-2 py-0.5 font-mono text-[11px] text-text-muted font-medium">
-            <Cpu className="h-3 w-3 text-info" /> .NET 10
-          </span>
-        ) : null
-      }
     >
       <div className="space-y-5">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
-            <Layers className="h-4 w-4 text-accent" />
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
-              Architecture &amp; Pattern
-            </h3>
-          </div>
+          <h3 className="text-base font-semibold">Architecture &amp; Pattern</h3>
 
           <OptionGroup
-            label="Presentation Layer"
+            label="Presentation"
             options={BACKEND_PRESENTATIONS}
             value={b.presentation}
             onChange={onSetPresentation}
@@ -127,7 +109,7 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
 
           <OptionGroup
-            label="Application Pattern"
+            label="Architecture"
             options={BACKEND_ARCHITECTURES}
             value={b.architecture}
             onChange={onSetArchitecture}
@@ -140,7 +122,7 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
 
           <OptionGroup
-            label="Object Mapping"
+            label="Object mapping"
             options={BACKEND_MAPPINGS}
             value={b.mapping}
             onChange={onSetMapping}
@@ -148,24 +130,19 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
         </div>
 
-        <div className="space-y-3 border-t border-border-subtle pt-4">
-          <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
-            <Database className="h-4 w-4 text-info" />
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
-              Data &amp; Persistence
-            </h3>
-          </div>
+        <div className="space-y-4 border-t border-border-subtle pt-5">
+          <h3 className="text-base font-semibold">Data &amp; Persistence</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <OptionGroup
-            label="Data Access & ORM"
+            label="Data access"
             options={BACKEND_ORMS}
             value={b.orm}
             onChange={onSetOrm}
             config={config}
           />
           <OptionGroup
-            label="Database Engine"
+            label="Database"
             options={BACKEND_DATABASES}
             value={b.database}
             onChange={onSetDatabase}
@@ -174,16 +151,11 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-border-subtle pt-4">
-          <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
-            <ShieldCheck className="h-4 w-4 text-success" />
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
-              Security &amp; Auth
-            </h3>
-          </div>
+        <div className="space-y-4 border-t border-border-subtle pt-5">
+          <h3 className="text-base font-semibold">Security &amp; Auth</h3>
 
           <OptionGroup
-            label="Authentication Strategy"
+            label="Authentication"
             options={BACKEND_AUTHS}
             value={b.auth}
             onChange={onSetAuth}
@@ -191,25 +163,20 @@ export const BackendSection: React.FC<BackendSectionProps> = ({
           />
         </div>
 
-        <div className="space-y-3 border-t border-border-subtle pt-4">
-          <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
-            <Cpu className="h-4 w-4 text-warning" />
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
-              Extensions &amp; Tooling
-            </h3>
-          </div>
+        <div className="space-y-4 border-t border-border-subtle pt-5">
+          <h3 className="text-base font-semibold">Extensions &amp; Tooling</h3>
 
           <OptionGroup
-            label="Logging Provider"
+            label="Logging"
             options={BACKEND_LOGGINGS}
             value={b.logging ?? "Serilog"}
             onChange={onSetLogging}
             config={config}
           />
 
-          <div role="group" aria-label="Runtime Features">
-            <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
-              Runtime Features
+          <div role="group" aria-label="Also include">
+            <span className="mb-2 block text-sm font-medium text-text-primary">
+              Also include
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {isApiPresentation(b.presentation) && (

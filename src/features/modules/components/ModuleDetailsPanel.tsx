@@ -19,10 +19,10 @@ const PACKAGE_GROUPS = [
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>
-    <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-text-muted">
+    <h3 className="text-sm font-semibold">
       {title}
     </h3>
-    <div className="mt-2 text-xs leading-relaxed text-text-secondary">
+    <div className="mt-2 text-sm text-text-secondary">
       {children}
     </div>
   </section>
@@ -40,35 +40,27 @@ export const ModuleDetailsPanel = ({ module }: { module: ModuleDefinition }) => 
   return (
     <aside
       aria-label={`${module.name} details`}
-      className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface p-5 shadow-card sm:p-6"
+      className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-5 sm:p-5"
     >
       <div className="border-b border-border-subtle pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs font-bold text-accent">
-            {module.id}
-          </span>
-          <span className="rounded-md border border-info/20 bg-info/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-info">
-            {module.category}
-          </span>
-        </div>
-        <h2 className="mt-2 font-heading text-lg font-bold tracking-tight text-text-primary">
+        <h2 className="text-lg font-semibold text-text-primary">
           {module.name}
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+        <p className="mt-1.5 text-sm text-text-secondary">
           {module.summary}
         </p>
       </div>
 
       {!compatibility.compatible ? (
-        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-          <p className="flex items-center gap-1.5 font-heading font-bold">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+          <p className="flex items-center gap-1.5 font-semibold">
             <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
             Not available for the current stack
           </p>
           <p className="mt-1 leading-relaxed">{compatibility.reason}</p>
         </div>
       ) : (
-        <p className="flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-secondary/70 p-2.5 text-xs text-text-secondary">
+        <p className="flex items-center gap-2 text-sm text-text-secondary">
           <CheckCircle2
             aria-hidden="true"
             className="h-4 w-4 shrink-0 text-success"
@@ -100,7 +92,7 @@ export const ModuleDetailsPanel = ({ module }: { module: ModuleDefinition }) => 
       </Section>
 
       <Section title="Included capabilities">
-        <ul className="list-disc space-y-1.5 pl-4 marker:text-accent">
+        <ul className="list-disc space-y-1.5 pl-4">
           {module.includes.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -114,7 +106,7 @@ export const ModuleDetailsPanel = ({ module }: { module: ModuleDefinition }) => 
               <div key={key}>
                 <dt className="font-semibold text-text-primary">{label}</dt>
                 {module.packages?.[key]?.map((name) => (
-                  <dd key={name} className="break-all font-mono text-[11px]">
+                  <dd key={name} className="break-all font-mono text-xs">
                     {name}
                   </dd>
                 ))}
@@ -124,7 +116,7 @@ export const ModuleDetailsPanel = ({ module }: { module: ModuleDefinition }) => 
         </Section>
       )}
 
-      <p className="flex items-start gap-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-secondary">
+      <p className="flex items-start gap-2 border-t border-border-subtle pt-4 text-sm text-text-secondary">
         <Database
           aria-hidden="true"
           className={`mt-0.5 h-4 w-4 shrink-0 ${module.changesDatabase ? "text-warning" : "text-text-muted"}`}

@@ -5,10 +5,10 @@ import {
   FileCode2,
   Terminal,
   AlertOctagon,
-  BookOpen,
 } from "lucide-react";
 import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
-import { Badge } from "@/shared/components/ui/Badge";
+import { PageIntro } from "@/shared/components/ui/PageIntro";
+import { linkClasses } from "@/shared/components/ui/link-classes";
 import {
   BuilderTabs,
   PreviewPanel,
@@ -26,7 +26,7 @@ import { CliPreview } from "./CliPreview";
 import { BuilderActions } from "./BuilderActions";
 
 export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
-  heading: Heading = "h2",
+  heading = "h2",
 }) => {
   const {
     config,
@@ -64,33 +64,23 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
   return (
     <section
       id="builder"
-      className="relative border-b border-border-subtle bg-page py-12 sm:py-16"
+      className="py-10"
     >
       <div className="app-container">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
-              <span className="flex h-2 w-2 rounded-full bg-accent" />
-              <span>Interactive Configurator</span>
-            </div>
-            <Heading className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl font-heading">
-              Visual Stack Builder
-            </Heading>
-            <p className="mt-1.5 text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
-              Configure your application stack with verified architectural compatibility and export a reproducible CLI command.
-            </p>
-          </div>
+        <PageIntro
+          title="Stack Builder"
+          heading={heading}
+          aside={
+            <Link to="/docs/stack-builder" className={linkClasses}>
+              How the options work
+            </Link>
+          }
+        >
+          Pick the parts of your application. Combinations that do not work
+          together are switched off, and the command updates as you go.
+        </PageIntro>
 
-          <Link
-            to="/docs/stack-builder"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-accent hover:border-accent/40 transition-colors shadow-xs shrink-0 self-start sm:self-end"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-accent" />
-            <span>How Stack Builder works &rarr;</span>
-          </Link>
-        </div>
-
-        <div className="mb-4">
+        <div className="mb-5">
           <PresetBar config={config} onSelectPreset={applyPreset} />
         </div>
 
@@ -155,12 +145,12 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
 
           <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-5">
             {!validation.isValid ? (
-              <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-xs text-danger shadow-xs">
-                <div className="mb-1.5 flex items-center gap-1.5 font-bold font-heading">
+              <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-4 text-xs text-danger">
+                <div className="mb-1.5 flex items-center gap-1.5 font-semibold">
                   <AlertOctagon className="h-4 w-4 shrink-0" />
-                  <span>Validation Warning</span>
+                  <span>This combination needs a change</span>
                 </div>
-                <ul className="list-disc space-y-1 pl-4 font-mono text-xs">
+                <ul className="list-disc space-y-1 pl-4 text-xs">
                   {validation.errors.map((err, idx) => (
                     <li key={idx}>{err}</li>
                   ))}
@@ -168,7 +158,7 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
               </div>
             ) : (
               <StatusBadge valid>
-                Stack validated and ready to scaffold.
+                These options work together.
               </StatusBadge>
             )}
 
@@ -198,22 +188,14 @@ export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
                   ]}
                   active={activeInspectorTab}
                   onChange={setActiveInspectorTab}
-                  trailing={
-                    <Badge
-                      variant={validation.isValid ? "emerald" : "amber"}
-                      size="sm"
-                    >
-                      {validation.isValid ? "Valid" : "Invalid"}
-                    </Badge>
-                  }
                 />
               }
             >
               {!validation.isValid ? (
-                <div className="p-8 text-center font-mono text-xs text-danger bg-surface">
+                <div className="p-8 text-center text-xs text-danger bg-surface">
                   <AlertOctagon className="mx-auto mb-2 h-7 w-7 text-danger" />
-                  <p className="font-bold text-xs">Cannot render architecture preview</p>
-                  <p className="text-text-muted text-[11px] mt-1 font-sans">
+                  <p className="font-semibold text-xs">Cannot render architecture preview</p>
+                  <p className="text-text-muted text-xs mt-1">
                     Resolve compatibility constraints to view filesystem output.
                   </p>
                 </div>

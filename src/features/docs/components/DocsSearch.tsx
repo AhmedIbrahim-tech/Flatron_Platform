@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Modal } from "@/shared/components/ui/Modal";
 import { DOC_SEARCH_INDEX } from "../docs-data";
 
@@ -28,7 +28,7 @@ export const DocsSearch: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label="Search documentation"
-          placeholder="Search guides, concepts, commands..."
+          placeholder="Word, option or command"
           className="w-full bg-transparent py-2.5 text-sm text-text-primary placeholder:text-text-muted"
         />
       </div>
@@ -45,21 +45,18 @@ export const DocsSearch: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <Link
               to={result.href}
               onClick={onClose}
-              className="group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-surface-secondary"
+              className="group flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-surface-secondary"
             >
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-accent">
-                <FileText className="h-3.5 w-3.5" />
-              </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-heading text-xs font-bold text-text-primary group-hover:text-accent">
+                  <span className="text-sm font-semibold text-text-primary group-hover:text-accent">
                     {result.title}
                   </span>
-                  <span className="font-mono text-[10px] text-text-muted">
+                  <span className="text-xs text-text-muted">
                     {result.section}
                   </span>
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-text-secondary">
+                <span className="mt-0.5 block truncate text-xs text-text-secondary">
                   {result.description}
                 </span>
               </span>

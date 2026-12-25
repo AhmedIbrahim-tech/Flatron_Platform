@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { BookOpen, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Modal } from "@/shared/components/ui/Modal";
 import { usePageMeta } from "@/shared/hooks/usePageMeta";
 import { DOC_PAGES } from "../docs-data";
@@ -47,10 +47,9 @@ export const DocsLayout: React.FC = () => {
 
   return (
     <div className="relative min-h-[calc(100vh-3.5rem-8rem)] bg-page">
-      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2 font-heading text-xs font-semibold text-text-primary">
-          <BookOpen className="h-4 w-4 text-accent" />
-          <span>Flatron Documentation</span>
+      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-2.5 lg:hidden">
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+          <span>Documentation</span>
         </div>
         <button
           type="button"
@@ -60,7 +59,7 @@ export const DocsLayout: React.FC = () => {
           className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
         >
           <Menu className="h-3.5 w-3.5" />
-          <span>Docs Menu</span>
+          <span>Pages</span>
         </button>
       </div>
 
@@ -84,7 +83,7 @@ export const DocsLayout: React.FC = () => {
           <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-64 shrink-0 overflow-y-auto pr-2 lg:block">
             <DocsSidebar onSearch={openSearch} />
           </aside>
-          <article className="w-full min-w-0 flex-1 animate-fade-in-up">
+          <article className="w-full min-w-0 flex-1">
             <Outlet />
           </article>
         </div>

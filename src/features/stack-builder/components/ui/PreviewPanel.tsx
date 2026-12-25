@@ -12,7 +12,7 @@ export function PreviewPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
+    <div className="overflow-hidden rounded-lg border border-border-subtle bg-surface">
       {header}
       <div
         id={id}

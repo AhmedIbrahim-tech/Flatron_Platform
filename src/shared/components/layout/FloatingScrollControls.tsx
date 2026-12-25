@@ -42,7 +42,7 @@ export const FloatingScrollControls: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-24 right-6 z-40 flex flex-col items-center gap-2 animate-fade-in pointer-events-none"
+      className="fixed bottom-24 right-6 z-40 flex flex-col items-center gap-2 pointer-events-none"
       role="group"
       aria-label="Scroll controls"
     >
@@ -50,7 +50,7 @@ export const FloatingScrollControls: React.FC = () => {
         <button
           type="button"
           onClick={scrollToTop}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/90 text-text-secondary backdrop-blur-md shadow-card hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-all active:scale-95 cursor-pointer"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-text-secondary hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-colors active:scale-95 cursor-pointer"
           aria-label="Scroll to top"
           title="Scroll to top"
         >
@@ -62,7 +62,7 @@ export const FloatingScrollControls: React.FC = () => {
         <button
           type="button"
           onClick={scrollToBottom}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/90 text-text-secondary backdrop-blur-md shadow-card hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-all active:scale-95 cursor-pointer"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-text-secondary hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-colors active:scale-95 cursor-pointer"
           aria-label="Scroll to bottom"
           title="Scroll to bottom"
         >

@@ -13,6 +13,7 @@ export function BuilderTabs<T extends string>({
   label,
   idPrefix,
   trailing,
+  onDark = false,
 }: {
   tabs: BuilderTabItem<T>[];
   active: T;
@@ -20,6 +21,7 @@ export function BuilderTabs<T extends string>({
   label: string;
   idPrefix: string;
   trailing?: ReactNode;
+  onDark?: boolean;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -37,11 +39,13 @@ export function BuilderTabs<T extends string>({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface-secondary px-3.5 py-2.5">
+    <div className={`flex items-center justify-between gap-2 border-b pr-1 ${
+        onDark ? "border-(--bg-code-border)" : "border-border-subtle"
+      }`}>
       <div
         role="tablist"
         aria-label={label}
-        className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto p-0.5"
+        className="flex min-w-0 flex-1 overflow-x-auto px-1"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === active;
@@ -59,10 +63,12 @@ export function BuilderTabs<T extends string>({
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
-              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs transition-all duration-150 ${
+              className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-sm outline-offset-[-3px] transition-colors ${
                 selected
-                  ? "border-border-subtle bg-surface font-bold text-text-primary shadow-xs"
-                  : "border-transparent text-text-muted hover:bg-surface/50 hover:text-text-primary"
+                  ? `font-medium underline decoration-accent decoration-2 underline-offset-8 ${onDark ? "text-code" : "text-text-primary"}`
+                  : onDark
+                    ? "text-code-muted hover:text-code"
+                    : "text-text-muted hover:text-text-primary"
               }`}
             >
               {tab.icon}

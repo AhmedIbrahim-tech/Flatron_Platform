@@ -1,4 +1,4 @@
-import { AlertTriangle, Home, RotateCcw } from "lucide-react";
+import { Home, RotateCcw } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
 
 function isStaleBuildError(error: unknown): boolean {
@@ -18,10 +18,7 @@ export function ErrorPanel({ error }: { error: unknown }) {
       role="alert"
       className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center"
     >
-      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-danger/30 bg-danger/10 text-danger">
-        <AlertTriangle className="h-6 w-6" />
-      </span>
-      <h1 className="font-heading text-2xl font-bold tracking-tight text-text-primary">
+      <h1 className="text-2xl font-semibold text-text-primary">
         {isStaleBuild ? "This page could not be loaded" : "Something went wrong"}
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-text-secondary">

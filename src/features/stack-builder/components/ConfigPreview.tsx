@@ -27,9 +27,9 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             type="button"
             aria-pressed={viewMode === "structured"}
             onClick={() => setViewMode("structured")}
-            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
               viewMode === "structured"
-                ? "bg-surface text-text-primary font-bold shadow-xs border border-border-subtle"
+                ? "bg-surface text-text-primary font-semibold border border-border-subtle"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
@@ -40,14 +40,14 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             type="button"
             aria-pressed={viewMode === "raw"}
             onClick={() => setViewMode("raw")}
-            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
               viewMode === "raw"
-                ? "bg-surface text-text-primary font-bold shadow-xs border border-border-subtle"
+                ? "bg-surface text-text-primary font-semibold border border-border-subtle"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
             <FileJson className="h-3 w-3" />
-            <span>Raw Manifest</span>
+            <span>Manifest</span>
           </button>
         </div>
 
@@ -55,7 +55,7 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
           <button
             type="button"
             onClick={() => copy(manifestJson)}
-            className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-mono text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer"
             aria-label="Copy manifest JSON"
           >
             {copied ? (
@@ -63,24 +63,24 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
             ) : (
               <Copy className="h-3 w-3 text-text-muted" />
             )}
-            <span className="hidden sm:inline font-sans">Copy</span>
+            <span className="hidden sm:inline">Copy</span>
           </button>
           <button
             type="button"
             onClick={() => downloadManifest(config)}
-            className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-mono text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer"
             aria-label="Save .fullstack-app.json"
           >
             <Download className="h-3 w-3 text-text-muted" />
-            <span className="hidden sm:inline font-sans">Save</span>
+            <span className="hidden sm:inline">Save</span>
           </button>
         </div>
       </div>
 
       {viewMode === "structured" ? (
-        <div className="space-y-3 font-mono text-xs">
-          <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
-            <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">
+        <div className="space-y-3 text-xs">
+          <div className="rounded-lg border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
+            <span className="text-xs text-accent font-semibold">
               Project Manifest
             </span>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-text-secondary">
@@ -100,8 +100,8 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
           </div>
 
           {isBackend && (
-            <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
-              <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">
+            <div className="rounded-lg border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
+              <span className="text-xs text-accent font-semibold">
                 Backend Architecture
               </span>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-text-secondary">
@@ -136,8 +136,8 @@ export const ConfigPreview: React.FC<ConfigPreviewProps> = ({ config }) => {
           )}
 
           {isFrontend && (
-            <div className="rounded-xl border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
-              <span className="text-[11px] uppercase font-mono text-accent font-bold tracking-wider">
+            <div className="rounded-lg border border-border-subtle bg-surface-secondary p-3.5 space-y-2">
+              <span className="text-xs text-accent font-semibold">
                 Frontend Architecture
               </span>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-text-secondary">

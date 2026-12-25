@@ -1,5 +1,5 @@
 import React from "react";
-import { Layout, Globe, Layers } from "lucide-react";
+import { Globe, } from "lucide-react";
 import {
   CollapsibleSection,
   OptionGroup,
@@ -101,7 +101,6 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
   return (
     <CollapsibleSection
       id="frontend-section"
-      icon={<Layout className="h-4 w-4 text-accent" />}
       title="Frontend Stack"
       summaryBadges={summaryBadges}
       expanded={expanded}
@@ -110,22 +109,10 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
       notIncludedMessage="Frontend is omitted in Backend Only projects."
       actionText="Enable Frontend (Full Stack)"
       onIncludeAction={() => onSetProjectType("fullstack")}
-      badge={
-        !isBackendOnly ? (
-          <span className="rounded-md bg-surface-secondary border border-border-subtle px-2 py-0.5 font-mono text-[11px] text-text-muted font-medium">
-            {f.framework} · {f.framework === "React" ? f.tooling : "Angular CLI"}
-          </span>
-        ) : null
-      }
     >
       <div className="space-y-5">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 border-b border-border-subtle pb-2">
-            <Layers className="h-4 w-4 text-accent" />
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-text-secondary">
-              Frontend Framework
-            </h3>
-          </div>
+          <h3 className="text-base font-semibold">Frontend</h3>
 
           <OptionGroup
             label="Framework"
@@ -141,7 +128,7 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
           <div className="space-y-4 border-t border-border-subtle pt-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <OptionGroup
-                label="Tooling / Starter"
+                label="Tooling"
                 options={reactToolings}
                 value={f.tooling}
                 onChange={onSetTooling}
@@ -158,14 +145,14 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <OptionGroup
-                label="Styling Framework"
+                label="Styling"
                 options={FRONTEND_STYLINGS}
                 value={f.styling}
                 onChange={onSetStyling}
                 config={config}
               />
               <OptionGroup
-                label="State Management"
+                label="State"
                 options={reactStates}
                 value={f.state}
                 onChange={onSetState}
@@ -175,14 +162,14 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <OptionGroup
-                label="HTTP Client"
+                label="HTTP client"
                 options={reactHttpClients}
                 value={f.httpClient}
                 onChange={onSetHttpClient}
                 config={config}
               />
               <OptionGroup
-                label="Form Handling"
+                label="Forms"
                 options={reactForms}
                 value={f.forms}
                 onChange={onSetForms}
@@ -191,7 +178,7 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
             </div>
 
             <OptionGroup
-              label="UI Library / Design System"
+              label="Component library"
               options={reactUis}
               value={f.ui}
               onChange={onSetUi}
@@ -200,12 +187,12 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
           </div>
         ) : (
           <div className="space-y-4 border-t border-border-subtle pt-4">
-            <div className="rounded-xl border border-border-subtle bg-surface-secondary/60 p-4 space-y-3">
+            <div className="rounded-lg border border-border-subtle bg-surface-secondary/60 p-4 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
-                <span className="text-xs font-mono font-semibold text-text-muted uppercase">
+                <span className="text-xs font-semibold text-text-muted">
                   Framework Presets
                 </span>
-                <span className="text-[11px] font-mono text-info bg-info/10 px-2 py-0.5 rounded-md border border-info/20 font-medium">
+                <span className="text-xs text-info bg-info/10 px-2 py-0.5 rounded-md border border-info/20 font-medium">
                   Framework-defined
                 </span>
               </div>
@@ -213,33 +200,33 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border-subtle">
                   <span className="text-text-muted">Tooling</span>
-                  <span className="font-mono font-semibold text-text-primary">Angular CLI</span>
+                  <span className="font-semibold text-text-primary">Angular CLI</span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border-subtle">
                   <span className="text-text-muted">Language</span>
-                  <span className="font-mono font-semibold text-text-primary">TypeScript</span>
+                  <span className="font-semibold text-text-primary">TypeScript</span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border-subtle">
-                  <span className="text-text-muted">HTTP Client</span>
-                  <span className="font-mono font-semibold text-text-primary">Angular HttpClient</span>
+                  <span className="text-text-muted">HTTP client</span>
+                  <span className="font-semibold text-text-primary">Angular HttpClient</span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-lg bg-surface border border-border-subtle">
                   <span className="text-text-muted">Forms</span>
-                  <span className="font-mono font-semibold text-text-primary">Reactive Forms</span>
+                  <span className="font-semibold text-text-primary">Reactive forms</span>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <OptionGroup
-                label="Styling Framework"
+                label="Styling"
                 options={FRONTEND_STYLINGS}
                 value={f.styling}
                 onChange={onSetStyling}
                 config={config}
               />
               <OptionGroup
-                label="State Management"
+                label="State"
                 options={angularStates}
                 value={f.state}
                 onChange={onSetState}
@@ -248,7 +235,7 @@ export const FrontendSection: React.FC<FrontendSectionProps> = ({
             </div>
 
             <OptionGroup
-              label="UI Library / Design System"
+              label="Component library"
               options={angularUis}
               value={f.ui}
               onChange={onSetUi}

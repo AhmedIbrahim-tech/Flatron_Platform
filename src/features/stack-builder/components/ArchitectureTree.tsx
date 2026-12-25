@@ -17,20 +17,20 @@ function TreeBranch({
         return (
           <li key={node.name}>
             <div className="whitespace-nowrap">
-              <span aria-hidden="true" className="whitespace-pre text-slate-400">
+              <span aria-hidden="true" className="whitespace-pre text-code-muted">
                 {prefix}
                 {isLast ? "└── " : "├── "}
               </span>
               <span
                 className={
-                  node.kind === "dir" ? "text-slate-100" : "text-slate-300"
+                  node.kind === "dir" ? "text-code" : "text-code"
                 }
               >
                 {node.name}
                 {node.kind === "dir" && "/"}
               </span>
               {node.note && (
-                <span className="text-slate-400"> ({node.note})</span>
+                <span className="text-code-muted"> ({node.note})</span>
               )}
             </div>
             {depth > 1 && node.children && node.children.length > 0 && (
@@ -57,11 +57,11 @@ export function ArchitectureTree({
   const root = buildArchitectureTree(config);
 
   return (
-    <div className="w-max min-w-full code-surface p-4 font-mono text-xs leading-relaxed text-[var(--text-code-primary)] select-text">
-      <p className="mb-2 text-[11px] text-slate-400">
-        Main files and folders the CLI generates
+    <div className="w-max min-w-full code-surface p-4 font-mono text-xs leading-relaxed text-code select-text">
+      <p className="mb-2 text-xs text-code-muted">
+        Main files and folders
       </p>
-      <div className="font-bold text-accent">{root.name}/</div>
+      <div className="font-semibold text-accent">{root.name}/</div>
       <TreeBranch nodes={root.children ?? []} prefix="" depth={depth} />
     </div>
   );

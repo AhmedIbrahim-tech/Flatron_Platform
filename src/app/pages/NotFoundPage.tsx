@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Terminal } from "lucide-react";
 import { buttonClasses } from "@/shared/components/ui/button-classes";
 import { usePageMeta } from "@/shared/hooks/usePageMeta";
 
@@ -13,30 +12,19 @@ export const NotFoundPage: React.FC = () => {
   });
 
   return (
-    <section className="relative min-h-[calc(100vh-4rem-14rem)] flex items-center justify-center py-20 overflow-hidden animate-fade-in-up">
-      <div className="relative mx-auto max-w-md px-4 text-center">
-        <div className="font-mono text-6xl font-bold tracking-tight text-accent sm:text-7xl">
-          404
-        </div>
-
-        <h1 className="mt-4 font-heading text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-          Page not found
-        </h1>
-
-        <p className="mt-2 text-sm text-text-secondary leading-relaxed">
-          The requested page or route does not exist.
-        </p>
-
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <Link to="/" className={buttonClasses()}>
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            Back to Home
-          </Link>
-          <Link to="/builder" className={buttonClasses("secondary")}>
-            <Terminal className="h-4 w-4 shrink-0" />
-            Visual Builder
-          </Link>
-        </div>
+    <section className="app-container py-16 sm:py-24">
+      <h1 className="text-3xl sm:text-4xl">Page not found</h1>
+      <p className="mt-3 max-w-md text-base text-text-secondary">
+        Nothing lives at this address. It may have moved, or the link may be
+        mistyped.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to="/" className={buttonClasses()}>
+          Go to the home page
+        </Link>
+        <Link to="/docs" className={buttonClasses("secondary")}>
+          Open the docs
+        </Link>
       </div>
     </section>
   );

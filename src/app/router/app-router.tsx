@@ -32,7 +32,7 @@ const pages: RouteObject[] = [
     handle: {
       title: "Flatron — Build your application stack",
       description:
-        "Flatron is the CLI and visual builder for scaffolding production-ready full-stack, backend, and frontend applications with clean architecture.",
+        "Create a .NET 10 application with a React or Angular client, then add features and modules to it from the command line.",
       path: "/",
     } satisfies PageMeta,
   },

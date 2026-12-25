@@ -62,7 +62,7 @@ export function OptionGroup<T extends string>({
     <div>
       <span
         id={`${id}-label`}
-        className="mb-1.5 block text-xs font-semibold text-text-secondary"
+        className="mb-2 block text-sm font-medium text-text-primary"
       >
         {label}
       </span>
@@ -105,16 +105,16 @@ export function OptionGroup<T extends string>({
                 tabIndex={index === tabStop ? 0 : -1}
                 onClick={() => choose(option)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className={`flex items-center justify-between gap-2 border text-left text-xs transition-all duration-150 ${
+                className={`flex items-center justify-between gap-2 border text-left text-sm transition-colors duration-150 ${
                   isCard
-                    ? "h-full min-h-[3rem] w-full rounded-xl px-3.5 py-2.5"
-                    : "min-h-[34px] rounded-lg px-3 py-1.5 font-medium"
+                    ? "h-full min-h-[3rem] w-full rounded-lg px-3.5 py-2.5"
+                    : "min-h-10 rounded-lg px-3 py-1.5"
                 } ${
                   disabled
                     ? "cursor-not-allowed border-dashed border-border-main bg-surface text-text-muted"
                     : selected
-                      ? "cursor-pointer border-accent/80 bg-accent-subtle font-semibold text-text-primary shadow-xs ring-1 ring-accent/30"
-                      : "cursor-pointer border-border-subtle bg-surface-secondary text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
+                      ? "cursor-pointer border-accent bg-accent-subtle font-medium text-text-primary"
+                      : "cursor-pointer border-border-main bg-surface text-text-secondary hover:border-border-hover hover:text-text-primary"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
@@ -125,21 +125,21 @@ export function OptionGroup<T extends string>({
                       {icons[option.value]}
                     </span>
                   )}
-                  <span className="min-w-0 font-heading">
+                  <span className="min-w-0">
                     <span className={isCard ? "font-semibold text-text-primary" : ""}>
                       {option.label}
                     </span>
                     {isCard && (
                       <span
                         id={descriptionId}
-                        className="mt-0.5 block text-[11px] font-normal leading-tight text-text-muted"
+                        className="mt-0.5 block text-xs font-normal text-text-muted"
                       >
                         {option.description}
                       </span>
                     )}
                   </span>
                   {badge && (
-                    <span className="rounded bg-surface-raised px-1 py-0.5 font-mono text-[10px] text-text-muted">
+                    <span className="rounded bg-surface-raised px-1 py-0.5 text-xs text-text-muted">
                       {badge}
                     </span>
                   )}
@@ -156,7 +156,7 @@ export function OptionGroup<T extends string>({
                 <span
                   id={reasonId}
                   role="tooltip"
-                  className="pointer-events-none absolute bottom-full left-0 z-40 mb-2 hidden w-max max-w-[240px] rounded-lg border border-warning/40 bg-surface p-2 text-[11px] text-warning shadow-lg group-focus-within/option:block group-hover/option:block"
+                  className="pointer-events-none absolute bottom-full left-0 z-40 mb-2 hidden w-max max-w-[240px] rounded-lg border border-warning/40 bg-surface p-2 text-xs text-warning group-focus-within/option:block group-hover/option:block"
                 >
                   {reason}
                 </span>
