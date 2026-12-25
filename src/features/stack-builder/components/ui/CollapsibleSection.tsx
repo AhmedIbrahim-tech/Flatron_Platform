@@ -1,9 +1,8 @@
 import React, { type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-export interface CollapsibleSectionProps {
+interface CollapsibleSectionProps {
   id: string;
-  icon: ReactNode;
   title: string;
   summaryBadges?: string[];
   expanded: boolean;
@@ -17,7 +16,7 @@ export interface CollapsibleSectionProps {
 }
 
 export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
+  id,
   title,
   summaryBadges = [],
   expanded,
@@ -31,17 +30,14 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 }) => {
   if (notIncluded) {
     return (
-      <section className="rounded-2xl border border-border-subtle bg-surface/50 p-4 transition-all">
+      <section className="rounded-lg border border-border-subtle bg-surface/50 p-4 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-secondary text-text-muted border border-border-subtle">
-              {icon}
-            </span>
             <div>
-              <h3 className="text-xs font-semibold text-text-muted font-heading">
+              <h2 className="text-xs font-semibold text-text-muted">
                 {title}
-              </h3>
-              <p className="text-[11px] text-text-muted/80">
+              </h2>
+              <p className="text-xs text-text-muted">
                 {notIncludedMessage || "Not included in this project mode."}
               </p>
             </div>
@@ -51,7 +47,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
             <button
               type="button"
               onClick={onIncludeAction}
-              className="inline-flex items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-all cursor-pointer self-start sm:self-auto font-heading shadow-xs"
+              className="inline-flex items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer self-start sm:self-auto"
             >
               {actionText}
             </button>
@@ -62,32 +58,34 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   }
 
   return (
-    <section className="rounded-2xl border border-border-subtle bg-surface shadow-xs transition-all duration-150">
-      {/* Clickable Header for Progressive Disclosure */}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="flex w-full items-center justify-between gap-3 p-4 sm:p-5 text-left transition-colors hover:bg-surface-hover/50 cursor-pointer rounded-2xl"
-      >
+    <section className="rounded-lg border border-border-subtle bg-surface transition-colors duration-150">
+      <div className="relative flex items-center justify-between gap-3 rounded-lg p-4 transition-colors hover:bg-surface-hover/50 sm:p-5">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-accent border border-border-subtle shadow-xs">
-            {icon}
-          </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-text-primary font-heading">
-                {title}
-              </h3>
+              <h2 className="flex">
+                <button
+                  type="button"
+                  onClick={onToggle}
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? id : undefined}
+                  aria-describedby={summaryBadges.length > 0 ? `${id}-summary` : undefined}
+                  className="cursor-pointer text-left text-base font-semibold text-text-primary after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
+                >
+                  {title}
+                </button>
+              </h2>
               {badge}
             </div>
 
-            {/* Selection Summary Badges in Header */}
             {summaryBadges.length > 0 && (
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
+              <div
+                id={`${id}-summary`}
+                className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-text-secondary"
+              >
                 {summaryBadges.map((item, idx) => (
                   <React.Fragment key={idx}>
-                    <span className="inline-block truncate max-w-[240px] text-text-secondary font-mono text-[11px]">
+                    <span className="inline-block truncate max-w-[240px] text-text-secondary text-xs">
                       {item}
                     </span>
                     {idx < summaryBadges.length - 1 && (
@@ -100,23 +98,22 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline text-xs font-mono text-text-muted">
-            {expanded ? "Collapse" : "Configure"}
-          </span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-border-subtle bg-surface-secondary text-text-secondary">
+        <div aria-hidden="true" className="flex items-center gap-2 shrink-0">
+          <span className="text-text-muted">
             {expanded ? (
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronUp className="h-5 w-5" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-5 w-5" />
             )}
           </span>
         </div>
-      </button>
+      </div>
 
-      {/* Expanded Controls Content */}
       {expanded && (
-        <div className="border-t border-border-subtle p-4 sm:p-5 space-y-4 animate-fade-in">
+        <div
+          id={id}
+          className="space-y-6 px-4 pb-5 sm:px-5"
+        >
           {children}
         </div>
       )}

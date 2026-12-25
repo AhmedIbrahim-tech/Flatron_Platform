@@ -1,154 +1,71 @@
 import React from "react";
-import { DocsPageHeader } from "../components/DocsPageHeader";
-import { DocsToc } from "../components/DocsToc";
-import { DocsCallout } from "../components/DocsCallout";
-import { DocsNextPrevious } from "../components/DocsNextPrevious";
-import { DOC_PAGES } from "../docs-data";
+import { Link } from "react-router-dom";
+import { DocsArticle } from "../components/DocsArticle";
+import { DocsSection } from "../components/DocsSection";
 import { CodeBlock } from "@/shared/components/ui/CodeBlock";
 
-export const QuickStartPage: React.FC = () => {
-  const meta = DOC_PAGES["quick-start"];
+const DATABASE_COMMANDS = `cd Backend
+dotnet ef migrations add InitialCreate --project Infrastructure --startup-project API --output-dir Persistence/Migrations
+dotnet ef database update --project Infrastructure --startup-project API
+cd ..`;
 
-  return (
-    <div className="flex items-start gap-8 w-full">
-      <div className="flex-1 min-w-0">
-        <DocsPageHeader
-          title={meta.title}
-          description={meta.description}
-          section={meta.section}
-        />
+export const QuickStartPage: React.FC = () => (
+  <DocsArticle slug="quick-start">
+    <DocsSection id="prerequisites" title="Before you start">
+      <p>Install these first:</p>
+      <ul>
+        <li>Node.js 20 or later</li>
+        <li>.NET SDK 10, for projects with a backend</li>
+        <li>
+          The EF Core tools, to create the database: <code>dotnet tool install --global dotnet-ef</code>
+        </li>
+        <li>SQL Server, for example LocalDB. SQLite projects need no server.</li>
+      </ul>
+    </DocsSection>
 
-        {/* Section 1: Prerequisites */}
-        <section id="prerequisites" className="space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary">
-            Prerequisites
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Ensure your local machine has the following tools installed before getting started:
-          </p>
-          <ul className="list-disc pl-5 text-xs sm:text-sm text-text-secondary space-y-1.5 font-sans">
-            <li><strong>Node.js</strong> &ge; 20.x</li>
-            <li><strong>.NET SDK</strong> &ge; 10.0 <em>(for backend Clean Architecture compilation)</em></li>
-            <li><strong>Git</strong></li>
-          </ul>
-        </section>
+    <DocsSection id="step-1-scaffold" title="1. Create the project">
+      <p>
+        You do not need to install Flatron. <code>npx</code> downloads it and starts the questions:
+      </p>
+      <CodeBlock code="npx flatron nexus-app" language="bash" filename="Terminal" />
+      <p>
+        To skip the questions, accept the defaults: .NET 10 with CQRS, EF Core, SQL Server and JWT, plus Next.js with Redux Toolkit, Tailwind CSS and shadcn/ui.
+      </p>
+      <CodeBlock code="npx flatron nexus-app --yes" language="bash" filename="Terminal" />
+    </DocsSection>
 
-        {/* Section 2: Step 1 Scaffold */}
-        <section id="step-1-scaffold" className="mt-10 space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">1</span>
-            <span>Scaffold a Solution</span>
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Run the Flatron CLI directly using <code className="font-mono text-xs text-accent">npx</code> without prior installation:
-          </p>
-          <CodeBlock
-            code="npx flatron nexus-app"
-            language="bash"
-            filename="Interactive Wizard"
-          />
-          <p className="text-xs text-text-muted">
-            Or scaffold immediately with recommended production defaults:
-          </p>
-          <CodeBlock
-            code="npx flatron nexus-app --yes"
-            language="bash"
-            filename="Non-Interactive Defaults"
-          />
-        </section>
+    <DocsSection id="step-2-enter-workspace" title="2. Open the folder">
+      <CodeBlock code="cd nexus-app" language="bash" filename="Terminal" />
+    </DocsSection>
 
-        {/* Section 3: Step 2 Enter Workspace */}
-        <section id="step-2-enter-workspace" className="mt-10 space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-info/10 text-info font-mono text-xs font-bold">2</span>
-            <span>Enter the Project Directory</span>
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Navigate into the generated application workspace:
-          </p>
-          <CodeBlock
-            code="cd nexus-app"
-            language="bash"
-          />
-        </section>
+    <DocsSection id="step-3-run-app" title="3. Create the database and run">
+      <p>The API adds its roles when it starts, so the tables must exist first:</p>
+      <CodeBlock code={DATABASE_COMMANDS} language="bash" filename="Terminal" />
+      <p>Then start the API and the client in two terminals:</p>
+      <CodeBlock code="dotnet run --project Backend/API" language="bash" filename="First terminal" />
+      <CodeBlock code={"cd Frontend\nnpm run dev"} language="bash" filename="Second terminal" />
+      <p>
+        The client runs on port 3000 with Next.js, 5173 with Vite and 4200 with Angular. In Development the API serves Swagger UI at <code>http://localhost:5000/swagger</code> and a health check at <code>http://localhost:5000/health</code>.
+      </p>
+    </DocsSection>
 
-        {/* Section 4: Step 3 Run */}
-        <section id="step-3-run-app" className="mt-10 space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success/10 text-success font-mono text-xs font-bold">3</span>
-            <span>Run Backend &amp; Frontend</span>
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Launch the ASP.NET Core API backend and the React or Angular frontend client:
-          </p>
+    <DocsSection id="step-4-create-feature" title="4. Add a feature">
+      <p>
+        In the root folder of the project, generate an entity with its handlers, endpoints and pages. The CLI asks for the fields and rules:
+      </p>
+      <CodeBlock code="npx flatron create feature Product" language="bash" filename="Terminal" />
+      <p>
+        A new entity changes the database. Add <code>--migration</code>, or create the migration yourself afterwards.
+      </p>
+    </DocsSection>
 
-          <div className="space-y-3">
-            <div>
-              <span className="text-xs font-semibold text-text-primary font-heading">Backend API:</span>
-              <CodeBlock
-                code="dotnet run --project Backend/src/nexus-app.API"
-                language="bash"
-                filename="Backend Terminal"
-              />
-            </div>
-
-            <div>
-              <span className="text-xs font-semibold text-text-primary font-heading">Frontend SPA:</span>
-              <CodeBlock
-                code="cd Frontend && npm run dev"
-                language="bash"
-                filename="Frontend Terminal"
-              />
-            </div>
-          </div>
-
-          <DocsCallout type="tip" title="Swagger & Open API">
-            By default, Swagger UI is enabled on the backend at <code className="font-mono text-xs text-accent">https://localhost:5001/swagger</code> (or configured local port).
-          </DocsCallout>
-        </section>
-
-        {/* Section 5: Step 4 Create Feature */}
-        <section id="step-4-create-feature" className="mt-10 space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/10 text-accent font-mono text-xs font-bold">4</span>
-            <span>Create a Business Domain Feature</span>
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Inside your project root, generate a complete domain entity feature with CQRS commands, MediatR handlers, and data tables:
-          </p>
-          <CodeBlock
-            code="flatron create feature Product"
-            language="bash"
-            filename="Terminal"
-          />
-          <p className="text-xs text-text-muted">
-            The interactive prompt will guide you through adding fields, validation rules, relationships, and UI dialogs.
-          </p>
-        </section>
-
-        {/* Section 6: Step 5 Install Module */}
-        <section id="step-5-install-module" className="mt-10 space-y-3">
-          <h2 className="font-heading text-xl font-bold text-text-primary flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-warning/10 text-warning font-mono text-xs font-bold">5</span>
-            <span>Install an Application Module</span>
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            Add cross-cutting enterprise capabilities like Authentication or Audit Trail in one command:
-          </p>
-          <CodeBlock
-            code="flatron create module auth"
-            language="bash"
-            filename="Terminal"
-          />
-          <DocsCallout type="note" title="Next Steps">
-            Explore how the <a href="/docs/stack-builder" className="text-accent underline font-semibold">Stack Builder</a>, <a href="/docs/feature-builder" className="text-accent underline font-semibold">Feature Builder</a>, and <a href="/docs/modules" className="text-accent underline font-semibold">Modules</a> integrate across the development lifecycle.
-          </DocsCallout>
-        </section>
-
-        <DocsNextPrevious previous={meta.previous} next={meta.next} />
-      </div>
-
-      <DocsToc items={meta.toc} />
-    </div>
-  );
-};
+    <DocsSection id="step-5-install-module" title="5. Install a module">
+      <p>The default stack already has sign-in. This adds the audit trail:</p>
+      <CodeBlock code="npx flatron create module audit" language="bash" filename="Terminal" />
+      <p>
+        Next, read about the options of the <Link to="/docs/stack-builder">Stack Builder</Link>, the fields of the{" "}
+        <Link to="/docs/feature-builder">Feature Builder</Link>, or the other <Link to="/docs/modules">Modules</Link>.
+      </p>
+    </DocsSection>
+  </DocsArticle>
+);

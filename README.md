@@ -1,82 +1,77 @@
-# Flatron — Build your application stack.
+# Flatron Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/AhmedIbrahim-tech/flatron/blob/main/LICENSE)
 [![npm](https://img.shields.io/npm/v/flatron.svg)](https://www.npmjs.com/package/flatron)
 [![.NET Version](https://img.shields.io/badge/.NET-10-purple.svg)](https://dotnet.microsoft.com/)
-[![React Version](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178c6.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.0-646cff.svg)](https://vitejs.dev/)
 
-Flatron is the CLI and visual builder for scaffolding production-ready **Full Stack**, **Backend-Only**, or **Frontend-Only** applications built on Clean Architecture principles without runtime lock-in.
+The website of [Flatron](https://github.com/AhmedIbrahim-tech/flatron): visual builders and documentation for the `flatron` CLI, which generates **Full Stack**, **Backend-Only** and **Frontend-Only** applications on Clean Architecture.
 
----
+The builders run entirely in the browser. They produce commands for the CLI and previews of what those commands generate.
 
-## Quick Start & Installation
-
-### 1. Run with npx (Recommended)
-
-Scaffold a new project directly without installing globally:
-
-```bash
-npx flatron MyApp
-```
-
-### 2. Install CLI Globally
-
-```bash
-npm install -g flatron
-flatron MyApp
-```
-
-### 3. Declarative Flags Example
-
-```bash
-# .NET 10 + Clean Architecture + React + Tailwind
-npx flatron MyApp --type fullstack --dotnet 10 --orm efcore --db postgresql
-```
+| Page | What it does |
+| :--- | :--- |
+| `/builder` | Choose a stack, preview the project tree and manifest, copy the `flatron` command |
+| `/features` | Design an entity and copy the `flatron create feature` command |
+| `/modules` | See which application modules fit the chosen stack |
+| `/docs` | Documentation |
 
 ---
 
-## Visual Builder
+## Using the CLI
 
-Configure your stack interactively in the browser and inspect the generated directory tree, `.fullstack-app.json` manifest, and CLI commands in real time.
+```bash
+# Interactive
+npx flatron my-app
 
----
+# Non-interactive
+npx flatron my-app --type fullstack --orm efcore --db postgresql --frontend react --frontend-tooling vite --state zustand --yes
+```
 
-## Technical Stack & Compatibility
+Options you leave out take the CLI's defaults. The builder's starting preset differs in a few places, so it always writes its choices into the command.
 
-| Layer | Supported Technologies & Choices | Default Choice |
+| Option | Choices | CLI default |
 | :--- | :--- | :--- |
-| **Backend Runtime** | .NET 10, .NET 9, .NET 8 | **.NET 10** |
-| **Backend Pattern** | Clean Architecture (CQRS + MediatR) | **CQRS + MediatR** |
-| **Data Access & ORM** | EF Core, Dapper | **EF Core** |
-| **Database** | PostgreSQL, SQL Server, SQLite | **PostgreSQL** |
-| **Authentication** | ASP.NET Core Identity + JWT Bearer Tokens | **Identity + JWT** |
-| **Frontend Framework** | React 19, Angular CLI | **React 19** |
-| **Frontend Tooling** | Vite, Next.js, Angular CLI | **Vite** |
-| **State Management** | Zustand, Redux Toolkit, NgRx, None | **Zustand** |
-| **UI Component System** | shadcn/ui, Material UI, Angular Material | **shadcn/ui** |
-| **Styling** | Tailwind CSS, Bootstrap | **Tailwind CSS** |
+| Backend type | Controllers, Minimal API, MVC, Razor Pages (the last two are backend-only) | Controllers |
+| Architecture | CQRS + MediatR, Application Services | CQRS + MediatR |
+| Data access | EF Core, Dapper, EF Core + Dapper | EF Core |
+| Database | SQL Server, PostgreSQL, SQLite | SQL Server |
+| Authentication | Identity + JWT, Identity + Cookies, None | Identity + JWT |
+| Frontend | React (Next.js or Vite), Angular | React with Next.js |
+| Language | TypeScript, JavaScript (React only) | TypeScript |
+| State | Redux Toolkit, Zustand, NgRx (Angular), None | Redux Toolkit |
+| Components | shadcn/ui, Material UI, Ant Design, None (Angular: None) | shadcn/ui |
+| Styling | Tailwind CSS, Bootstrap | Tailwind CSS |
 
 ---
 
-## Local Development
+## Development
 
-To run the Flatron web builder locally:
+Requires Node.js 22.22.2 or later, or 24.15 or later.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start local development server
-npm run dev
-
-# Run unit test suite
+npm ci
+npm run dev      # development server
+npm run lint
 npm test
-
-# Build production bundle
-npm run build
+npm run build    # type-check and build into dist/
 ```
+
+### Keeping up with the CLI
+
+The builders must only offer what the CLI accepts, and their previews must match what it generates. Two sets of recorded CLI output enforce that:
+
+| Command | Updates | Records |
+| :--- | :--- | :--- |
+| `npm run contract:sync` | `src/contract/cli-contract.json` | Options, modules, field types and manifest values |
+| `npm run fixtures:capture` | `tests/fixtures/generated/` | Manifests and file lists of generated projects (needs the .NET SDK and network access) |
+
+Both read the CLI from `../flatron`, or from `FLATRON_CLI_PATH`. `npm run fixtures:capture -- <stack id>` records only the given stacks, and `FLATRON_FIXTURE_DIR` keeps the generated projects in that folder. Run them after changing the CLI, then run the tests.
+
+Tests in `tests/cli/` also call the CLI directly. Without a checkout they are skipped with a message; when `CI` or `REQUIRE_FLATRON_CLI` is set they fail instead.
+
+### Deployment
+
+`vercel.json` holds the SPA rewrite, cache rules and security headers. The Content Security Policy allows no inline scripts, so the theme script lives in `public/theme-init.js`.
 
 ---
 

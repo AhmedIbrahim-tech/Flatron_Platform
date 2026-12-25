@@ -58,7 +58,7 @@ export interface MediaFieldConfig {
   mediaKind: MediaKind;
   cardinality: "single" | "multiple";
   required: boolean;
-  maxSize?: number; // bytes
+  maxSize?: number;
   maxFiles?: number;
 }
 
@@ -80,8 +80,6 @@ export type FeatureSurface = "dashboard" | "public" | "both";
 export type FeatureCrudType = "crud" | "readonly";
 
 export interface FeatureOperations {
-  list: boolean;
-  getById: boolean;
   create: boolean;
   update: boolean;
   delete: boolean;
@@ -93,8 +91,8 @@ export interface FeatureOperations {
 export interface FeatureLabels {
   enSingular?: string;
   enPlural?: string;
-  arSingular?: string | null;
-  arPlural?: string | null;
+  arSingular?: string;
+  arPlural?: string;
 }
 
 export interface FeatureDefinition {
@@ -106,7 +104,8 @@ export interface FeatureDefinition {
   operations?: Partial<FeatureOperations>;
   labels?: FeatureLabels;
   permissions: boolean;
-  localize: boolean;
+  migration?: boolean;
+  dryRun?: boolean;
   fields: FeatureField[];
 }
 

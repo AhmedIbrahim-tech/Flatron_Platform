@@ -1,5 +1,4 @@
 import type { StackConfiguration } from "./types";
-import { DEFAULT_DOTNET_VERSION } from "./dotnet-versions";
 
 export interface PresetDefinition {
   id: string;
@@ -25,7 +24,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
@@ -35,8 +34,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         logging: "Serilog",
         signalR: false,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: true,
       },
       frontend: {
         framework: "React",
@@ -46,7 +43,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         state: "Zustand",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "None",
         includeI18n: true,
         includeSonner: true,
       },
@@ -57,7 +54,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
     name: "Next.js",
     secondary: "Full Stack",
     fullName: "Full Stack (Next.js)",
-    description: "Next.js + .NET 10 with SQL Server, Redux Toolkit & shadcn/ui",
+    description: "Next.js + .NET 10 with SQL Server, Redux Toolkit & Tailwind CSS",
     badge: "Full Stack",
     config: {
       projectName: "my-flatron-next",
@@ -65,7 +62,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
@@ -75,8 +72,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         logging: "Serilog",
         signalR: false,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: true,
       },
       frontend: {
         framework: "React",
@@ -86,7 +81,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         state: "Redux Toolkit",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "None",
         includeI18n: true,
         includeSonner: true,
       },
@@ -105,7 +100,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "Application Services",
         orm: "EF Core",
@@ -115,8 +110,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         logging: "Serilog",
         signalR: false,
         hangfire: false,
-        includeDocker: true,
-        includeSwagger: true,
       },
       frontend: {
         framework: "Angular",
@@ -126,7 +119,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         state: "NgRx",
         httpClient: "Angular Http",
         forms: "Angular Reactive Forms",
-        ui: "Angular Material",
+        ui: "None",
         includeI18n: true,
         includeSonner: false,
       },
@@ -145,7 +138,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core + Dapper",
@@ -155,8 +148,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         logging: "Serilog",
         signalR: false,
         hangfire: true,
-        includeDocker: true,
-        includeSwagger: true,
       },
       frontend: {
         framework: "React",
@@ -166,7 +157,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         state: "Zustand",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "None",
         includeI18n: true,
         includeSonner: false,
       },
@@ -177,7 +168,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
     name: "Frontend SPA",
     secondary: "Frontend Only",
     fullName: "Frontend Only (SPA)",
-    description: "React + Vite + TypeScript + Zustand + Tailwind CSS + shadcn/ui",
+    description: "React + Vite + TypeScript + Zustand + Tailwind CSS",
     badge: "Frontend",
     config: {
       projectName: "my-flatron-web",
@@ -185,7 +176,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
       packageManager: "npm",
       backend: {
         framework: "dotnet",
-        dotnetVersion: DEFAULT_DOTNET_VERSION,
+        dotnetVersion: "10",
         presentation: "Controllers",
         architecture: "CQRS + MediatR",
         orm: "EF Core",
@@ -195,8 +186,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         logging: "Serilog",
         signalR: false,
         hangfire: false,
-        includeDocker: false,
-        includeSwagger: false,
       },
       frontend: {
         framework: "React",
@@ -206,7 +195,7 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
         state: "Zustand",
         httpClient: "Axios",
         forms: "React Hook Form + Zod",
-        ui: "shadcn/ui",
+        ui: "None",
         includeI18n: true,
         includeSonner: true,
       },
@@ -214,9 +203,6 @@ export const STACK_PRESETS: Record<string, PresetDefinition> = {
   },
 };
 
-/**
- * Returns a deep clone of the configuration for a given preset
- */
 export function getPresetConfig(presetId: string): StackConfiguration | null {
   const preset = STACK_PRESETS[presetId];
   if (!preset) return null;

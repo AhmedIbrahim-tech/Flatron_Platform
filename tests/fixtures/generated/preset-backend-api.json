@@ -1,0 +1,171 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "backend",
+  "--backend-type",
+  "controllers",
+  "--architecture",
+  "cqrs",
+  "--mapping",
+  "manual",
+  "--orm",
+  "hybrid",
+  "--db",
+  "sqlserver",
+  "--auth",
+  "jwt",
+  "--hangfire",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": ".",
+   "frontend": null
+  },
+  "backend": {
+   "enabled": true,
+   "dotnet": "10",
+   "targetFramework": "net10.0",
+   "presentation": "controllers",
+   "architecture": "cqrs-mediatr",
+   "orm": "efcore-dapper",
+   "database": "sqlserver",
+   "mapping": "manual",
+   "authentication": "identity-jwt",
+   "realtime": "none",
+   "logging": "serilog",
+   "backgroundJobs": "hangfire"
+  },
+  "frontend": {
+   "enabled": false,
+   "library": null,
+   "framework": null,
+   "language": null,
+   "styling": null,
+   "state": null,
+   "httpClient": null,
+   "forms": null,
+   "componentSystem": null,
+   "localization": false,
+   "realtime": null
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": true,
+    "version": "4.0.0"
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  "API/API.csproj",
+  "API/API.http",
+  "API/Attributes/HasPermissionAttribute.cs",
+  "API/Authentication/Options/RefreshTokenCookieOptions.cs",
+  "API/Authentication/Services/AuthCookieService.cs",
+  "API/Authentication/Services/RefreshTokenCookieManager.cs",
+  "API/Authorization/PermissionAuthorizationHandler.cs",
+  "API/Authorization/PermissionPolicyProvider.cs",
+  "API/Authorization/PermissionRequirement.cs",
+  "API/Contracts/Router.cs",
+  "API/Controllers/ApiControllerBase.cs",
+  "API/Controllers/AuthController.cs",
+  "API/DependencyInjection/ApiServiceExtensions.cs",
+  "API/Filters/HangfireDashboardAuthorizationFilter.cs",
+  "API/GlobalUsings.cs",
+  "API/Middleware/GlobalExceptionHandler.cs",
+  "API/Middleware/TrustedOriginMiddleware.cs",
+  "API/Program.cs",
+  "API/Properties/launchSettings.json",
+  "API/Services/CurrentUserService.cs",
+  "API/appsettings.Development.json",
+  "API/appsettings.json",
+  "Application/Abstractions/Authentication/AuthTokens.cs",
+  "Application/Abstractions/Authentication/IAuthCookieService.cs",
+  "Application/Abstractions/Email/IEmailSender.cs",
+  "Application/Abstractions/Identity/ICurrentUser.cs",
+  "Application/Abstractions/Identity/IIdentityService.cs",
+  "Application/Abstractions/Persistence/IApplicationDbContext.cs",
+  "Application/Abstractions/Persistence/IDbConnectionFactory.cs",
+  "Application/Application.csproj",
+  "Application/Behaviors/LoggingBehavior.cs",
+  "Application/Behaviors/ValidationBehavior.cs",
+  "Application/Common/Authorization/AppPermissions.cs",
+  "Application/Common/Authorization/AppRoles.cs",
+  "Application/Common/Exceptions/ApplicationValidationException.cs",
+  "Application/Common/Models/PaginationRequest.cs",
+  "Application/Common/Models/PaginationResult.cs",
+  "Application/Common/Models/SearchRequest.cs",
+  "Application/Common/Results/Error.cs",
+  "Application/Common/Results/ErrorType.cs",
+  "Application/Common/Results/Result.cs",
+  "Application/Common/Results/ResultOfT.cs",
+  "Application/DependencyInjection/ApplicationServiceExtensions.cs",
+  "Application/Features/.gitkeep",
+  "Application/Features/Authentication/Commands/Login",
+  "Application/Features/Authentication/Commands/Logout",
+  "Application/Features/Authentication/Commands/RefreshToken",
+  "Application/Features/Authentication/Commands/Register",
+  "Application/Features/Authentication/DTOs/AuthResponseDto.cs",
+  "Application/Features/Authentication/DTOs/UserInfoDto.cs",
+  "Application/Features/Authentication/Queries/GetMe",
+  "Application/GlobalUsings.cs",
+  "Domain/Common/BaseEntity.cs",
+  "Domain/Domain.csproj",
+  "Domain/Entities/.gitkeep",
+  "Domain/Exceptions/DomainException.cs",
+  "Domain/GlobalUsings.cs",
+  "Infrastructure/Authentication/Options/JwtOptions.cs",
+  "Infrastructure/Authentication/Services/IJwtTokenService.cs",
+  "Infrastructure/Authentication/Services/IRefreshTokenService.cs",
+  "Infrastructure/Authentication/Services/JwtTokenService.cs",
+  "Infrastructure/Authentication/Services/RefreshTokenService.cs",
+  "Infrastructure/DependencyInjection/AuthApplicationBuilderExtensions.cs",
+  "Infrastructure/DependencyInjection/AuthenticationServiceExtensions.cs",
+  "Infrastructure/DependencyInjection/InfrastructureServiceExtensions.cs",
+  "Infrastructure/Email/Services/DevelopmentEmailSender.cs",
+  "Infrastructure/GlobalUsings.cs",
+  "Infrastructure/Identity/Entities/ApplicationRole.cs",
+  "Infrastructure/Identity/Entities/ApplicationUser.cs",
+  "Infrastructure/Identity/Services/IdentityService.cs",
+  "Infrastructure/Infrastructure.csproj",
+  "Infrastructure/Persistence/ApplicationDbContext.cs",
+  "Infrastructure/Persistence/Configurations/.gitkeep",
+  "Infrastructure/Persistence/Configurations/RefreshTokenConfiguration.cs",
+  "Infrastructure/Persistence/DbConnectionFactory.cs",
+  "Infrastructure/Persistence/Entities/RefreshToken.cs",
+  "Infrastructure/Seeders/DatabaseSeeder.cs",
+  "Infrastructure/Seeders/Identity/AdminUserSeeder.cs",
+  "Infrastructure/Seeders/Identity/PermissionSeeder.cs",
+  "Infrastructure/Seeders/Identity/RoleSeeder.cs",
+  "NexusApp.slnx",
+  "README.md"
+ ]
+}

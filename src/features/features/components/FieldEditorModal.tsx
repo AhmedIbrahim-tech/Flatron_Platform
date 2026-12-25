@@ -22,6 +22,10 @@ import type {
   MediaFieldConfig,
   RichTextFieldConfig,
 } from "../types";
+import { Modal } from "@/shared/components/ui/Modal";
+import { mbToBytes, validateFeatureField } from "../command-builder";
+
+const VALID_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9]*$/;
 
 const SCALAR_TYPES: ScalarFieldType[] = [
   "string",
@@ -35,6 +39,14 @@ const SCALAR_TYPES: ScalarFieldType[] = [
   "DateTimeOffset",
 ];
 
+const FIELD_KINDS: { kind: FieldKind; label: string; icon: React.ReactNode }[] = [
+  { kind: "scalar", label: "Scalar", icon: <Type className="h-3.5 w-3.5" /> },
+  { kind: "enum", label: "Enum", icon: <ListOrdered className="h-3.5 w-3.5" /> },
+  { kind: "relationship", label: "Relation", icon: <Link2 className="h-3.5 w-3.5" /> },
+  { kind: "media", label: "Media", icon: <FileImage className="h-3.5 w-3.5" /> },
+  { kind: "richText", label: "Rich Text", icon: <AlignLeft className="h-3.5 w-3.5" /> },
+];
+
 const RELATIONSHIP_TYPES: { value: RelationshipType; label: string; desc: string }[] = [
   { value: "many-to-one", label: "Many to One", desc: "e.g. Product belongs to Category" },
   { value: "one-to-many", label: "One to Many", desc: "e.g. Category has many Products" },
@@ -46,12 +58,16 @@ const DELETE_BEHAVIORS: DeleteBehavior[] = ["restrict", "cascade", "set-null", "
 
 interface FieldEditorModalProps {
   initialField?: FeatureField;
+  existingFields?: FeatureField[];
+  editingIndex?: number | null;
   onSave: (field: FeatureField) => void;
   onClose: () => void;
 }
 
 export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   initialField,
+  existingFields,
+  editingIndex,
   onSave,
   onClose,
 }) => {
@@ -59,7 +75,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   const [name, setName] = useState(initialField?.name || "");
   const [required, setRequired] = useState(initialField?.required ?? true);
 
-  // Scalar states
   const [scalarType, setScalarType] = useState<ScalarFieldType>(
     initialField?.kind === "scalar" ? initialField.type : "string",
   );
@@ -94,7 +109,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
       : "2",
   );
 
-  // Enum states
   const [enumName, setEnumName] = useState(
     initialField?.kind === "enum" ? initialField.enumName : "",
   );
@@ -103,7 +117,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
   );
   const [newValueInput, setNewValueInput] = useState("");
 
-  // Relationship states
   const [targetEntity, setTargetEntity] = useState(
     initialField?.kind === "relationship" ? initialField.target : "",
   );
@@ -119,7 +132,6 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
       : "restrict",
   );
 
-  // Media states
   const [mediaKind, setMediaKind] = useState<MediaKind>(
     initialField?.kind === "media" ? initialField.mediaKind : "image",
   );
@@ -139,10 +151,26 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
   const [error, setError] = useState<string | null>(null);
 
+  const isNameInvalid =
+    error !== null &&
+    !validateFeatureField(
+      { kind: "richText", name: name.trim(), required: false },
+      existingFields,
+      editingIndex,
+    ).isValid;
+
+  const isCollectionField =
+    (kind === "relationship" && (relType === "many-to-many" || relType === "one-to-many")) ||
+    (kind === "media" && cardinality === "multiple");
+
   const handleAddEnumValue = () => {
     const val = newValueInput.trim();
     if (!val) return;
-    if (enumValues.includes(val)) {
+    if (!VALID_IDENTIFIER.test(val)) {
+      setError(`Enum value "${val}" must be a valid C# identifier.`);
+      return;
+    }
+    if (enumValues.some((existing) => existing.toLowerCase() === val.toLowerCase())) {
       setError(`Enum value "${val}" already exists.`);
       return;
     }
@@ -157,183 +185,252 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const cleanName = name.trim();
-    if (!cleanName) {
-      setError("Field name is required.");
-      return;
-    }
-    if (!/^[A-Za-z_][A-Za-z0-9]*$/.test(cleanName)) {
-      setError("Field name must be a valid C# identifier (e.g. ProductName, IsActive).");
-      return;
-    }
+    const effectiveRequired = isCollectionField ? false : required;
+
+    let candidate: FeatureField;
 
     if (kind === "scalar") {
-      const field: ScalarFieldConfig = {
+      let parsedMinLength: number | undefined;
+      let parsedMaxLength: number | undefined;
+      let parsedMinimum: number | undefined;
+      let parsedMaximum: number | undefined;
+      let parsedPrecision: number | undefined;
+      let parsedScale: number | undefined;
+
+      if (scalarType === "string") {
+        if (minLength.trim() !== "") {
+          if (!/^-?\d+$/.test(minLength.trim())) {
+            setError("Min length must be an integer.");
+            return;
+          }
+          parsedMinLength = Number.parseInt(minLength.trim(), 10);
+        }
+        if (maxLength.trim() !== "") {
+          if (!/^-?\d+$/.test(maxLength.trim())) {
+            setError("Max length must be an integer.");
+            return;
+          }
+          parsedMaxLength = Number.parseInt(maxLength.trim(), 10);
+        }
+      }
+
+      if (
+        scalarType === "decimal" ||
+        scalarType === "int" ||
+        scalarType === "long" ||
+        scalarType === "double"
+      ) {
+        if (numericMin.trim() !== "") {
+          parsedMinimum = Number(numericMin.trim());
+          if (!Number.isFinite(parsedMinimum)) {
+            setError("Minimum value must be a valid number.");
+            return;
+          }
+        }
+        if (numericMax.trim() !== "") {
+          parsedMaximum = Number(numericMax.trim());
+          if (!Number.isFinite(parsedMaximum)) {
+            setError("Maximum value must be a valid number.");
+            return;
+          }
+        }
+      }
+
+      if (scalarType === "decimal") {
+        if (precision.trim() !== "") {
+          if (!/^-?\d+$/.test(precision.trim())) {
+            setError("Precision must be an integer.");
+            return;
+          }
+          parsedPrecision = Number.parseInt(precision.trim(), 10);
+        }
+        if (scale.trim() !== "") {
+          if (!/^-?\d+$/.test(scale.trim())) {
+            setError("Scale must be an integer.");
+            return;
+          }
+          parsedScale = Number.parseInt(scale.trim(), 10);
+        }
+      }
+
+      candidate = {
         kind: "scalar",
         name: cleanName,
         type: scalarType,
-        required,
-        ...(minLength ? { minLength: parseInt(minLength, 10) } : {}),
-        ...(maxLength ? { maxLength: parseInt(maxLength, 10) } : {}),
-        ...(numericMin ? { minimum: parseFloat(numericMin) } : {}),
-        ...(numericMax ? { maximum: parseFloat(numericMax) } : {}),
-        ...(scalarType === "decimal" && precision ? { precision: parseInt(precision, 10) } : {}),
-        ...(scalarType === "decimal" && scale ? { scale: parseInt(scale, 10) } : {}),
-      };
-      onSave(field);
+        required: effectiveRequired,
+        ...(parsedMinLength !== undefined ? { minLength: parsedMinLength } : {}),
+        ...(parsedMaxLength !== undefined ? { maxLength: parsedMaxLength } : {}),
+        ...(parsedMinimum !== undefined ? { minimum: parsedMinimum } : {}),
+        ...(parsedMaximum !== undefined ? { maximum: parsedMaximum } : {}),
+        ...(parsedPrecision !== undefined ? { precision: parsedPrecision } : {}),
+        ...(parsedScale !== undefined ? { scale: parsedScale } : {}),
+      } satisfies ScalarFieldConfig;
     } else if (kind === "enum") {
       const eName = enumName.trim() || `${cleanName}Status`;
-      if (enumValues.length === 0) {
-        setError("Enum must have at least one value.");
-        return;
-      }
-      const field: EnumFieldConfig = {
+      candidate = {
         kind: "enum",
         name: cleanName,
         enumName: eName,
         values: enumValues,
-        required,
-      };
-      onSave(field);
+        required: effectiveRequired,
+      } satisfies EnumFieldConfig;
     } else if (kind === "relationship") {
-      const target = targetEntity.trim();
-      if (!target) {
-        setError("Target entity name is required (e.g. Category, Customer).");
-        return;
-      }
-      const field: RelationshipFieldConfig = {
+      candidate = {
         kind: "relationship",
         name: cleanName,
-        target,
+        target: targetEntity.trim(),
         relationshipType: relType,
-        required,
+        required: effectiveRequired,
         display: displayField.trim() || "Name",
         deleteBehavior,
-      };
-      onSave(field);
+      } satisfies RelationshipFieldConfig;
     } else if (kind === "media") {
-      const bytes = (parseFloat(maxSizeMb) || 5) * 1048576;
-      const field: MediaFieldConfig = {
+      const trimmedMb = maxSizeMb.trim();
+      let bytes: number | undefined;
+      if (trimmedMb !== "") {
+        const parsedMb = Number(trimmedMb);
+        if (!Number.isFinite(parsedMb) || parsedMb <= 0) {
+          setError("Max size (MB) must be a positive number.");
+          return;
+        }
+        bytes = mbToBytes(parsedMb);
+      }
+
+      let parsedMaxFiles: number | undefined;
+      if (cardinality === "multiple" && maxFiles.trim() !== "") {
+        if (!/^-?\d+$/.test(maxFiles.trim())) {
+          setError("Max files count must be a positive integer.");
+          return;
+        }
+        parsedMaxFiles = Number.parseInt(maxFiles.trim(), 10);
+      }
+
+      candidate = {
         kind: "media",
         name: cleanName,
         mediaKind,
         cardinality,
-        required,
-        maxSize: bytes,
-        ...(cardinality === "multiple" && maxFiles ? { maxFiles: parseInt(maxFiles, 10) } : {}),
-      };
-      onSave(field);
-    } else if (kind === "richText") {
-      const field: RichTextFieldConfig = {
+        required: effectiveRequired,
+        ...(bytes !== undefined ? { maxSize: bytes } : {}),
+        ...(parsedMaxFiles !== undefined ? { maxFiles: parsedMaxFiles } : {}),
+      } satisfies MediaFieldConfig;
+    } else {
+      candidate = {
         kind: "richText",
         name: cleanName,
-        required,
-      };
-      onSave(field);
+        required: effectiveRequired,
+      } satisfies RichTextFieldConfig;
     }
+
+    const result = validateFeatureField(candidate, existingFields, editingIndex);
+    if (!result.isValid) {
+      setError(result.errors[0] ?? "Field configuration is invalid.");
+      return;
+    }
+
+    onSave(candidate);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border-subtle bg-surface p-6 shadow-modal max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border-subtle pb-3.5">
-          <div>
-            <h2 className="font-heading text-base font-bold text-text-primary">
-              {initialField ? "Edit Field Definition" : "Add Feature Field"}
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Configure attribute data types, rules, and relationships.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-all cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      title={initialField ? "Edit field" : "Add a field"}
+      description="Choose the kind first; the rules depend on it."
+      onClose={onClose}
+    >
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-xs text-danger shadow-xs">
+          <div id="field-error" role="alert" className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-xs text-danger">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span className="font-sans">{error}</span>
+            <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Field Kind Switcher */}
-          <div>
-            <label className="text-xs font-semibold text-text-secondary">Field Kind</label>
-            <div className="mt-1.5 grid grid-cols-5 gap-1.5">
-              {[
-                { k: "scalar", label: "Scalar", icon: <Type className="h-3.5 w-3.5" /> },
-                { k: "enum", label: "Enum", icon: <ListOrdered className="h-3.5 w-3.5" /> },
-                { k: "relationship", label: "Relation", icon: <Link2 className="h-3.5 w-3.5" /> },
-                { k: "media", label: "Media", icon: <FileImage className="h-3.5 w-3.5" /> },
-                { k: "richText", label: "Rich Text", icon: <AlignLeft className="h-3.5 w-3.5" /> },
-              ].map((item) => (
-                <button
-                  key={item.k}
-                  type="button"
-                  onClick={() => {
-                    setKind(item.k as FieldKind);
-                    setError(null);
-                  }}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                    kind === item.k
-                      ? "border-accent/80 bg-accent-subtle text-text-primary shadow-xs ring-1 ring-accent/30"
-                      : "border-border-subtle bg-surface-secondary text-text-muted hover:text-text-primary hover:bg-surface-hover hover:border-border-hover"
+          <fieldset>
+            <legend className="text-sm font-medium text-text-primary">Kind</legend>
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+              {FIELD_KINDS.map((item) => (
+                <label
+                  key={item.kind}
+                  className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+                    kind === item.kind
+                      ? "border-accent bg-accent-subtle text-text-primary"
+                      : "border-border-subtle bg-surface-secondary text-text-muted hover:border-border-hover hover:bg-surface-hover hover:text-text-primary"
                   }`}
                 >
-                  <span className={kind === item.k ? "text-accent" : "text-text-muted"}>
+                  <input
+                    type="radio"
+                    name="field-kind"
+                    value={item.kind}
+                    checked={kind === item.kind}
+                    onChange={() => {
+                      setKind(item.kind);
+                      setError(null);
+                    }}
+                    className="sr-only"
+                  />
+                  <span className={kind === item.kind ? "text-accent" : "text-text-muted"}>
                     {item.icon}
                   </span>
-                  <span className="font-heading">{item.label}</span>
-                </button>
+                  <span>{item.label}</span>
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* Common: Name & Required */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-text-secondary">
-                Field Name (PascalCase) <span className="text-danger">*</span>
+              <label htmlFor="field-field-name" className="text-sm font-medium text-text-primary">
+                Name <span className="text-danger">*</span>
               </label>
               <input
+                id="field-field-name"
+                data-autofocus
+                spellCheck={false}
+                autoComplete="off"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Title, Price, Category"
-                className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none focus:bg-surface transition-all"
+                aria-invalid={isNameInvalid}
+                aria-describedby={isNameInvalid ? "field-error" : undefined}
+                className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:bg-surface transition-colors"
                 required
               />
             </div>
 
             <div className="flex flex-col justify-end">
-              <label className="flex items-center gap-2.5 rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-secondary cursor-pointer hover:border-border-hover hover:bg-surface-hover transition-all">
+              <label
+                className={`flex items-center gap-2.5 rounded-lg border border-border-subtle bg-surface-secondary px-3.5 py-2 text-xs text-text-secondary transition-colors ${
+                  isCollectionField
+                    ? "opacity-60 cursor-not-allowed"
+                    : "cursor-pointer hover:border-border-hover hover:bg-surface-hover"
+                }`}
+              >
                 <input
                   type="checkbox"
-                  checked={required}
+                  checked={isCollectionField ? false : required}
+                  disabled={isCollectionField}
                   onChange={(e) => setRequired(e.target.checked)}
-                  className="h-4 w-4 rounded border-border-main text-accent focus:ring-accent/30 accent-accent"
+                  className="h-4 w-4 rounded border-border-main text-accent focus:ring-accent/30 accent-accent disabled:cursor-not-allowed"
                 />
-                <span className="font-semibold text-text-primary font-heading">Required (Non-nullable)</span>
+                <span className="font-semibold text-text-primary">
+                  {isCollectionField ? "Optional, it is a list" : "Required"}
+                </span>
               </label>
             </div>
           </div>
 
-          {/* Contextual Options based on Kind */}
           {kind === "scalar" && (
-            <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
+            <div className="space-y-3.5 rounded-lg border border-border-subtle bg-surface-secondary/70 p-4">
               <div>
-                <label className="text-xs font-semibold text-text-secondary">Data Type</label>
+                <label htmlFor="field-data-type" className="text-sm font-medium text-text-primary">Type</label>
                 <select
+                  id="field-data-type"
                   value={scalarType}
                   onChange={(e) => setScalarType(e.target.value as ScalarFieldType)}
-                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none transition-all"
+                  className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary focus:border-accent focus:ring-2 focus:ring-accent/30 transition-colors"
                 >
                   {SCALAR_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -346,23 +443,25 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {scalarType === "string" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-text-muted">Min Length</label>
+                    <label htmlFor="field-min-length" className="text-sm font-medium text-text-primary">Minimum length</label>
                     <input
+                      id="field-min-length"
                       type="number"
                       value={minLength}
                       onChange={(e) => setMinLength(e.target.value)}
                       placeholder="0"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-3 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max Length</label>
+                    <label htmlFor="field-max-length" className="text-sm font-medium text-text-primary">Maximum length</label>
                     <input
+                      id="field-max-length"
                       type="number"
                       value={maxLength}
                       onChange={(e) => setMaxLength(e.target.value)}
                       placeholder="200"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-3 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                 </div>
@@ -371,43 +470,47 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {scalarType === "decimal" && (
                 <div className="grid grid-cols-4 gap-2.5">
                   <div>
-                    <label className="text-xs text-text-muted">Min</label>
+                    <label htmlFor="field-min" className="text-sm font-medium text-text-primary">Min</label>
                     <input
+                      id="field-min"
                       type="number"
                       value={numericMin}
                       onChange={(e) => setNumericMin(e.target.value)}
                       placeholder="0"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-2.5 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max</label>
+                    <label htmlFor="field-max" className="text-sm font-medium text-text-primary">Max</label>
                     <input
+                      id="field-max"
                       type="number"
                       value={numericMax}
                       onChange={(e) => setNumericMax(e.target.value)}
                       placeholder="10000"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-2.5 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Precision</label>
+                    <label htmlFor="field-precision" className="text-sm font-medium text-text-primary">Precision</label>
                     <input
+                      id="field-precision"
                       type="number"
                       value={precision}
                       onChange={(e) => setPrecision(e.target.value)}
                       placeholder="18"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-2.5 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Scale</label>
+                    <label htmlFor="field-scale" className="text-sm font-medium text-text-primary">Scale</label>
                     <input
+                      id="field-scale"
                       type="number"
                       value={scale}
                       onChange={(e) => setScale(e.target.value)}
                       placeholder="2"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-2.5 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                 </div>
@@ -416,23 +519,25 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
               {(scalarType === "int" || scalarType === "long" || scalarType === "double") && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-text-muted">Min Value</label>
+                    <label htmlFor="field-min-value" className="text-sm font-medium text-text-primary">Minimum</label>
                     <input
+                      id="field-min-value"
                       type="number"
                       value={numericMin}
                       onChange={(e) => setNumericMin(e.target.value)}
                       placeholder="e.g. 0"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-3 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-text-muted">Max Value</label>
+                    <label htmlFor="field-max-value" className="text-sm font-medium text-text-primary">Maximum</label>
                     <input
+                      id="field-max-value"
                       type="number"
                       value={numericMax}
                       onChange={(e) => setNumericMax(e.target.value)}
                       placeholder="e.g. 100"
-                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs text-text-primary"
+                      className="mt-1 w-full rounded-lg border border-border-hover bg-surface px-3 py-1.5 text-sm text-text-primary"
                     />
                   </div>
                 </div>
@@ -441,30 +546,32 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           )}
 
           {kind === "enum" && (
-            <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
+            <div className="space-y-3.5 rounded-lg border border-border-subtle bg-surface-secondary/70 p-4">
               <div>
-                <label className="text-xs font-semibold text-text-secondary">Enum Class Name</label>
+                <label htmlFor="field-enum-class-name" className="text-sm font-medium text-text-primary">Enum name</label>
                 <input
+                  id="field-enum-class-name"
                   type="text"
                   value={enumName}
                   onChange={(e) => setEnumName(e.target.value)}
                   placeholder={`e.g. ${name || "Product"}Status`}
-                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 font-mono text-xs text-text-primary"
+                  className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 font-mono text-sm text-text-primary"
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-text-secondary">Enum Values</label>
+              <div role="group" aria-label="Values">
+                <span className="text-sm font-medium text-text-primary">Values</span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {enumValues.map((val, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-accent-subtle border border-accent-border px-2.5 py-1 font-mono text-xs text-accent-text font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-accent-subtle border border-accent-border px-2.5 py-1 text-xs text-accent-text font-medium"
                     >
                       {val}
                       <button
                         type="button"
                         onClick={() => handleRemoveEnumValue(idx)}
+                        aria-label={`Remove ${val}`}
                         className="text-text-muted hover:text-danger transition-colors cursor-pointer"
                       >
                         <X className="h-3 w-3" />
@@ -476,6 +583,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                 <div className="mt-3 flex gap-2">
                   <input
                     type="text"
+                    aria-label="New enum value"
                     value={newValueInput}
                     onChange={(e) => setNewValueInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -485,12 +593,12 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
                       }
                     }}
                     placeholder="Add value (e.g. Pending, Completed)"
-                    className="flex-1 rounded-lg border border-border-subtle bg-surface px-3.5 py-1.5 font-mono text-xs text-text-primary"
+                    className="flex-1 rounded-lg border border-border-hover bg-surface px-3.5 py-1.5 text-sm text-text-primary"
                   />
                   <button
                     type="button"
                     onClick={handleAddEnumValue}
-                    className="flex items-center gap-1 rounded-lg bg-surface-secondary border border-border-subtle px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover transition-all cursor-pointer shadow-xs"
+                    className="flex items-center gap-1 rounded-lg bg-surface-secondary border border-border-subtle px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add</span>
@@ -501,58 +609,67 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           )}
 
           {kind === "relationship" && (
-            <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
+            <div className="space-y-3.5 rounded-lg border border-border-subtle bg-surface-secondary/70 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Target Entity</label>
+                  <label htmlFor="field-target-entity" className="text-sm font-medium text-text-primary">Target entity</label>
                   <input
+                    id="field-target-entity"
                     type="text"
                     value={targetEntity}
                     onChange={(e) => setTargetEntity(e.target.value)}
                     placeholder="e.g. Category, User"
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 font-mono text-xs text-text-primary"
+                    className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 font-mono text-sm text-text-primary"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Display Property</label>
+                  <label htmlFor="field-display-property" className="text-sm font-medium text-text-primary">Property to show</label>
                   <input
+                    id="field-display-property"
                     type="text"
                     value={displayField}
                     onChange={(e) => setDisplayField(e.target.value)}
                     placeholder="e.g. Name, Title"
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 font-mono text-xs text-text-primary"
+                    className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 font-mono text-sm text-text-primary"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-text-secondary">Relationship Type</label>
+              <fieldset>
+                <legend className="text-sm font-medium text-text-primary">Relationship</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
                   {RELATIONSHIP_TYPES.map((rt) => (
-                    <button
+                    <label
                       key={rt.value}
-                      type="button"
-                      onClick={() => setRelType(rt.value)}
-                      className={`flex flex-col rounded-xl border p-2.5 text-left text-xs transition-all cursor-pointer ${
+                      className={`flex cursor-pointer flex-col rounded-lg border p-2.5 text-left text-xs transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
                         relType === rt.value
-                          ? "border-accent/80 bg-accent-subtle text-text-primary ring-1 ring-accent/30 shadow-xs"
+                          ? "border-accent bg-accent-subtle text-text-primary"
                           : "border-border-subtle bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover"
                       }`}
                     >
-                      <span className="font-bold text-text-primary font-heading">{rt.label}</span>
-                      <span className="text-[10px] text-text-muted font-mono">{rt.desc}</span>
-                    </button>
+                      <input
+                        type="radio"
+                        name="relationship-type"
+                        value={rt.value}
+                        checked={relType === rt.value}
+                        onChange={() => setRelType(rt.value)}
+                        className="sr-only"
+                      />
+                      <span className="font-semibold text-text-primary">{rt.label}</span>
+                      <span className="text-xs text-text-muted">{rt.desc}</span>
+                    </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label className="text-xs font-semibold text-text-secondary">On Delete Behavior</label>
+                <label htmlFor="field-on-delete-behavior" className="text-sm font-medium text-text-primary">When the target is deleted</label>
                 <select
+                  id="field-on-delete-behavior"
                   value={deleteBehavior}
                   onChange={(e) => setDeleteBehavior(e.target.value as DeleteBehavior)}
-                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
+                  className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary"
                 >
                   {DELETE_BEHAVIORS.map((db) => (
                     <option key={db} value={db}>
@@ -565,52 +682,58 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           )}
 
           {kind === "media" && (
-            <div className="space-y-3.5 rounded-xl border border-border-subtle bg-surface-secondary/70 p-4">
+            <div className="space-y-3.5 rounded-lg border border-border-subtle bg-surface-secondary/70 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Media Kind</label>
+                  <label htmlFor="field-media-kind" className="text-sm font-medium text-text-primary">Kind of file</label>
                   <select
+                    id="field-media-kind"
                     value={mediaKind}
                     onChange={(e) => setMediaKind(e.target.value as MediaKind)}
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
+                    className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary"
                   >
                     <option value="image">Image (jpg, png, webp)</option>
                     <option value="file">File (pdf, docx, any)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Cardinality</label>
+                  <label htmlFor="field-cardinality" className="text-sm font-medium text-text-primary">Cardinality</label>
                   <select
+                    id="field-cardinality"
                     value={cardinality}
                     onChange={(e) => setCardinality(e.target.value as "single" | "multiple")}
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
+                    className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary"
                   >
-                    <option value="single">Single File</option>
-                    <option value="multiple">Multiple Files</option>
+                    <option value="single">One file</option>
+                    <option value="multiple">Several files</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-secondary">Max Size (MB)</label>
+                  <label htmlFor="field-max-size-mb" className="text-sm font-medium text-text-primary">Max Size (MB)</label>
                   <input
+                    id="field-max-size-mb"
                     type="number"
+                    step="any"
+                    min="0.01"
                     value={maxSizeMb}
                     onChange={(e) => setMaxSizeMb(e.target.value)}
                     placeholder="5"
-                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
+                    className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary"
                   />
                 </div>
                 {cardinality === "multiple" && (
                   <div>
-                    <label className="text-xs font-semibold text-text-secondary">Max Files Count</label>
+                    <label htmlFor="field-max-files-count" className="text-sm font-medium text-text-primary">Maximum number of files</label>
                     <input
+                      id="field-max-files-count"
                       type="number"
                       value={maxFiles}
                       onChange={(e) => setMaxFiles(e.target.value)}
                       placeholder="8"
-                      className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs text-text-primary"
+                      className="mt-1.5 w-full rounded-lg border border-border-hover bg-surface px-3.5 py-2 text-sm text-text-primary"
                     />
                   </div>
                 )}
@@ -619,32 +742,30 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
           )}
 
           {kind === "richText" && (
-            <div className="rounded-xl border border-border-subtle bg-surface-secondary/70 p-4 text-xs text-text-secondary leading-relaxed">
-              <span className="font-bold text-text-primary">Note on Rich Text:</span> Rich-text
+            <div className="rounded-lg border border-border-subtle bg-surface-secondary/70 p-4 text-xs text-text-secondary leading-relaxed">
+              <span className="font-semibold text-text-primary">Note on Rich Text:</span> Rich-text
               fields store structured JSON documents with Tiptap editor support.
-              Ensure your project has the <strong className="font-mono text-accent">rich-text</strong> module
+              Ensure your project has the <strong className="text-accent">rich-text</strong> module
               installed from the Module Explorer.
             </div>
           )}
 
-          {/* Footer buttons */}
           <div className="flex items-center justify-end gap-3 border-t border-border-subtle pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-4 py-2 text-xs font-semibold text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-all cursor-pointer"
+              className="rounded-lg px-4 py-2 text-xs font-semibold text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-accent-hover active:scale-[0.985] transition-all cursor-pointer"
+              className="rounded-lg bg-accent-solid px-5 py-2 text-xs font-semibold text-white hover:bg-accent-solid-hover transition-colors cursor-pointer"
             >
               {initialField ? "Update Field" : "Add Field"}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

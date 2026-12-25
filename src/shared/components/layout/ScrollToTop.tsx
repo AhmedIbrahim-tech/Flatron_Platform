@@ -1,31 +1,24 @@
-import { useEffect } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import { useLocation } from "react-router-dom";
 
-/**
- * Automatically scrolls window to top on route pathname change,
- * while allowing target element scrolling if a hash anchor is provided.
- */
-export function ScrollToTop() {
+export function ScrollToTop({ focusedPathRef }: { focusedPathRef: RefObject<string> }) {
   const { pathname, hash } = useLocation();
 
-  useEffect(() => {
-    if (hash) {
-      // Allow target element to render before scrolling to hash target
-      const targetId = hash.replace("#", "");
-      const element = document.getElementById(targetId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
+  useLayoutEffect(() => {
+    const heading = document.querySelector<HTMLElement>("#main h1");
+    if (focusedPathRef.current !== pathname && heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      if (document.activeElement === heading) focusedPathRef.current = pathname;
     }
 
-    // Default: Reset scroll to top immediately on route changes without animation
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "auto",
-    });
-  }, [pathname, hash]);
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [pathname, hash, focusedPathRef]);
 
   return null;
 }

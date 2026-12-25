@@ -1,60 +1,91 @@
-import React, { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+import { Modal } from "@/shared/components/ui/Modal";
+import { usePageMeta } from "@/shared/hooks/usePageMeta";
+import { DOC_PAGES } from "../docs-data";
+import { DocsSearch } from "./DocsSearch";
 import { DocsSidebar } from "./DocsSidebar";
-import { Menu, X, BookOpen } from "lucide-react";
+
+const DOCS_HOME = {
+  title: "Documentation",
+  description:
+    "Guides for creating projects, generating features and installing modules with Flatron.",
+};
 
 export const DocsLayout: React.FC = () => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const slug = useLocation().pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "");
+  const page = DOC_PAGES[slug] ?? DOCS_HOME;
+
+  usePageMeta({
+    title: `${page.title} — Flatron Docs`,
+    description: page.description,
+    path: slug ? `/docs/${slug}` : "/docs",
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        setMobileNavOpen(false);
+        setSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const openSearch = () => {
+    setMobileNavOpen(false);
+    setSearchOpen(true);
+  };
 
   return (
-    <div className="relative min-h-[calc(100vh-3.5rem-8rem)] bg-base">
-      {/* Mobile/Tablet Subheader with Docs Navigation Trigger */}
-      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2 text-xs font-semibold text-text-primary font-heading">
-          <BookOpen className="h-4 w-4 text-accent" />
-          <span>Flatron Documentation</span>
+    <div className="relative min-h-[calc(100vh-3.5rem-8rem)] bg-page">
+      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-2.5 lg:hidden">
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+          <span>Documentation</span>
         </div>
         <button
           type="button"
-          onClick={() => setMobileNavOpen((prev) => !prev)}
-          className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
-          aria-label="Toggle Documentation Navigation"
+          onClick={() => setMobileNavOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={mobileNavOpen}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-secondary px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
         >
-          {mobileNavOpen ? (
-            <>
-              <X className="h-3.5 w-3.5" />
-              <span>Close</span>
-            </>
-          ) : (
-            <>
-              <Menu className="h-3.5 w-3.5" />
-              <span>Docs Menu</span>
-            </>
-          )}
+          <Menu className="h-3.5 w-3.5" />
+          <span>Pages</span>
         </button>
       </div>
 
-      {/* Mobile Nav Drawer */}
       {mobileNavOpen && (
-        <div className="border-b border-border-subtle bg-surface p-4 shadow-lg lg:hidden animate-fade-in">
-          <DocsSidebar onItemClick={() => setMobileNavOpen(false)} />
-        </div>
+        <Modal
+          title="Documentation menu"
+          placement="top"
+          onClose={() => setMobileNavOpen(false)}
+        >
+          <DocsSidebar
+            onItemClick={() => setMobileNavOpen(false)}
+            onSearch={openSearch}
+          />
+        </Modal>
       )}
 
-      {/* Main 3-Column Layout Container */}
+      {searchOpen && <DocsSearch onClose={() => setSearchOpen(false)} />}
+
       <div className="app-container py-8 lg:py-10">
         <div className="flex items-start gap-8 lg:gap-12">
-          {/* LEFT: Desktop Sticky Sidebar */}
-          <aside className="sticky top-20 hidden lg:block w-64 shrink-0 overflow-y-auto max-h-[calc(100vh-6rem)] pr-2">
-            <DocsSidebar />
+          <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-64 shrink-0 overflow-y-auto pr-2 lg:block">
+            <DocsSidebar onSearch={openSearch} />
           </aside>
-
-          {/* CENTER: Main Documentation Article (Takes full available width) */}
-          <main className="min-w-0 flex-1 w-full">
-            <article className="w-full animate-fade-in-up">
-              <Outlet />
-            </article>
-          </main>
+          <article className="w-full min-w-0 flex-1">
+            <Outlet />
+          </article>
         </div>
       </div>
     </div>

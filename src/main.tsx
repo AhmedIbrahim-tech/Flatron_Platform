@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/app/App";
 import { Providers } from "@/app/providers";
-import "@/i18n";
+import { ErrorBoundary } from "@/shared/components/error-state/ErrorBoundary";
 import "./index.css";
 
 const rootElement = document.getElementById("root");
@@ -13,8 +13,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Providers>
-      <App />
-    </Providers>
+    <ErrorBoundary>
+      <Providers>
+        <App />
+      </Providers>
+    </ErrorBoundary>
   </StrictMode>,
 );

@@ -1,0 +1,163 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "frontend",
+  "--frontend",
+  "react",
+  "--frontend-tooling",
+  "vite",
+  "--language",
+  "javascript",
+  "--styling",
+  "bootstrap",
+  "--state",
+  "none",
+  "--http",
+  "fetch",
+  "--forms",
+  "none",
+  "--ui",
+  "none",
+  "--no-localization",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": null,
+   "frontend": "."
+  },
+  "backend": {
+   "enabled": false,
+   "dotnet": null,
+   "targetFramework": null,
+   "presentation": null,
+   "architecture": null,
+   "orm": null,
+   "database": null,
+   "mapping": null,
+   "authentication": null,
+   "realtime": null
+  },
+  "frontend": {
+   "enabled": true,
+   "library": "react",
+   "framework": "vite",
+   "language": "javascript",
+   "styling": "bootstrap",
+   "state": "none",
+   "httpClient": "fetch",
+   "forms": "none",
+   "componentSystem": "none",
+   "localization": false,
+   "realtime": "none"
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": false
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".env.example",
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  "README.md",
+  "eslint.config.js",
+  "index.html",
+  "jsconfig.json",
+  "package-lock.json",
+  "package.json",
+  "public/favicon.svg",
+  "public/icons.svg",
+  "src/app/App.jsx",
+  "src/app/layouts/AuthLayout.jsx",
+  "src/app/layouts/DashboardLayout.jsx",
+  "src/app/layouts/WebsiteLayout.jsx",
+  "src/app/navigation/app-link.jsx",
+  "src/app/pages/CategoryDetailsRoutePage.jsx",
+  "src/app/pages/DashboardPage.jsx",
+  "src/app/pages/EditCategoryRoutePage.jsx",
+  "src/app/pages/ForgotPasswordPage.jsx",
+  "src/app/pages/HomePage.jsx",
+  "src/app/pages/LoginPage.jsx",
+  "src/app/pages/RegisterPage.jsx",
+  "src/app/providers.jsx",
+  "src/app/router/app-router.jsx",
+  "src/app/router/generated-routes.jsx",
+  "src/assets/hero.png",
+  "src/assets/react.svg",
+  "src/assets/vite.svg",
+  "src/index.css",
+  "src/lib/api/api-client.js",
+  "src/lib/config/env.js",
+  "src/main.jsx",
+  "src/modules/category/components/CategoryCard.jsx",
+  "src/modules/category/components/CategoryForm.jsx",
+  "src/modules/category/hooks/useCategoriesController.js",
+  "src/modules/category/index.js",
+  "src/modules/category/pages/CategoriesPage.jsx",
+  "src/modules/category/pages/CategoryDetailsPage.jsx",
+  "src/modules/category/pages/CreateCategoryPage.jsx",
+  "src/modules/category/pages/EditCategoryPage.jsx",
+  "src/modules/category/services/category.service.js",
+  "src/modules/category/types/category.types.js",
+  "src/navigation/generated-dashboard-nav.js",
+  "src/navigation/generated-public-nav.js",
+  "src/shared/components/ConfirmDialog.jsx",
+  "src/shared/components/Modal.jsx",
+  "src/shared/components/PageShell.jsx",
+  "src/shared/components/Pager.jsx",
+  "src/shared/components/auth/AuthForgotPasswordForm.jsx",
+  "src/shared/components/auth/AuthFrame.jsx",
+  "src/shared/components/auth/AuthRegisterForm.jsx",
+  "src/shared/components/auth/AuthSignInForm.jsx",
+  "src/shared/components/cards/StatCard.jsx",
+  "src/shared/components/common/PageHeader.jsx",
+  "src/shared/components/empty-state/EmptyState.jsx",
+  "src/shared/components/empty-state/ErrorState.jsx",
+  "src/shared/components/loaders/LoadingState.jsx",
+  "src/shared/components/marketing/DashboardHome.jsx",
+  "src/shared/components/marketing/HomeLanding.jsx",
+  "src/shared/components/navigation/Breadcrumbs.jsx",
+  "src/shared/components/navigation/DashboardShell.jsx",
+  "src/shared/components/navigation/SiteFooter.jsx",
+  "src/shared/components/navigation/SiteHeader.jsx",
+  "src/shared/hooks/use-confirm-dialog.jsx",
+  "src/shared/hooks/use-document-title.js",
+  "src/shared/hooks/use-popover.js",
+  "src/shared/navigation/app-link.js",
+  "src/shared/state/pagination/pagination.types.js",
+  "src/shared/types/index.js",
+  "src/shared/utils/format.js",
+  "src/shared/utils/get-error-message.js",
+  "src/shared/utils/toast.js",
+  "src/styles/app-shell.css",
+  "vite.config.js"
+ ]
+}

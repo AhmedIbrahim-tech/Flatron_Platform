@@ -10,17 +10,17 @@ export function StatusBadge({
 }) {
   if (valid) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs text-success shadow-xs">
+      <div className="flex items-center gap-2 text-sm text-success">
         <ShieldCheck className="h-4 w-4 shrink-0" />
-        <span className="font-semibold font-sans">{children}</span>
+        <span className="font-medium">{children}</span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-xs text-danger shadow-xs">
+    <div className="flex items-center gap-2 text-sm text-danger">
       <AlertOctagon className="h-4 w-4 shrink-0" />
-      <span className="font-semibold font-sans">{children}</span>
+      <span className="font-medium">{children}</span>
     </div>
   );
 }

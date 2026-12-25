@@ -5,10 +5,10 @@ import {
   FileCode2,
   Terminal,
   AlertOctagon,
-  BookOpen,
 } from "lucide-react";
 import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
-import { Badge } from "@/shared/components/ui/Badge";
+import { PageIntro } from "@/shared/components/ui/PageIntro";
+import { linkClasses } from "@/shared/components/ui/link-classes";
 import {
   BuilderTabs,
   PreviewPanel,
@@ -25,7 +25,9 @@ import { ConfigPreview } from "./ConfigPreview";
 import { CliPreview } from "./CliPreview";
 import { BuilderActions } from "./BuilderActions";
 
-export const StackBuilderPreview: React.FC = () => {
+export const StackBuilderPreview: React.FC<{ heading?: "h1" | "h2" }> = ({
+  heading = "h2",
+}) => {
   const {
     config,
     validation,
@@ -43,6 +45,7 @@ export const StackBuilderPreview: React.FC = () => {
     toggleSignalR,
     toggleHangfire,
     toggleSwagger,
+    toggleHealthChecks,
     setFrontendFramework,
     setFrontendTooling,
     setFrontendLanguage,
@@ -61,48 +64,32 @@ export const StackBuilderPreview: React.FC = () => {
   return (
     <section
       id="builder"
-      className="relative border-b border-border-subtle bg-base py-12 sm:py-16"
+      className="py-10"
     >
       <div className="app-container">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
-              <span className="flex h-2 w-2 rounded-full bg-accent" />
-              <span>Interactive Configurator</span>
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl font-heading">
-              Visual Stack Builder
-            </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
-              Configure your application stack with verified architectural compatibility and export a reproducible CLI command.
-            </p>
-          </div>
+        <PageIntro
+          title="Stack Builder"
+          heading={heading}
+          aside={
+            <Link to="/docs/stack-builder" className={linkClasses}>
+              How the options work
+            </Link>
+          }
+        >
+          Pick the parts of your application. Combinations that do not work
+          together are switched off, and the command updates as you go.
+        </PageIntro>
 
-          <Link
-            to="/docs/stack-builder"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-accent hover:border-accent/40 transition-colors shadow-xs shrink-0 self-start sm:self-end"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-accent" />
-            <span>How Stack Builder works &rarr;</span>
-          </Link>
-        </div>
-
-        {/* Preset Selector */}
-        <div className="mb-4">
+        <div className="mb-5">
           <PresetBar config={config} onSelectPreset={applyPreset} />
         </div>
 
-        {/* Live Stack Summary Bar */}
         <div className="mb-6">
           <StackSummaryBar config={config} />
         </div>
 
-        {/* 2-Column Responsive Builder Layout (60% / 40%) */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left: Collapsible Configuration Sections */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-7">
-            {/* 1. Project Section */}
             <ProjectSection
               config={config}
               validation={validation}
@@ -112,7 +99,6 @@ export const StackBuilderPreview: React.FC = () => {
               onSetType={setProjectType}
             />
 
-            {/* 2. Backend Section */}
             <BackendSection
               config={config}
               expanded={expandedSections.backend}
@@ -128,9 +114,9 @@ export const StackBuilderPreview: React.FC = () => {
               onToggleSignalR={toggleSignalR}
               onToggleHangfire={toggleHangfire}
               onToggleSwagger={toggleSwagger}
+              onToggleHealthChecks={toggleHealthChecks}
             />
 
-            {/* 3. Frontend Section */}
             <FrontendSection
               config={config}
               expanded={expandedSections.frontend}
@@ -147,7 +133,6 @@ export const StackBuilderPreview: React.FC = () => {
               onToggleI18n={toggleFrontendI18n}
             />
 
-            {/* 4. Project Tooling Section */}
             <ProjectToolingSection
               config={config}
               expanded={expandedSections.tooling ?? false}
@@ -155,20 +140,17 @@ export const StackBuilderPreview: React.FC = () => {
               onSetPackageManager={setPackageManager}
             />
 
-            {/* 5. Builder Sticky Action Bar */}
             <BuilderActions config={config} validation={validation} />
           </div>
 
-          {/* Right: Sticky Live Inspector Preview */}
           <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-5">
-            {/* Live Validation Banner */}
             {!validation.isValid ? (
-              <div className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-xs text-danger shadow-xs">
-                <div className="mb-1.5 flex items-center gap-1.5 font-bold font-heading">
+              <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-4 text-xs text-danger">
+                <div className="mb-1.5 flex items-center gap-1.5 font-semibold">
                   <AlertOctagon className="h-4 w-4 shrink-0" />
-                  <span>Validation Warning</span>
+                  <span>This combination needs a change</span>
                 </div>
-                <ul className="list-disc space-y-1 pl-4 font-mono text-xs">
+                <ul className="list-disc space-y-1 pl-4 text-xs">
                   {validation.errors.map((err, idx) => (
                     <li key={idx}>{err}</li>
                   ))}
@@ -176,14 +158,17 @@ export const StackBuilderPreview: React.FC = () => {
               </div>
             ) : (
               <StatusBadge valid>
-                Stack validated and ready to scaffold.
+                These options work together.
               </StatusBadge>
             )}
 
-            {/* Live Preview Panel with Architecture, Config & CLI Tabs */}
             <PreviewPanel
+              id="builder-preview-panel"
+              labelledBy={`builder-preview-tab-${activeInspectorTab}`}
               header={
                 <BuilderTabs
+                  label="Project preview"
+                  idPrefix="builder-preview"
                   tabs={[
                     {
                       id: "tree" as const,
@@ -203,33 +188,21 @@ export const StackBuilderPreview: React.FC = () => {
                   ]}
                   active={activeInspectorTab}
                   onChange={setActiveInspectorTab}
-                  trailing={
-                    <Badge
-                      variant={validation.isValid ? "emerald" : "amber"}
-                      size="sm"
-                    >
-                      {validation.isValid ? "Valid" : "Invalid"}
-                    </Badge>
-                  }
                 />
               }
             >
               {!validation.isValid ? (
-                <div className="p-8 text-center font-mono text-xs text-danger bg-surface">
+                <div className="p-8 text-center text-xs text-danger bg-surface">
                   <AlertOctagon className="mx-auto mb-2 h-7 w-7 text-danger" />
-                  <p className="font-bold text-xs">Cannot render architecture preview</p>
-                  <p className="text-text-muted text-[11px] mt-1 font-sans">
+                  <p className="font-semibold text-xs">Cannot render architecture preview</p>
+                  <p className="text-text-muted text-xs mt-1">
                     Resolve compatibility constraints to view filesystem output.
                   </p>
                 </div>
               ) : (
                 <>
                   {activeInspectorTab === "tree" && (
-                    <ArchitectureTree
-                      config={config}
-                      dotnetDisplay=".NET 10"
-                      targetFrameworkMoniker="net10.0"
-                    />
+                    <ArchitectureTree config={config} />
                   )}
 
                   {activeInspectorTab === "config" && (

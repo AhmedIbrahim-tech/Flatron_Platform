@@ -11,17 +11,15 @@ export const FloatingScrollControls: React.FC = () => {
       const windowHeight = window.innerHeight;
       const fullHeight = document.documentElement.scrollHeight;
 
-      // Show UP button after scrolling past threshold
       setShowUp(scrollY > 280);
 
-      // Show DOWN button if document is long enough and not yet near the bottom
       const isLongDocument = fullHeight > windowHeight + 350;
       const isNearBottom = scrollY + windowHeight >= fullHeight - 200;
       setShowDown(isLongDocument && !isNearBottom);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Initial check
+    handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -44,15 +42,15 @@ export const FloatingScrollControls: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-2 animate-fade-in pointer-events-none"
+      className="fixed bottom-24 right-6 z-40 flex flex-col items-center gap-2 pointer-events-none"
+      role="group"
       aria-label="Scroll controls"
     >
-      {/* Scroll to Top */}
       {showUp && (
         <button
           type="button"
           onClick={scrollToTop}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/90 text-text-secondary backdrop-blur-md shadow-card hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-all active:scale-95 cursor-pointer"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-text-secondary hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-colors active:scale-95 cursor-pointer"
           aria-label="Scroll to top"
           title="Scroll to top"
         >
@@ -60,12 +58,11 @@ export const FloatingScrollControls: React.FC = () => {
         </button>
       )}
 
-      {/* Scroll to Bottom */}
       {showDown && (
         <button
           type="button"
           onClick={scrollToBottom}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/90 text-text-secondary backdrop-blur-md shadow-card hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-all active:scale-95 cursor-pointer"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-text-secondary hover:bg-surface-secondary hover:text-accent hover:border-accent/40 transition-colors active:scale-95 cursor-pointer"
           aria-label="Scroll to bottom"
           title="Scroll to bottom"
         >

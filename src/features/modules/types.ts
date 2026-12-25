@@ -25,6 +25,8 @@ export interface ModuleDefinition {
   requiresBackend: boolean;
   requiresFrontend: boolean;
   requiresEfCore: boolean;
+  requiresApiPresentation: boolean;
+  requiresAngularNgRx: boolean;
   changesDatabase: boolean;
   packages?: {
     backend?: string[];
@@ -36,5 +38,4 @@ export interface ModuleDefinition {
 export interface ModuleCompatibilityStatus {
   compatible: boolean;
   reason?: string;
-  notes?: string;
 }

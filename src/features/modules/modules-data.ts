@@ -20,6 +20,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: false,
+    requiresAngularNgRx: true,
     changesDatabase: true,
     packages: {
       backend: [
@@ -46,6 +48,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: true,
+    requiresAngularNgRx: true,
     changesDatabase: true,
   },
   permissions: {
@@ -65,6 +69,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: false,
+    requiresAngularNgRx: false,
     changesDatabase: true,
   },
   audit: {
@@ -84,6 +90,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: true,
+    requiresAngularNgRx: true,
     changesDatabase: true,
   },
   notifications: {
@@ -96,14 +104,16 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     includes: [
       "Notification entity, repository, and persistence models",
       "In-app notification dispatch service (INotificationService)",
-      "User notification query, mark-read, and dismiss endpoints",
-      "Optional SignalR real-time notification push (when realtime is enabled)",
+      "User notification query, unread count, and mark-read endpoints",
+      "Authenticated SignalR push to the recipient (when the project uses SignalR)",
       "Frontend notification bell, unread badge, and notification center list",
     ],
     requires: ["auth"],
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: true,
+    requiresAngularNgRx: true,
     changesDatabase: true,
   },
   localization: {
@@ -123,6 +133,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: true,
     requiresFrontend: false,
     requiresEfCore: true,
+    requiresApiPresentation: true,
+    requiresAngularNgRx: false,
     changesDatabase: true,
   },
   "rich-text": {
@@ -141,6 +153,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: false,
     requiresFrontend: true,
     requiresEfCore: false,
+    requiresApiPresentation: false,
+    requiresAngularNgRx: false,
     changesDatabase: false,
     packages: {
       react: ["@tiptap/react", "@tiptap/starter-kit", "@tiptap/extension-link"],
@@ -162,6 +176,8 @@ export const CLI_MODULES: Record<ModuleId, ModuleDefinition> = {
     requiresBackend: false,
     requiresFrontend: true,
     requiresEfCore: false,
+    requiresApiPresentation: false,
+    requiresAngularNgRx: false,
     changesDatabase: false,
   },
 };

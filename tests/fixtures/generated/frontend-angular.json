@@ -1,0 +1,151 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "frontend",
+  "--frontend",
+  "angular",
+  "--frontend-tooling",
+  "angular-cli",
+  "--language",
+  "typescript",
+  "--styling",
+  "tailwind",
+  "--state",
+  "ngrx",
+  "--http",
+  "angular-http",
+  "--forms",
+  "angular-reactive",
+  "--ui",
+  "none",
+  "--localization",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": null,
+   "frontend": "."
+  },
+  "backend": {
+   "enabled": false,
+   "dotnet": null,
+   "targetFramework": null,
+   "presentation": null,
+   "architecture": null,
+   "orm": null,
+   "database": null,
+   "mapping": null,
+   "authentication": null,
+   "realtime": null
+  },
+  "frontend": {
+   "enabled": true,
+   "library": "angular",
+   "framework": null,
+   "language": "typescript",
+   "styling": "tailwind",
+   "state": "ngrx",
+   "httpClient": "httpclient",
+   "forms": "reactive-forms",
+   "componentSystem": "none",
+   "localization": true,
+   "realtime": "none"
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": false
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".editorconfig",
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  ".postcssrc.json",
+  ".vscode/extensions.json",
+  ".vscode/launch.json",
+  ".vscode/tasks.json",
+  "README.md",
+  "angular.json",
+  "package-lock.json",
+  "package.json",
+  "postcss.config.json",
+  "public/favicon.ico",
+  "src/app/app.component.ts",
+  "src/app/app.config.ts",
+  "src/app/app.routes.ts",
+  "src/app/core/config/app-config.token.ts",
+  "src/app/core/config/app-config.ts",
+  "src/app/core/guards/auth.guard.ts",
+  "src/app/core/http/api.client.ts",
+  "src/app/core/i18n/messages",
+  "src/app/core/interceptors/api.interceptor.ts",
+  "src/app/core/services/i18n.service.ts",
+  "src/app/core/services/toast.service.ts",
+  "src/app/features/auth/forgot-password.page.ts",
+  "src/app/features/auth/login.page.ts",
+  "src/app/features/auth/register.page.ts",
+  "src/app/features/category/category.routes.ts",
+  "src/app/features/category/components",
+  "src/app/features/category/models",
+  "src/app/features/category/pages",
+  "src/app/features/category/services",
+  "src/app/features/category/store",
+  "src/app/features/dashboard/dashboard.page.ts",
+  "src/app/features/home/home.page.ts",
+  "src/app/layouts/auth-layout/auth-layout.component.ts",
+  "src/app/layouts/dashboard-layout/dashboard-layout.component.ts",
+  "src/app/layouts/website-layout/website-layout.component.ts",
+  "src/app/navigation/generated-dashboard-nav.ts",
+  "src/app/navigation/generated-public-nav.ts",
+  "src/app/router/generated-routes.ts",
+  "src/app/shared/components/auth-frame.component.ts",
+  "src/app/shared/components/breadcrumbs.component.ts",
+  "src/app/shared/components/confirm-dialog.component.ts",
+  "src/app/shared/components/empty-state.component.ts",
+  "src/app/shared/components/error-state.component.ts",
+  "src/app/shared/components/icon.component.ts",
+  "src/app/shared/components/loading-state.component.ts",
+  "src/app/shared/components/modal.component.ts",
+  "src/app/shared/components/page-header.component.ts",
+  "src/app/shared/components/pager.component.ts",
+  "src/app/shared/components/stat-card.component.ts",
+  "src/app/shared/components/toast-host.component.ts",
+  "src/app/shared/directives/dismiss.directive.ts",
+  "src/app/shared/models/pagination.ts",
+  "src/app/shared/utils/get-error-message.ts",
+  "src/index.html",
+  "src/main.ts",
+  "src/styles.css",
+  "src/styles/app-shell.css",
+  "tsconfig.app.json",
+  "tsconfig.json",
+  "tsconfig.spec.json"
+ ]
+}

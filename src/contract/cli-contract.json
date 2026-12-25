@@ -1,0 +1,516 @@
+{
+  "contractVersion": 1,
+  "cliVersion": "1.1.0",
+  "moduleGeneratorVersion": "4.0.0",
+  "options": {
+    "type": {
+      "flag": "--type",
+      "supported": [
+        "fullstack",
+        "backend",
+        "frontend"
+      ],
+      "aliases": {
+        "backend-only": "backend",
+        "frontend-only": "frontend",
+        "full-stack": "fullstack"
+      }
+    },
+    "backendType": {
+      "flag": "--backend-type",
+      "supported": [
+        "controllers",
+        "minimal-api",
+        "mvc",
+        "razor-pages"
+      ],
+      "aliases": {}
+    },
+    "architecture": {
+      "flag": "--architecture",
+      "supported": [
+        "cqrs",
+        "services"
+      ],
+      "aliases": {
+        "cqrs-mediatr": "cqrs"
+      }
+    },
+    "mapping": {
+      "flag": "--mapping",
+      "supported": [
+        "manual",
+        "automapper"
+      ],
+      "aliases": {}
+    },
+    "orm": {
+      "flag": "--orm",
+      "supported": [
+        "efcore",
+        "dapper",
+        "hybrid"
+      ],
+      "aliases": {
+        "efcore-dapper": "hybrid"
+      }
+    },
+    "db": {
+      "flag": "--db",
+      "supported": [
+        "sqlserver",
+        "postgresql",
+        "sqlite"
+      ],
+      "aliases": {}
+    },
+    "auth": {
+      "flag": "--auth",
+      "supported": [
+        "jwt",
+        "cookies",
+        "none"
+      ],
+      "aliases": {
+        "identity-jwt": "jwt",
+        "identity": "cookies",
+        "identity-cookie": "cookies",
+        "identity-cookies": "cookies"
+      }
+    },
+    "logging": {
+      "flag": "--logging",
+      "supported": [
+        "serilog",
+        "builtin"
+      ],
+      "aliases": {
+        "ilogger": "builtin"
+      }
+    },
+    "frontend": {
+      "flag": "--frontend",
+      "supported": [
+        "react",
+        "angular"
+      ],
+      "aliases": {}
+    },
+    "frontendTooling": {
+      "flag": "--frontend-tooling",
+      "supported": [
+        "vite",
+        "next",
+        "angular-cli"
+      ],
+      "aliases": {}
+    },
+    "language": {
+      "flag": "--language",
+      "supported": [
+        "typescript",
+        "javascript"
+      ],
+      "aliases": {
+        "ts": "typescript",
+        "js": "javascript"
+      }
+    },
+    "styling": {
+      "flag": "--styling",
+      "supported": [
+        "tailwind",
+        "bootstrap"
+      ],
+      "aliases": {}
+    },
+    "state": {
+      "flag": "--state",
+      "supported": [
+        "redux",
+        "zustand",
+        "ngrx",
+        "none"
+      ],
+      "aliases": {}
+    },
+    "http": {
+      "flag": "--http",
+      "supported": [
+        "axios",
+        "fetch",
+        "angular-http"
+      ],
+      "aliases": {
+        "httpclient": "angular-http"
+      }
+    },
+    "forms": {
+      "flag": "--forms",
+      "supported": [
+        "rhf-zod",
+        "angular-reactive",
+        "none"
+      ],
+      "aliases": {
+        "react-hook-form-zod": "rhf-zod",
+        "reactive-forms": "angular-reactive"
+      }
+    },
+    "ui": {
+      "flag": "--ui",
+      "supported": [
+        "shadcn",
+        "mui",
+        "antd",
+        "none"
+      ],
+      "aliases": {
+        "material": "angular-material"
+      }
+    }
+  },
+  "defaults": {
+    "packageManager": "npm",
+    "mode": "fullstack",
+    "setupMode": "recommended",
+    "verbose": false,
+    "backend": true,
+    "presentation": "controllers",
+    "frontendEnabled": true,
+    "architecture": "cqrs-mediatr",
+    "mapping": "manual",
+    "orm": "efcore",
+    "database": "sqlserver",
+    "logging": "serilog",
+    "backgroundJobs": "none",
+    "realtime": "none",
+    "authMode": "identity-jwt",
+    "frontendLibrary": "react",
+    "reactFramework": "next",
+    "language": "typescript",
+    "styling": "tailwind",
+    "state": "redux",
+    "httpClient": "axios",
+    "forms": "react-hook-form-zod",
+    "componentSystem": "shadcn",
+    "localization": true,
+    "sqlServer": true,
+    "auth": true,
+    "users": false,
+    "permissions": false,
+    "audit": false,
+    "notifications": false,
+    "domainLocalization": false,
+    "richText": false,
+    "dashboard": true
+  },
+  "modules": {
+    "auth": {
+      "id": "auth",
+      "name": "Authentication",
+      "description": "Identity + JWT access tokens + HttpOnly refresh cookies",
+      "summary": "Adds authentication infrastructure with ASP.NET Identity, JWT access tokens, and HttpOnly refresh cookies.",
+      "includes": [
+        "ASP.NET Identity (User & Role persistence with EF Core)",
+        "Authentication services & JWT token generation",
+        "HttpOnly refresh cookies & rotation support",
+        "Current-user accessor & claims principal integration",
+        "Login, registration, token refresh, and logout endpoints",
+        "Client-side auth store, login/register forms, and route protection"
+      ],
+      "requires": [],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": false,
+      "requiresAngularNgRx": true,
+      "changesDatabase": true,
+      "packages": {
+        "backend": [
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
+          "Microsoft.AspNetCore.Authentication.JwtBearer",
+          "System.IdentityModel.Tokens.Jwt"
+        ]
+      }
+    },
+    "users": {
+      "id": "users",
+      "name": "User Management",
+      "description": "Admin user search, roles, enable/disable",
+      "summary": "Provides administrative user management capabilities, role assignments, and account status controls.",
+      "includes": [
+        "User query & search endpoints (pagination, filtering, sorting)",
+        "Account status toggling (enable / disable users)",
+        "Role assignment & permission role mapping",
+        "Frontend administrative user list, search filters, and edit modals"
+      ],
+      "requires": [
+        "auth"
+      ],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": true,
+      "requiresAngularNgRx": true,
+      "changesDatabase": true
+    },
+    "permissions": {
+      "id": "permissions",
+      "name": "Permissions",
+      "description": "Permission-based authorization policies",
+      "summary": "Adds granular permission-based authorization, policy definitions, and role-permission mappings.",
+      "includes": [
+        "Fine-grained permission definitions and constants",
+        "Dynamic authorization policy provider & requirement handlers",
+        "Role claims & permission seeders for default roles",
+        "Permission-protected API endpoint attributes and policies"
+      ],
+      "requires": [
+        "auth"
+      ],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": false,
+      "requiresAngularNgRx": false,
+      "changesDatabase": true
+    },
+    "audit": {
+      "id": "audit",
+      "name": "Audit Trail",
+      "description": "Entity change audit logging with redaction",
+      "summary": "Automatically captures entity changes on save, with sensitive field redaction and audit log queries.",
+      "includes": [
+        "AuditTrail & AuditEntry domain and persistence models",
+        "Automatic DbContext SaveChanges audit interceptor",
+        "Sensitive data redaction (passwords, tokens, keys)",
+        "Audit log query endpoints & frontend audit history viewer"
+      ],
+      "requires": [],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": true,
+      "requiresAngularNgRx": true,
+      "changesDatabase": true
+    },
+    "notifications": {
+      "id": "notifications",
+      "name": "Notifications",
+      "description": "In-app user notifications",
+      "summary": "Provides in-app notification persistence, recipient dispatching, and UI notification center.",
+      "includes": [
+        "Notification entity, repository, and persistence models",
+        "In-app notification dispatch service (INotificationService)",
+        "User notification query, unread count, and mark-read endpoints",
+        "Authenticated SignalR push to the recipient (when the project uses SignalR)",
+        "Frontend notification bell, unread badge, and notification center list"
+      ],
+      "requires": [
+        "auth"
+      ],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": true,
+      "requiresAngularNgRx": true,
+      "changesDatabase": true
+    },
+    "localization": {
+      "id": "localization",
+      "name": "Domain Localization",
+      "description": "Entity translation tables and language management",
+      "summary": "Supports multi-language entity translation storage and runtime culture resolution.",
+      "includes": [
+        "Language entity & entity translation tables",
+        "Localization query service & request culture provider",
+        "Default language seeding (en, ar, etc.)",
+        "Integration with frontend localization state"
+      ],
+      "requires": [],
+      "requiresBackend": true,
+      "requiresFrontend": false,
+      "requiresEfCore": true,
+      "requiresApiPresentation": true,
+      "requiresAngularNgRx": false,
+      "changesDatabase": true
+    },
+    "rich-text": {
+      "id": "rich-text",
+      "name": "Rich Text",
+      "description": "Structured rich-text documents (Tiptap JSON)",
+      "summary": "Adds Tiptap-powered rich-text WYSIWYG editing, document schemas, and toolbar controls.",
+      "includes": [
+        "Tiptap WYSIWYG editor component and formatting toolbar",
+        "Structured JSON document schema and renderer",
+        "Integration with feature generator rich-text fields"
+      ],
+      "requires": [],
+      "requiresBackend": false,
+      "requiresFrontend": true,
+      "requiresEfCore": false,
+      "requiresApiPresentation": false,
+      "requiresAngularNgRx": false,
+      "changesDatabase": false,
+      "packages": {
+        "react": [
+          "@tiptap/react",
+          "@tiptap/starter-kit",
+          "@tiptap/extension-link"
+        ]
+      }
+    },
+    "dashboard": {
+      "id": "dashboard",
+      "name": "Dashboard Foundation",
+      "description": "Shared dashboard shell, widgets, and CRUD UI",
+      "summary": "Provides a dashboard shell with sidebar navigation, statistic cards, and auto-registration container.",
+      "includes": [
+        "Responsive dashboard layout with sidebar and user header",
+        "Key metrics stat cards & recent activity widget",
+        "Navigation registry for auto-registering generated features"
+      ],
+      "requires": [],
+      "requiresBackend": false,
+      "requiresFrontend": true,
+      "requiresEfCore": false,
+      "requiresApiPresentation": false,
+      "requiresAngularNgRx": false,
+      "changesDatabase": false
+    }
+  },
+  "fieldTypes": [
+    "string",
+    "int",
+    "long",
+    "decimal",
+    "double",
+    "boolean",
+    "Guid",
+    "DateTime",
+    "DateTimeOffset"
+  ],
+  "fieldKinds": [
+    "scalar",
+    "enum",
+    "relationship",
+    "file",
+    "image"
+  ],
+  "mediaKinds": [
+    "file",
+    "image"
+  ],
+  "relationshipTypes": [
+    "many-to-one",
+    "one-to-many",
+    "many-to-many",
+    "one-to-one"
+  ],
+  "operations": [
+    "search",
+    "pagination",
+    "create",
+    "update",
+    "delete",
+    "restore"
+  ],
+  "manifestValues": {
+    "backend": {
+      "presentation": [
+        "controllers",
+        "minimal-api",
+        "mvc",
+        "razor-pages"
+      ],
+      "architecture": [
+        "cqrs-mediatr",
+        "services"
+      ],
+      "mapping": [
+        "manual",
+        "automapper"
+      ],
+      "orm": [
+        "efcore",
+        "dapper",
+        "efcore-dapper"
+      ],
+      "database": [
+        "sqlserver",
+        "postgresql",
+        "sqlite"
+      ],
+      "logging": [
+        "serilog",
+        "ilogger"
+      ],
+      "backgroundJobs": [
+        "none",
+        "hangfire"
+      ],
+      "realtime": [
+        "none",
+        "signalr"
+      ],
+      "authentication": [
+        "identity-jwt",
+        "identity",
+        "none"
+      ]
+    },
+    "frontend": {
+      "react": {
+        "framework": [
+          "next",
+          "vite"
+        ],
+        "language": [
+          "typescript",
+          "javascript"
+        ],
+        "state": [
+          "redux",
+          "zustand",
+          "none"
+        ],
+        "httpClient": [
+          "axios",
+          "fetch"
+        ],
+        "forms": [
+          "react-hook-form-zod",
+          "none"
+        ],
+        "componentSystem": [
+          "shadcn",
+          "mui",
+          "antd",
+          "none"
+        ]
+      },
+      "angular": {
+        "framework": [
+          null
+        ],
+        "language": [
+          "typescript"
+        ],
+        "state": [
+          "ngrx",
+          "none"
+        ],
+        "httpClient": [
+          "httpclient"
+        ],
+        "forms": [
+          "reactive-forms"
+        ],
+        "componentSystem": [
+          "none"
+        ]
+      }
+    }
+  }
+}

@@ -1,67 +1,47 @@
-import React from "react";
+import { AlertTriangle } from "lucide-react";
 import type { ModuleDefinition } from "../types";
-import { Check } from "lucide-react";
 
 interface ModuleCardProps {
   module: ModuleDefinition;
   isSelected: boolean;
+  isCompatible: boolean;
   onSelect: (module: ModuleDefinition) => void;
 }
 
-export const ModuleCard: React.FC<ModuleCardProps> = ({
+export const ModuleCard = ({
   module,
   isSelected,
+  isCompatible,
   onSelect,
-}) => {
+}: ModuleCardProps) => {
+  const facts = [
+    module.requiresBackend && ".NET backend",
+    module.requiresFrontend && "Frontend",
+    module.requires.length > 0 && `Needs ${module.requires.join(", ")}`,
+  ].filter(Boolean);
+
   return (
     <button
       type="button"
+      aria-pressed={isSelected}
       onClick={() => onSelect(module)}
-      className={`group flex flex-col justify-between rounded-2xl p-5 text-left transition-all cursor-pointer border ${
-        isSelected
-          ? "border-accent/80 bg-accent-subtle shadow-xs ring-1 ring-accent/30"
-          : "border-border-subtle bg-surface hover:bg-surface-secondary hover:border-border-hover shadow-xs"
+      className={`grid w-full cursor-pointer gap-x-6 gap-y-1 px-3 py-4 text-left text-sm transition-colors sm:grid-cols-[13rem_1fr] ${
+        isSelected ? "bg-accent-subtle" : "hover:bg-surface-hover"
       }`}
     >
-      <div>
-        {/* Top: Name + Category & ID */}
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-heading text-sm font-bold text-text-primary tracking-tight">
-                {module.name}
-              </span>
-              {isSelected && (
-                <Check className="h-4 w-4 text-accent font-bold" />
-              )}
-            </div>
-            <span className="font-mono text-[10px] text-text-muted">
-              {module.id}
+      <span className="text-base font-semibold text-text-primary">{module.name}</span>
+      <span className="text-text-secondary">
+        {module.description}
+        <span className="mt-1 flex flex-wrap gap-x-4 text-xs text-text-muted">
+          {facts.join(" · ")}
+          {!isCompatible && (
+            <span className="flex items-center gap-1 font-medium text-warning">
+              <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
+              Not for this stack
             </span>
-          </div>
-          <span className="text-[11px] font-mono text-info bg-info/10 px-2 py-0.5 rounded-md border border-info/20 font-medium">
-            {module.category}
-          </span>
-        </div>
-
-        {/* Short Purpose Description */}
-        <p className="mt-2.5 text-xs text-text-secondary line-clamp-2 leading-relaxed font-sans">
-          {module.description}
-        </p>
-      </div>
-
-      {/* Essential requirement tags */}
-      <div className="mt-4 flex items-center gap-1.5 border-t border-border-subtle pt-3 text-[10px] font-mono text-text-muted">
-        {module.requiresBackend && <span>.NET Backend</span>}
-        {module.requiresBackend && module.requiresFrontend && <span>·</span>}
-        {module.requiresFrontend && <span>SPA Client</span>}
-        {module.requires.length > 0 && (
-          <>
-            <span>·</span>
-            <span className="text-text-secondary">Needs {module.requires.join(", ")}</span>
-          </>
-        )}
-      </div>
+          )}
+        </span>
+      </span>
     </button>
   );
 };

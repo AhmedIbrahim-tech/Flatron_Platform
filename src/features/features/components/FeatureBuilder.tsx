@@ -1,59 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
+import { useStackBuilderStore } from "@/features/stack-builder/store/stackBuilderStore";
 import type { FeatureDefinition, FeatureField } from "../types";
+import { DEFAULT_FEATURE, validateFeatureDefinition } from "../command-builder";
 import { FeatureIdentitySection } from "./FeatureIdentitySection";
 import { FieldsListSection } from "./FieldsListSection";
 import { FieldEditorModal } from "./FieldEditorModal";
 import { FeatureReviewPanel } from "./FeatureReviewPanel";
-import { PackagePlus } from "lucide-react";
-
-const DEFAULT_FEATURE: FeatureDefinition = {
-  name: "Product",
-  plural: "Products",
-  mode: "fullstack",
-  surface: "dashboard",
-  featureType: "crud",
-  permissions: true,
-  localize: false,
-  fields: [
-    {
-      kind: "scalar",
-      name: "Name",
-      type: "string",
-      required: true,
-      maxLength: 200,
-    },
-    {
-      kind: "scalar",
-      name: "Price",
-      type: "decimal",
-      required: true,
-      minimum: 0,
-      precision: 18,
-      scale: 2,
-    },
-    {
-      kind: "enum",
-      name: "Status",
-      enumName: "ProductStatus",
-      values: ["Draft", "Active", "Archived"],
-      required: true,
-    },
-    {
-      kind: "relationship",
-      name: "Category",
-      target: "Category",
-      relationshipType: "many-to-one",
-      required: true,
-      display: "Name",
-      deleteBehavior: "restrict",
-    },
-  ],
-};
+import { Link } from "react-router-dom";
+import { PageIntro } from "@/shared/components/ui/PageIntro";
+import { linkClasses } from "@/shared/components/ui/link-classes";
 
 export const FeatureBuilder: React.FC = () => {
   const [feature, setFeature] = useState<FeatureDefinition>(DEFAULT_FEATURE);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFieldIndex, setEditingFieldIndex] = useState<number | null>(null);
+
+  const projectHasAuth = useStackBuilderStore(
+    ({ config }) => config.projectType !== "frontend" && config.backend.auth !== "None",
+  );
+  const validation = useMemo(
+    () => validateFeatureDefinition(feature, { projectHasAuth }),
+    [feature, projectHasAuth],
+  );
 
   const handleUpdateIdentity = (updated: Partial<FeatureDefinition>) => {
     setFeature((prev) => ({ ...prev, ...updated }));
@@ -99,30 +67,28 @@ export const FeatureBuilder: React.FC = () => {
 
   return (
     <div className="w-full space-y-6">
-      {/* Page Header */}
-      <div className="max-w-2xl">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 font-mono text-xs font-medium text-text-secondary shadow-xs mb-2">
-          <PackagePlus className="h-3.5 w-3.5 text-accent" />
-          <span>Domain Scaffolding</span>
-        </div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-          Business Feature Builder
-        </h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
-          Design domain models, attributes, validation rules, relationships, enums, and media attachments with synchronized C# CQRS and TypeScript UI view generation.
-        </p>
-      </div>
+      <PageIntro
+        title="Feature Builder"
+        aside={
+          <Link to="/docs/feature-builder" className={linkClasses}>
+            What is a feature?
+          </Link>
+        }
+      >
+        Describe one entity and its fields. The command creates its table,
+        endpoints and screens in your project.
+      </PageIntro>
 
-      {/* Main 2-Column Grid (66% editor / 34% review) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Designer */}
         <div className="space-y-5 lg:col-span-8">
           <FeatureIdentitySection
             feature={feature}
+            validation={validation}
             onChange={handleUpdateIdentity}
           />
           <FieldsListSection
             fields={feature.fields}
+            fieldErrors={validation.fieldErrors}
             onAddField={handleOpenAddField}
             onEditField={handleOpenEditField}
             onRemoveField={handleRemoveField}
@@ -130,18 +96,18 @@ export const FeatureBuilder: React.FC = () => {
           />
         </div>
 
-        {/* Right: Inspector & CLI Command Preview */}
         <div className="lg:sticky lg:top-20 lg:col-span-4">
-          <FeatureReviewPanel feature={feature} />
+          <FeatureReviewPanel feature={feature} validation={validation} />
         </div>
       </div>
 
-      {/* Field Editor Modal */}
       {isModalOpen && (
         <FieldEditorModal
           initialField={
             editingFieldIndex !== null ? feature.fields[editingFieldIndex] : undefined
           }
+          existingFields={feature.fields}
+          editingIndex={editingFieldIndex}
           onSave={handleSaveField}
           onClose={() => {
             setIsModalOpen(false);

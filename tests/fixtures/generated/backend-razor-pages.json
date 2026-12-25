@@ -1,0 +1,141 @@
+{
+ "args": [
+  "nexus-app",
+  "--type",
+  "backend",
+  "--backend-type",
+  "razor-pages",
+  "--architecture",
+  "services",
+  "--mapping",
+  "manual",
+  "--orm",
+  "efcore",
+  "--db",
+  "sqlite",
+  "--auth",
+  "none",
+  "--yes"
+ ],
+ "manifest": {
+  "generatorVersion": "1.1.0",
+  "projectName": "NexusApp",
+  "paths": {
+   "backend": ".",
+   "frontend": null
+  },
+  "backend": {
+   "enabled": true,
+   "dotnet": "10",
+   "targetFramework": "net10.0",
+   "presentation": "razor-pages",
+   "architecture": "services",
+   "orm": "efcore",
+   "database": "sqlite",
+   "mapping": "manual",
+   "authentication": "none",
+   "realtime": "none",
+   "logging": "serilog",
+   "backgroundJobs": "none"
+  },
+  "frontend": {
+   "enabled": false,
+   "library": null,
+   "framework": null,
+   "language": null,
+   "styling": null,
+   "state": null,
+   "httpClient": null,
+   "forms": null,
+   "componentSystem": null,
+   "localization": false,
+   "realtime": null
+  },
+  "packageManager": "npm",
+  "modules": {
+   "auth": {
+    "enabled": false
+   },
+   "users": {
+    "enabled": false
+   },
+   "permissions": {
+    "enabled": false
+   },
+   "audit": {
+    "enabled": false
+   },
+   "notifications": {
+    "enabled": false
+   },
+   "localization": {
+    "enabled": false
+   },
+   "richText": {
+    "enabled": false
+   },
+   "dashboard": {
+    "enabled": false
+   }
+  }
+ },
+ "paths": [
+  ".flatron/generated-files.json",
+  ".fullstack-app.json",
+  ".gitignore",
+  "Application/Abstractions/Persistence/IApplicationDbContext.cs",
+  "Application/Application.csproj",
+  "Application/Common/Exceptions/ApplicationValidationException.cs",
+  "Application/Common/Models/PaginationRequest.cs",
+  "Application/Common/Models/PaginationResult.cs",
+  "Application/Common/Models/SearchRequest.cs",
+  "Application/Common/Results/Error.cs",
+  "Application/Common/Results/ErrorType.cs",
+  "Application/Common/Results/Result.cs",
+  "Application/Common/Results/ResultOfT.cs",
+  "Application/DependencyInjection/ApplicationServiceExtensions.cs",
+  "Application/GlobalUsings.cs",
+  "Application/Modules/.gitkeep",
+  "Domain/Common/BaseEntity.cs",
+  "Domain/Domain.csproj",
+  "Domain/Entities/.gitkeep",
+  "Domain/Exceptions/DomainException.cs",
+  "Domain/GlobalUsings.cs",
+  "Infrastructure/DependencyInjection/InfrastructureServiceExtensions.cs",
+  "Infrastructure/GlobalUsings.cs",
+  "Infrastructure/Infrastructure.csproj",
+  "Infrastructure/Persistence/ApplicationDbContext.cs",
+  "Infrastructure/Persistence/Configurations/.gitkeep",
+  "Infrastructure/Seeders/DatabaseSeeder.cs",
+  "NexusApp.slnx",
+  "README.md",
+  "Web/DependencyInjection/WebServiceExtensions.cs",
+  "Web/GlobalUsings.cs",
+  "Web/Navigation/GeneratedNavigation.cs",
+  "Web/Pages/Error.cshtml",
+  "Web/Pages/Error.cshtml.cs",
+  "Web/Pages/Index.cshtml",
+  "Web/Pages/Index.cshtml.cs",
+  "Web/Pages/Shared/_Layout.cshtml",
+  "Web/Pages/Shared/_ValidationScriptsPartial.cshtml",
+  "Web/Pages/_ViewImports.cshtml",
+  "Web/Pages/_ViewStart.cshtml",
+  "Web/Program.cs",
+  "Web/Properties/launchSettings.json",
+  "Web/Web.csproj",
+  "Web/appsettings.Development.json",
+  "Web/appsettings.json",
+  "Web/wwwroot/css/app-shell.css",
+  "Web/wwwroot/css/site.css",
+  "Web/wwwroot/favicon.ico",
+  "Web/wwwroot/js/site.js",
+  "Web/wwwroot/lib/bootstrap/LICENSE",
+  "Web/wwwroot/lib/bootstrap/dist",
+  "Web/wwwroot/lib/jquery-validation-unobtrusive/LICENSE.txt",
+  "Web/wwwroot/lib/jquery-validation-unobtrusive/dist",
+  "Web/wwwroot/lib/jquery-validation/LICENSE.md",
+  "Web/wwwroot/lib/jquery-validation/dist",
+  "Web/wwwroot/lib/jquery/LICENSE.txt",
+  "Web/wwwroot/lib/jquery/dist"
+ ]
+}

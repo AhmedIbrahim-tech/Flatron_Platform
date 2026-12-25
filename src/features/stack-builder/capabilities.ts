@@ -19,8 +19,10 @@ import type {
   StackConfiguration,
   ValidationResult,
   FrontendConfiguration,
+  BackendConfiguration,
 } from "./types";
 import type { PresetDefinition } from "./presets";
+import { validateModuleCompatibility } from "@/features/modules/module-compatibility";
 
 export interface OptionDefinition<T> {
   value: T;
@@ -30,60 +32,204 @@ export interface OptionDefinition<T> {
   getDisabledState?: (config: StackConfiguration) => {
     disabled: boolean;
     reason?: string;
+    badge?: string;
   };
 }
 
-// ---------------------------------------------------------
-// 1. PROJECT CAPABILITIES
-// ---------------------------------------------------------
+const WINDOWS_RESERVED_NAMES = new Set([
+  "CON",
+  "PRN",
+  "AUX",
+  "NUL",
+  "COM1",
+  "COM2",
+  "COM3",
+  "COM4",
+  "COM5",
+  "COM6",
+  "COM7",
+  "COM8",
+  "COM9",
+  "LPT1",
+  "LPT2",
+  "LPT3",
+  "LPT4",
+  "LPT5",
+  "LPT6",
+  "LPT7",
+  "LPT8",
+  "LPT9",
+]);
+
+const PROJECT_UNSAFE_CHARS = /[<>:"|?*]/;
+const PROJECT_PATH_SEPARATORS = /[\\/]/;
+const PROJECT_TRAVERSAL = /(^|[\\/])\.\.([\\/]|$)/;
+const PROJECT_VALID_FOLDER = /^[A-Za-z][A-Za-z0-9._-]*$/;
+const PROJECT_VALID_CSHARP = /^[A-Za-z_][A-Za-z0-9]*$/;
+const PROJECT_NON_ALNUM = /[^A-Za-z0-9]+/g;
+
+function hasAsciiControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (value.charCodeAt(i) <= 0x1f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function toProjectPascalCase(input: string): string {
+  const parts = input
+    .trim()
+    .replace(PROJECT_NON_ALNUM, " ")
+    .split(" ")
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return "";
+  }
+
+  return parts
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+export function validateProjectName(value: unknown): ValidationResult {
+  if (typeof value !== "string") {
+    return { isValid: false, errors: ["Project name is required."] };
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return { isValid: false, errors: ["Project name cannot be empty."] };
+  }
+
+  if (trimmed.length > 100) {
+    return {
+      isValid: false,
+      errors: ["Project name is too long (max 100 characters)."],
+    };
+  }
+
+  if (PROJECT_PATH_SEPARATORS.test(trimmed) || /^[A-Za-z]:/.test(trimmed)) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot contain path separators or be an absolute path."],
+    };
+  }
+
+  if (PROJECT_TRAVERSAL.test(trimmed) || trimmed.includes("..")) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot contain path traversal segments."],
+    };
+  }
+
+  if (
+    PROJECT_UNSAFE_CHARS.test(trimmed) ||
+    hasAsciiControlChar(trimmed) ||
+    trimmed.includes(" ")
+  ) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name contains unsupported symbols. Use letters, numbers, hyphen, underscore, or dot.",
+      ],
+    };
+  }
+
+  if (trimmed.endsWith(".") || trimmed.endsWith(" ") || trimmed.startsWith(".")) {
+    return {
+      isValid: false,
+      errors: ["Project name cannot start with a dot or end with a dot or space."],
+    };
+  }
+
+  const base = trimmed.split(".")[0] ?? trimmed;
+  if (WINDOWS_RESERVED_NAMES.has(base.toUpperCase())) {
+    return {
+      isValid: false,
+      errors: [`Project name "${trimmed}" is a reserved filesystem name.`],
+    };
+  }
+
+  if (!PROJECT_VALID_FOLDER.test(trimmed)) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name must start with a letter and contain only letters, numbers, hyphen, underscore, or dot.",
+      ],
+    };
+  }
+
+  const pascalName = toProjectPascalCase(trimmed);
+  if (!pascalName || !PROJECT_VALID_CSHARP.test(pascalName)) {
+    return {
+      isValid: false,
+      errors: [
+        "Project name must produce a valid .NET identifier (start with a letter, then letters or numbers).",
+      ],
+    };
+  }
+
+  return { isValid: true, errors: [] };
+}
+
+export const ANGULAR_AUTH_REQUIRES_NGRX =
+  "Angular authentication requires NgRx. Use NgRx state, or set authentication to None to keep state None.";
+
+export function requiresAngularNgRx(config: StackConfiguration): boolean {
+  return (
+    config.projectType === "fullstack" &&
+    config.frontend.framework === "Angular" &&
+    config.backend.auth !== "None"
+  );
+}
+
 export const PROJECT_MODES: OptionDefinition<ProjectType>[] = [
   {
     value: "fullstack",
     label: "Full Stack",
     shortLabel: "Full Stack",
-    description: ".NET 10 Web API + Modern Frontend client",
+    description: "A .NET 10 API and a React or Angular client",
   },
   {
     value: "backend",
     label: "Backend Only",
     shortLabel: "Backend",
-    description: "ASP.NET Core Clean Architecture solution",
+    description: "A .NET 10 API, or pages rendered on the server",
   },
   {
     value: "frontend",
     label: "Frontend Only",
     shortLabel: "Frontend",
-    description: "Standalone React or Angular client application",
+    description: "A React or Angular client for an API you already have",
   },
 ];
 
 export const PACKAGE_MANAGERS: OptionDefinition<PackageManager>[] = [
-  { value: "npm", label: "npm", description: "Node package manager (default)" },
-  { value: "pnpm", label: "pnpm", description: "Fast, disk space efficient" },
-  { value: "yarn", label: "Yarn", description: "Yarn classic / modern" },
+  { value: "npm", label: "npm", description: "Included with Node.js" },
+  { value: "pnpm", label: "pnpm", description: "Shares packages between projects" },
+  { value: "yarn", label: "Yarn", description: "Classic or modern" },
 ];
 
-// ---------------------------------------------------------
-// 2. BACKEND CAPABILITIES
-// ---------------------------------------------------------
 export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
   {
     value: "Controllers",
     label: "Controllers",
     shortLabel: "Controllers",
-    description: "ASP.NET Core Web API Controllers",
+    description: "API endpoints in controller classes",
   },
   {
     value: "Minimal API",
     label: "Minimal API",
     shortLabel: "Minimal API",
-    description: "Fast, endpoint-based API routes",
+    description: "API endpoints without controller classes",
   },
   {
     value: "MVC",
     label: "MVC",
     shortLabel: "MVC",
-    description: "Model-View-Controller with Razor Views",
+    description: "Pages rendered on the server, with controllers and views",
     getDisabledState: (config) =>
       config.projectType === "fullstack"
         ? {
@@ -96,7 +242,7 @@ export const BACKEND_PRESENTATIONS: OptionDefinition<BackendPresentation>[] = [
     value: "Razor Pages",
     label: "Razor Pages",
     shortLabel: "Razor Pages",
-    description: "Page-focused server-rendered UI",
+    description: "Pages rendered on the server, one class for each page",
     getDisabledState: (config) =>
       config.projectType === "fullstack"
         ? {
@@ -112,13 +258,13 @@ export const BACKEND_ARCHITECTURES: OptionDefinition<BackendArchitecture>[] = [
     value: "CQRS + MediatR",
     label: "CQRS + MediatR",
     shortLabel: "CQRS",
-    description: "Features with isolated Commands, Queries & Handlers",
+    description: "One handler for each command and query, with MediatR",
   },
   {
     value: "Application Services",
     label: "Application Services",
     shortLabel: "Services",
-    description: "Modular application service interfaces & implementations",
+    description: "One service class for each feature",
   },
 ];
 
@@ -127,19 +273,19 @@ export const BACKEND_ORMS: OptionDefinition<BackendOrm>[] = [
     value: "EF Core",
     label: "EF Core",
     shortLabel: "EF Core",
-    description: "Entity Framework Core with Migrations",
+    description: "Entities, LINQ queries and migrations",
   },
   {
     value: "Dapper",
     label: "Dapper",
     shortLabel: "Dapper",
-    description: "High-performance micro-ORM with SQL queries",
+    description: "SQL you write yourself, without migrations",
   },
   {
     value: "EF Core + Dapper",
     label: "EF Core + Dapper (Hybrid)",
     shortLabel: "Hybrid",
-    description: "EF Core for writes/migrations & Dapper for fast reads",
+    description: "EF Core for writes and migrations, Dapper for reads",
   },
 ];
 
@@ -148,19 +294,19 @@ export const BACKEND_DATABASES: OptionDefinition<BackendDatabase>[] = [
     value: "SQL Server",
     label: "SQL Server",
     shortLabel: "SQL Server",
-    description: "Microsoft SQL Server database engine",
+    description: "SQL Server or LocalDB",
   },
   {
     value: "PostgreSQL",
     label: "PostgreSQL",
     shortLabel: "Postgres",
-    description: "Npgsql open-source relational database",
+    description: "PostgreSQL, through Npgsql",
   },
   {
     value: "SQLite",
     label: "SQLite",
     shortLabel: "SQLite",
-    description: "Zero-configuration embedded file database",
+    description: "One file, no database server",
   },
 ];
 
@@ -169,7 +315,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "Identity + JWT",
     label: "Identity + JWT",
     shortLabel: "Identity + JWT",
-    description: "ASP.NET Identity user store with JWT Bearer tokens",
+    description: "Accounts and roles, with JWT access tokens",
     getDisabledState: (config) => {
       if (config.backend.orm === "Dapper") {
         return {
@@ -193,7 +339,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "Identity + Cookies",
     label: "Identity + Cookies",
     shortLabel: "Identity + Cookies",
-    description: "ASP.NET Identity with Cookie session management",
+    description: "Accounts and roles, with a session cookie",
     getDisabledState: (config) => {
       if (config.backend.orm === "Dapper") {
         return {
@@ -208,7 +354,7 @@ export const BACKEND_AUTHS: OptionDefinition<BackendAuth>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Public access without authentication layer",
+    description: "No accounts. Everyone can use everything.",
   },
 ];
 
@@ -217,13 +363,13 @@ export const BACKEND_MAPPINGS: OptionDefinition<BackendMapping>[] = [
     value: "AutoMapper",
     label: "AutoMapper",
     shortLabel: "AutoMapper",
-    description: "Automated profile-based object mapping",
+    description: "Mapping profiles between entities and DTOs",
   },
   {
     value: "Manual Mapping",
     label: "Manual Mapping",
     shortLabel: "Manual",
-    description: "Zero-dependency static C# extension methods",
+    description: "Extension methods, with no extra package",
   },
 ];
 
@@ -232,31 +378,28 @@ export const BACKEND_LOGGINGS: OptionDefinition<BackendLogging>[] = [
     value: "Serilog",
     label: "Serilog",
     shortLabel: "Serilog",
-    description: "Structured JSON logging with Serilog sinks (default)",
+    description: "Structured logs with Serilog",
   },
   {
     value: "Built-in ILogger",
     label: "Built-in ILogger",
     shortLabel: "ILogger",
-    description: "Standard Microsoft.Extensions.Logging provider",
+    description: "The logging built into .NET",
   },
 ];
 
-// ---------------------------------------------------------
-// 3. FRONTEND CAPABILITIES
-// ---------------------------------------------------------
 export const FRONTEND_FRAMEWORKS: OptionDefinition<FrontendFramework>[] = [
   {
     value: "React",
     label: "React 19",
     shortLabel: "React",
-    description: "Modern component-driven UI with React 19",
+    description: "React 19 with function components",
   },
   {
     value: "Angular",
     label: "Angular",
     shortLabel: "Angular",
-    description: "Enterprise standalone Angular CLI architecture",
+    description: "Standalone components, built with the Angular CLI",
   },
 ];
 
@@ -265,7 +408,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Vite",
     label: "Vite",
     shortLabel: "Vite",
-    description: "Next-generation frontend tooling with instant HMR",
+    description: "A single-page application",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Vite is configured for React" }
@@ -275,7 +418,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Next.js",
     label: "Next.js",
     shortLabel: "Next.js",
-    description: "Full-stack React framework with App Router",
+    description: "Pages rendered on the server, with the App Router",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Next.js is a React framework" }
@@ -285,7 +428,7 @@ export const FRONTEND_TOOLINGS: OptionDefinition<FrontendTooling>[] = [
     value: "Angular CLI",
     label: "Angular CLI",
     shortLabel: "Angular CLI",
-    description: "Official Angular CLI build and development tool",
+    description: "The official Angular tooling",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "Angular CLI is only for Angular" }
@@ -298,25 +441,16 @@ export const FRONTEND_LANGUAGES: OptionDefinition<FrontendLanguage>[] = [
     value: "TypeScript",
     label: "TypeScript",
     shortLabel: "TypeScript",
-    description: "Strict static typing with modern ECMAScript",
+    description: "Typed code, checked when you build",
   },
   {
     value: "JavaScript",
     label: "JavaScript",
     shortLabel: "JavaScript",
-    description: "Standard ES module JavaScript",
+    description: "The same code without types",
     getDisabledState: (config) => {
       if (config.frontend.framework === "Angular") {
         return { disabled: true, reason: "Angular requires TypeScript" };
-      }
-      if (config.frontend.tooling === "Next.js") {
-        return {
-          disabled: true,
-          reason: "Next.js starter is configured with TypeScript",
-        };
-      }
-      if (config.frontend.ui === "shadcn/ui") {
-        return { disabled: true, reason: "shadcn/ui requires TypeScript" };
       }
       return { disabled: false };
     },
@@ -328,13 +462,13 @@ export const FRONTEND_STYLINGS: OptionDefinition<FrontendStyling>[] = [
     value: "Tailwind CSS",
     label: "Tailwind CSS",
     shortLabel: "Tailwind",
-    description: "Utility-first modern CSS design system",
+    description: "Utility classes in the markup",
   },
   {
     value: "Bootstrap",
     label: "Bootstrap 5",
     shortLabel: "Bootstrap",
-    description: "Responsive component framework and grid",
+    description: "Ready-made component classes and a grid",
   },
 ];
 
@@ -343,7 +477,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "Zustand",
     label: "Zustand",
     shortLabel: "Zustand",
-    description: "Small, fast and scalable bearbones state-management",
+    description: "Small stores with hooks",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Zustand is a React state library" }
@@ -353,7 +487,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "Redux Toolkit",
     label: "Redux Toolkit",
     shortLabel: "Redux",
-    description: "Standard approach for writing Redux logic",
+    description: "One Redux store with slices",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Redux Toolkit is for React" }
@@ -363,7 +497,7 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "NgRx",
     label: "NgRx",
     shortLabel: "NgRx",
-    description: "Reactive state management for Angular",
+    description: "One store with actions and effects",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "NgRx is only for Angular" }
@@ -373,7 +507,11 @@ export const FRONTEND_STATES: OptionDefinition<FrontendState>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Local component state without global store",
+    description: "State stays inside each page",
+    getDisabledState: (config) =>
+      requiresAngularNgRx(config)
+        ? { disabled: true, reason: ANGULAR_AUTH_REQUIRES_NGRX }
+        : { disabled: false },
   },
 ];
 
@@ -382,7 +520,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Axios",
     label: "Axios",
     shortLabel: "Axios",
-    description: "Promise-based HTTP client with interceptors",
+    description: "The axios library, with interceptors",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -395,7 +533,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Fetch",
     label: "Fetch API",
     shortLabel: "Fetch",
-    description: "Native browser fetch wrapper with type safety",
+    description: "The browser's fetch, with no extra package",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -408,7 +546,7 @@ export const FRONTEND_HTTP_CLIENTS: OptionDefinition<FrontendHttpClient>[] = [
     value: "Angular Http",
     label: "Angular Http",
     shortLabel: "HttpClient",
-    description: "Built-in HttpClient with RxJS Observables",
+    description: "Angular's own HttpClient",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? { disabled: true, reason: "Angular Http is only for Angular" }
@@ -421,7 +559,7 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "React Hook Form + Zod",
     label: "RHF + Zod",
     shortLabel: "RHF + Zod",
-    description: "Performant, flexible form validation with Zod schemas",
+    description: "Zod schemas check the form before it is sent",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? {
@@ -434,7 +572,7 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "Angular Reactive Forms",
     label: "Reactive Forms",
     shortLabel: "Reactive Forms",
-    description: "Model-driven form handling with FormBuilder & Validators",
+    description: "Angular's own form classes and validators",
     getDisabledState: (config) =>
       config.frontend.framework !== "Angular"
         ? {
@@ -447,40 +585,23 @@ export const FRONTEND_FORMS: OptionDefinition<FrontendForms>[] = [
     value: "None",
     label: "None",
     shortLabel: "None",
-    description: "Standard HTML form inputs without validation library",
+    description: "Plain form inputs, checked by the API",
+    getDisabledState: (config) =>
+      config.frontend.framework === "Angular"
+        ? {
+            disabled: true,
+            reason: "Angular projects always use Reactive Forms",
+          }
+        : { disabled: false },
   },
 ];
 
 export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
   {
-    value: "shadcn/ui",
-    label: "shadcn/ui",
-    shortLabel: "shadcn/ui",
-    description: "Accessible Radix UI components with Tailwind CSS",
-    getDisabledState: (config) => {
-      if (config.frontend.framework !== "React") {
-        return { disabled: true, reason: "shadcn/ui is only for React" };
-      }
-      if (config.frontend.styling !== "Tailwind CSS") {
-        return {
-          disabled: true,
-          reason: "shadcn/ui requires Tailwind CSS styling",
-        };
-      }
-      if (config.frontend.language !== "TypeScript") {
-        return {
-          disabled: true,
-          reason: "shadcn/ui requires TypeScript language",
-        };
-      }
-      return { disabled: false };
-    },
-  },
-  {
     value: "Material UI",
     label: "Material UI",
     shortLabel: "MUI",
-    description: "Google Material Design components for React",
+    description: "Material Design components",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Material UI (MUI) is only for React" }
@@ -490,54 +611,57 @@ export const FRONTEND_UIS: OptionDefinition<FrontendUi>[] = [
     value: "Ant Design",
     label: "Ant Design",
     shortLabel: "Ant Design",
-    description: "Enterprise-class UI design language for React",
+    description: "Ant Design components",
     getDisabledState: (config) =>
       config.frontend.framework !== "React"
         ? { disabled: true, reason: "Ant Design is only for React" }
         : { disabled: false },
   },
   {
+    value: "None",
+    label: "None",
+    shortLabel: "None",
+    description: "The generated components only",
+  },
+  {
+    value: "shadcn/ui",
+    label: "shadcn/ui",
+    shortLabel: "shadcn/ui",
+    description: "Component source you own, built on Radix UI",
+    getDisabledState: (config) => {
+      if (config.frontend.framework !== "React") {
+        return { disabled: true, reason: "shadcn/ui is only for React" };
+      }
+      if (config.frontend.styling !== "Tailwind CSS") {
+        return { disabled: true, reason: "shadcn/ui requires Tailwind CSS" };
+      }
+      return { disabled: false };
+    },
+  },
+  {
     value: "Angular Material",
     label: "Angular Material",
     shortLabel: "Angular Material",
-    description: "Official Material Design components for Angular",
-    getDisabledState: (config) =>
-      config.frontend.framework !== "Angular"
-        ? {
-            disabled: true,
-            reason: "Angular Material is only for Angular",
-          }
-        : { disabled: false },
+    description: "Material Design components",
+    getDisabledState: () => ({
+      disabled: true,
+      badge: "Not supported yet",
+      reason: "Not supported yet — Flatron CLI does not scaffold Angular Material.",
+    }),
   },
   {
     value: "Ant Design Angular",
     label: "NG-ZORRO",
     shortLabel: "NG-ZORRO",
-    description: "Ant Design library implementation for Angular",
-    getDisabledState: (config) =>
-      config.frontend.framework !== "Angular"
-        ? {
-            disabled: true,
-            reason: "Ant Design Angular is only for Angular",
-          }
-        : { disabled: false },
-  },
-  {
-    value: "None",
-    label: "None",
-    shortLabel: "None",
-    description: "Custom CSS / components without library dependency",
+    description: "Ant Design components",
+    getDisabledState: () => ({
+      disabled: true,
+      badge: "Not supported yet",
+      reason: "Not supported yet — Flatron CLI does not scaffold NG-ZORRO.",
+    }),
   },
 ];
 
-// ---------------------------------------------------------
-// 4. DETERMINISTIC RECONCILIATION ENGINE
-// ---------------------------------------------------------
-
-/**
- * Normalizes frontend configuration when switching between React and Angular.
- * Eliminates cross-framework pollution completely.
- */
 export function reconcileFrontendOnFrameworkChange(
   current: FrontendConfiguration,
   targetFramework: FrontendFramework,
@@ -569,23 +693,18 @@ export function reconcileFrontendOnFrameworkChange(
       next.httpClient = "Angular Http";
       adjustments.push("HTTP -> Angular Http");
     }
-    if (next.forms === "React Hook Form + Zod") {
+    if (next.forms !== "Angular Reactive Forms") {
       next.forms = "Angular Reactive Forms";
       adjustments.push("Forms -> Angular Reactive Forms");
     }
-    if (
-      next.ui === "shadcn/ui" ||
-      next.ui === "Material UI" ||
-      next.ui === "Ant Design"
-    ) {
-      next.ui = "Angular Material";
-      adjustments.push("UI -> Angular Material");
+    if (next.ui !== "None") {
+      next.ui = "None";
+      adjustments.push("UI -> None");
     }
     if (next.includeSonner) {
       next.includeSonner = false;
     }
   } else {
-    // React
     if (next.tooling === "Angular CLI") {
       next.tooling = "Vite";
       adjustments.push("Tooling -> Vite");
@@ -603,15 +722,13 @@ export function reconcileFrontendOnFrameworkChange(
       adjustments.push("Forms -> React Hook Form + Zod");
     }
     if (next.ui === "Angular Material" || next.ui === "Ant Design Angular") {
-      next.ui = next.styling === "Tailwind CSS" ? "shadcn/ui" : "Material UI";
-      adjustments.push(`UI -> ${next.ui}`);
+      next.ui = "None";
+      adjustments.push("UI -> None");
     }
-  }
-
-  // Check Bootstrap + shadcn/ui conflict
-  if (next.styling === "Bootstrap" && next.ui === "shadcn/ui") {
-    next.ui = targetFramework === "React" ? "Material UI" : "None";
-    adjustments.push(`UI -> ${next.ui} (Bootstrap incompatible with shadcn/ui)`);
+    if (next.ui === "shadcn/ui" && next.styling !== "Tailwind CSS") {
+      next.ui = "None";
+      adjustments.push("UI -> None (shadcn/ui requires Tailwind CSS)");
+    }
   }
 
   return {
@@ -621,184 +738,166 @@ export function reconcileFrontendOnFrameworkChange(
   };
 }
 
-/**
- * Reconciles the entire StackConfiguration ensuring no invalid combinations exist.
- */
-export function reconcileCompleteStack(
-  config: StackConfiguration,
-): StackConfiguration {
-  const next: StackConfiguration = JSON.parse(JSON.stringify(config));
+export function reconcileStack(config: StackConfiguration): {
+  config: StackConfiguration;
+  adjustments: string[];
+} {
+  const next: StackConfiguration = structuredClone(config);
+  const adjustments: string[] = [];
+  const { backend } = next;
+  const isServerRendered = () =>
+    backend.presentation === "MVC" || backend.presentation === "Razor Pages";
 
-  // 1. Backend Presentation rules
-  if (next.projectType === "fullstack") {
-    if (
-      next.backend.presentation === "MVC" ||
-      next.backend.presentation === "Razor Pages"
-    ) {
-      next.backend.presentation = "Controllers";
-    }
+  if (next.projectType === "fullstack" && isServerRendered()) {
+    backend.presentation = "Controllers";
+    adjustments.push("Presentation -> Controllers");
+  }
+  if (isServerRendered() && backend.auth === "Identity + JWT") {
+    backend.auth = "Identity + Cookies";
+    adjustments.push("Auth -> Identity + Cookies");
+  }
+  if (isServerRendered() && backend.signalR) {
+    backend.signalR = false;
+    adjustments.push("SignalR -> Off (Web API projects only)");
+  }
+  if (backend.orm === "Dapper" && backend.auth !== "None") {
+    backend.auth = "None";
+    adjustments.push("Auth -> None (Identity requires EF Core)");
   }
 
-  // 2. Server-rendered presentation vs Auth
-  if (
-    next.backend.presentation === "MVC" ||
-    next.backend.presentation === "Razor Pages"
-  ) {
-    if (next.backend.auth === "Identity + JWT") {
-      next.backend.auth = "Identity + Cookies";
-    }
-  }
-
-  // 3. Dapper only vs Identity
-  if (next.backend.orm === "Dapper" && next.backend.auth !== "None") {
-    next.backend.auth = "None";
-  }
-
-  // 5. Frontend framework rules
-  const { reconciled } = reconcileFrontendOnFrameworkChange(
+  const frontend = reconcileFrontendOnFrameworkChange(
     next.frontend,
     next.frontend.framework,
   );
-  next.frontend = reconciled;
+  next.frontend = frontend.reconciled;
+  adjustments.push(...frontend.adjustments);
 
-  return next;
+  if (requiresAngularNgRx(next) && next.frontend.state !== "NgRx") {
+    next.frontend.state = "NgRx";
+    adjustments.push("State -> NgRx (required by Angular authentication)");
+  }
+
+  return { config: next, adjustments };
 }
 
-// ---------------------------------------------------------
-// 5. VALIDATION ENGINE (Matches CLI validation strictly)
-// ---------------------------------------------------------
+function toValidationResult(errors: string[]): ValidationResult {
+  return { isValid: errors.length === 0, errors, warnings: [] };
+}
+
+export function validateBackendStack(
+  b: BackendConfiguration,
+  projectType: ProjectType = "backend",
+): ValidationResult {
+  const errors: string[] = [];
+  if (projectType === "frontend") {
+    return toValidationResult(errors);
+  }
+
+  if (
+    projectType === "fullstack" &&
+    b.presentation !== "Controllers" &&
+    b.presentation !== "Minimal API"
+  ) {
+    errors.push(
+      `Full Stack mode only supports Web API (Controllers or Minimal API). Cannot use with backend type "${PRESENTATION_VALUES[b.presentation]}".`,
+    );
+  }
+  if (
+    (b.presentation === "MVC" || b.presentation === "Razor Pages") &&
+    b.auth === "Identity + JWT"
+  ) {
+    errors.push(
+      `${b.presentation} server-rendered applications use Cookie authentication instead of JWT.`,
+    );
+  }
+  if (b.signalR && !isApiPresentation(b.presentation)) {
+    errors.push(
+      "SignalR hubs are generated for Web API projects only. Select Controllers or Minimal API, or turn SignalR off.",
+    );
+  }
+  if (b.orm === "Dapper" && b.auth !== "None") {
+    errors.push(
+      "ASP.NET Core Identity store requires EF Core. Use 'EF Core + Dapper (Hybrid)' or select 'None' for Dapper-only.",
+    );
+  }
+  return toValidationResult(errors);
+}
+
+export function validateFrontendStack(
+  f: FrontendConfiguration,
+  projectType: ProjectType = "frontend",
+): ValidationResult {
+  const errors: string[] = [];
+  if (projectType === "backend") {
+    return toValidationResult(errors);
+  }
+
+  if (f.framework === "Angular") {
+    if (f.tooling !== "Angular CLI") {
+      errors.push(`Tooling '${f.tooling}' is not supported for Angular.`);
+    }
+    if (f.language !== "TypeScript") {
+      errors.push("Angular requires TypeScript.");
+    }
+    if (f.state !== "NgRx" && f.state !== "None") {
+      errors.push(`State library '${f.state}' is not supported for Angular.`);
+    }
+    if (f.httpClient !== "Angular Http") {
+      errors.push(
+        `HTTP client '${f.httpClient}' is not supported for Angular (use Angular Http).`,
+      );
+    }
+    if (f.forms !== "Angular Reactive Forms") {
+      errors.push(
+        "Angular projects always use Reactive Forms. Select 'Angular Reactive Forms'.",
+      );
+    }
+    if (f.ui === "Angular Material" || f.ui === "Ant Design Angular") {
+      errors.push(
+        `UI library '${f.ui}' is not supported yet by the Flatron CLI for Angular. Select 'None'.`,
+      );
+    } else if (f.ui !== "None") {
+      errors.push(`UI library '${f.ui}' is not supported for Angular.`);
+    }
+  } else {
+    if (f.tooling !== "Vite" && f.tooling !== "Next.js") {
+      errors.push(`Tooling '${f.tooling}' is not supported for React.`);
+    }
+    if (f.state === "NgRx") {
+      errors.push(`State library '${f.state}' is not supported for React.`);
+    }
+    if (f.httpClient !== "Axios" && f.httpClient !== "Fetch") {
+      errors.push(`HTTP client '${f.httpClient}' is not supported for React.`);
+    }
+    if (f.forms !== "React Hook Form + Zod" && f.forms !== "None") {
+      errors.push(`Forms system '${f.forms}' is not supported for React.`);
+    }
+    if (f.ui === "Angular Material" || f.ui === "Ant Design Angular") {
+      errors.push(`UI library '${f.ui}' is not supported for React.`);
+    }
+    if (f.ui === "shadcn/ui" && f.styling !== "Tailwind CSS") {
+      errors.push(
+        "shadcn/ui requires Tailwind CSS. It cannot be used with Bootstrap.",
+      );
+    }
+  }
+  return toValidationResult(errors);
+}
+
 export function validateCompleteStack(
   config: StackConfiguration,
 ): ValidationResult {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-
-  // Project Name
-  const trimmedName = config.projectName?.trim() ?? "";
-  if (!trimmedName) {
-    errors.push("Project name is required.");
-  } else if (!/^[a-zA-Z0-9_.-]+$/.test(trimmedName)) {
-    errors.push(
-      "Project name can only contain letters, numbers, hyphens, underscores, and dots.",
-    );
+  const errors = [
+    ...validateProjectName(config.projectName).errors,
+    ...validateBackendStack(config.backend, config.projectType).errors,
+    ...validateFrontendStack(config.frontend, config.projectType).errors,
+  ];
+  if (requiresAngularNgRx(config) && config.frontend.state === "None") {
+    errors.push(ANGULAR_AUTH_REQUIRES_NGRX);
   }
-
-  // Backend Validation (if not frontend-only)
-  if (config.projectType !== "frontend") {
-    const b = config.backend;
-
-    if (
-      config.projectType === "fullstack" &&
-      b.presentation !== "Controllers" &&
-      b.presentation !== "Minimal API"
-    ) {
-      errors.push(
-        `Full Stack mode only supports Web API (Controllers or Minimal API). Cannot use with backend type "${b.presentation.toLowerCase().replace(" ", "-")}".`,
-      );
-    }
-
-    if (
-      (b.presentation === "MVC" || b.presentation === "Razor Pages") &&
-      b.auth === "Identity + JWT"
-    ) {
-      errors.push(
-        `${b.presentation} server-rendered applications use Cookie authentication instead of JWT.`,
-      );
-    }
-
-    if (b.orm === "Dapper" && b.auth !== "None") {
-      errors.push(
-        "ASP.NET Core Identity store requires EF Core. Use 'EF Core + Dapper (Hybrid)' or select 'None' for Dapper-only.",
-      );
-    }
-  }
-
-  // Frontend Validation (if not backend-only)
-  if (config.projectType !== "backend") {
-    const f = config.frontend;
-
-    if (f.framework === "Angular") {
-      if (f.tooling !== "Angular CLI") {
-        errors.push(`Tooling '${f.tooling}' is not supported for Angular.`);
-      }
-      if (f.language !== "TypeScript") {
-        errors.push("Angular requires TypeScript.");
-      }
-      if (f.state !== "NgRx" && f.state !== "None") {
-        errors.push(`State library '${f.state}' is not supported for Angular.`);
-      }
-      if (f.httpClient !== "Angular Http") {
-        errors.push(
-          `HTTP client '${f.httpClient}' is not supported for Angular (use Angular Http).`,
-        );
-      }
-      if (
-        f.forms !== "Angular Reactive Forms" &&
-        f.forms !== "None"
-      ) {
-        errors.push(
-          `Forms system '${f.forms}' is not supported for Angular.`,
-        );
-      }
-      if (
-        f.ui !== "Angular Material" &&
-        f.ui !== "Ant Design Angular" &&
-        f.ui !== "None"
-      ) {
-        errors.push(`UI library '${f.ui}' is not supported for Angular.`);
-      }
-    } else if (f.framework === "React") {
-      if (f.tooling !== "Vite" && f.tooling !== "Next.js") {
-        errors.push(`Tooling '${f.tooling}' is not supported for React.`);
-      }
-      if (f.tooling === "Next.js" && f.language === "JavaScript") {
-        errors.push("Next.js project generator requires TypeScript.");
-      }
-      if (
-        f.state !== "Zustand" &&
-        f.state !== "Redux Toolkit" &&
-        f.state !== "None"
-      ) {
-        errors.push(`State library '${f.state}' is not supported for React.`);
-      }
-      if (f.httpClient !== "Axios" && f.httpClient !== "Fetch") {
-        errors.push(`HTTP client '${f.httpClient}' is not supported for React.`);
-      }
-      if (
-        f.forms !== "React Hook Form + Zod" &&
-        f.forms !== "None"
-      ) {
-        errors.push(`Forms system '${f.forms}' is not supported for React.`);
-      }
-      if (
-        f.ui !== "shadcn/ui" &&
-        f.ui !== "Material UI" &&
-        f.ui !== "Ant Design" &&
-        f.ui !== "None"
-      ) {
-        errors.push(`UI library '${f.ui}' is not supported for React.`);
-      }
-      if (f.ui === "shadcn/ui") {
-        if (f.styling !== "Tailwind CSS") {
-          errors.push("shadcn/ui requires Tailwind CSS styling.");
-        }
-        if (f.language !== "TypeScript") {
-          errors.push("shadcn/ui requires TypeScript.");
-        }
-      }
-    }
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-    warnings,
-  };
+  return toValidationResult(errors);
 }
 
-// ---------------------------------------------------------
-// 6. PRESET DETERMINISTIC MATCHING
-// ---------------------------------------------------------
 export function isPresetActive(
   preset: PresetDefinition,
   config: StackConfiguration,
@@ -840,142 +939,130 @@ export function isPresetActive(
   return true;
 }
 
-// ---------------------------------------------------------
-// 7. CLI COMMAND GENERATOR (Canonical Flatron CLI Flags)
-// ---------------------------------------------------------
-export function buildCliCommand(config: StackConfiguration): string {
-  const flags: string[] = [];
-  const name = config.projectName || "nexus-app";
+const PRESENTATION_VALUES: Record<BackendPresentation, string> = {
+  Controllers: "controllers",
+  "Minimal API": "minimal-api",
+  MVC: "mvc",
+  "Razor Pages": "razor-pages",
+};
 
-  flags.push(`--type ${config.projectType}`);
+const ARCHITECTURE_FLAGS: Record<BackendArchitecture, string> = {
+  "CQRS + MediatR": "cqrs",
+  "Application Services": "services",
+};
+
+const ORM_FLAGS: Record<BackendOrm, string> = {
+  "EF Core": "efcore",
+  Dapper: "dapper",
+  "EF Core + Dapper": "hybrid",
+};
+
+const DATABASE_VALUES: Record<BackendDatabase, string> = {
+  PostgreSQL: "postgresql",
+  "SQL Server": "sqlserver",
+  SQLite: "sqlite",
+};
+
+const AUTH_FLAGS: Record<BackendAuth, string> = {
+  "Identity + JWT": "jwt",
+  "Identity + Cookies": "cookies",
+  None: "none",
+};
+
+const TOOLING_FLAGS: Record<FrontendTooling, string> = {
+  Vite: "vite",
+  "Next.js": "next",
+  "Angular CLI": "angular-cli",
+};
+
+const STYLING_VALUES: Record<FrontendStyling, string> = {
+  "Tailwind CSS": "tailwind",
+  Bootstrap: "bootstrap",
+};
+
+const STATE_VALUES: Record<FrontendState, string> = {
+  Zustand: "zustand",
+  "Redux Toolkit": "redux",
+  NgRx: "ngrx",
+  None: "none",
+};
+
+const HTTP_FLAGS: Record<FrontendHttpClient, string> = {
+  Axios: "axios",
+  Fetch: "fetch",
+  "Angular Http": "angular-http",
+};
+
+const FORMS_FLAGS: Record<FrontendForms, string> = {
+  "React Hook Form + Zod": "rhf-zod",
+  "Angular Reactive Forms": "angular-reactive",
+  None: "none",
+};
+
+const UI_VALUES: Record<FrontendUi, string> = {
+  "shadcn/ui": "shadcn",
+  "Material UI": "mui",
+  "Ant Design": "antd",
+  "Angular Material": "angular-material",
+  "Ant Design Angular": "antd-angular",
+  None: "none",
+};
+
+export function isApiPresentation(presentation: BackendPresentation): boolean {
+  return presentation === "Controllers" || presentation === "Minimal API";
+}
+
+export function buildCliArgs(config: StackConfiguration): string[] {
+  const args: string[] = [
+    config.projectName?.trim() || "nexus-app",
+    "--type",
+    config.projectType,
+  ];
 
   if (config.projectType !== "frontend") {
     const b = config.backend;
-    const presMap: Record<BackendPresentation, string> = {
-      Controllers: "controllers",
-      "Minimal API": "minimal-api",
-      MVC: "mvc",
-      "Razor Pages": "razor-pages",
-    };
-    if (config.projectType === "backend") {
-      flags.push(`--backend-type ${presMap[b.presentation]}`);
-    } else if (
-      config.projectType === "fullstack" &&
-      b.presentation === "Minimal API"
-    ) {
-      flags.push("--backend-type minimal-api");
+    if (config.projectType === "backend" || b.presentation !== "Controllers") {
+      args.push("--backend-type", PRESENTATION_VALUES[b.presentation]);
     }
-
-    const archMap: Record<BackendArchitecture, string> = {
-      "CQRS + MediatR": "cqrs",
-      "Application Services": "services",
-    };
-    flags.push(`--architecture ${archMap[b.architecture]}`);
-
-    flags.push(
-      `--mapping ${b.mapping === "AutoMapper" ? "automapper" : "manual"}`,
-    );
-
-    const ormMap: Record<BackendOrm, string> = {
-      "EF Core": "efcore",
-      Dapper: "dapper",
-      "EF Core + Dapper": "hybrid",
-    };
-    flags.push(`--orm ${ormMap[b.orm]}`);
-
-    const dbMap: Record<BackendDatabase, string> = {
-      PostgreSQL: "postgresql",
-      "SQL Server": "sqlserver",
-      SQLite: "sqlite",
-    };
-    flags.push(`--db ${dbMap[b.database]}`);
-
-    const authMap: Record<BackendAuth, string> = {
-      "Identity + JWT": "jwt",
-      "Identity + Cookies": "cookies",
-      None: "none",
-    };
-    flags.push(`--auth ${authMap[b.auth]}`);
-
-    if (b.logging === "Built-in ILogger") {
-      flags.push("--logging builtin");
+    args.push("--architecture", ARCHITECTURE_FLAGS[b.architecture]);
+    args.push("--mapping", b.mapping === "AutoMapper" ? "automapper" : "manual");
+    args.push("--orm", ORM_FLAGS[b.orm]);
+    args.push("--db", DATABASE_VALUES[b.database]);
+    args.push("--auth", AUTH_FLAGS[b.auth]);
+    if (b.logging === "Built-in ILogger") args.push("--logging", "builtin");
+    if (b.signalR) args.push("--signalr");
+    if (b.hangfire) args.push("--hangfire");
+    if (b.swagger === false && isApiPresentation(b.presentation)) {
+      args.push("--no-swagger");
     }
-
-    if (b.signalR) flags.push("--signalr");
-    if (b.hangfire) flags.push("--hangfire");
-    if (!b.includeSwagger) flags.push("--no-swagger");
+    if (b.healthChecks === false) args.push("--no-health-checks");
   }
 
   if (config.projectType !== "backend") {
     const f = config.frontend;
-    flags.push(`--frontend ${f.framework.toLowerCase()}`);
-
-    const toolingMap: Record<FrontendTooling, string> = {
-      Vite: "vite",
-      "Next.js": "next",
-      "Angular CLI": "angular-cli",
-    };
-    flags.push(`--frontend-tooling ${toolingMap[f.tooling]}`);
-
-    flags.push(`--language ${f.language.toLowerCase()}`);
-
-    const stylingMap: Record<FrontendStyling, string> = {
-      "Tailwind CSS": "tailwind",
-      Bootstrap: "bootstrap",
-    };
-    flags.push(`--styling ${stylingMap[f.styling]}`);
-
-    const stateMap: Record<FrontendState, string> = {
-      Zustand: "zustand",
-      "Redux Toolkit": "redux",
-      NgRx: "ngrx",
-      None: "none",
-    };
-    flags.push(`--state ${stateMap[f.state]}`);
-
-    const httpMap: Record<FrontendHttpClient, string> = {
-      Axios: "axios",
-      Fetch: "fetch",
-      "Angular Http": "angular-http",
-    };
-    flags.push(`--http ${httpMap[f.httpClient]}`);
-
-    const formsMap: Record<FrontendForms, string> = {
-      "React Hook Form + Zod": "rhf-zod",
-      "Angular Reactive Forms": "angular-reactive",
-      None: "none",
-    };
-    flags.push(`--forms ${formsMap[f.forms]}`);
-
-    const uiMap: Record<FrontendUi, string> = {
-      "shadcn/ui": "shadcn",
-      "Material UI": "mui",
-      "Ant Design": "antd",
-      "Angular Material": "angular-material",
-      "Ant Design Angular": "antd-angular",
-      None: "none",
-    };
-    flags.push(`--ui ${uiMap[f.ui]}`);
-
-    if (f.includeI18n) {
-      flags.push("--localization");
-    } else {
-      flags.push("--no-localization");
-    }
+    args.push("--frontend", f.framework.toLowerCase());
+    args.push("--frontend-tooling", TOOLING_FLAGS[f.tooling]);
+    args.push("--language", f.language.toLowerCase());
+    args.push("--styling", STYLING_VALUES[f.styling]);
+    args.push("--state", STATE_VALUES[f.state]);
+    args.push("--http", HTTP_FLAGS[f.httpClient]);
+    args.push("--forms", FORMS_FLAGS[f.forms]);
+    args.push("--ui", UI_VALUES[f.ui]);
+    args.push(f.includeI18n ? "--localization" : "--no-localization");
   }
 
   if (config.packageManager && config.packageManager !== "npm") {
-    flags.push(`--package-manager ${config.packageManager}`);
+    args.push("--package-manager", config.packageManager);
   }
 
-  flags.push("--yes");
-
-  return `npx flatron ${name} ${flags.join(" ")}`;
+  args.push("--yes");
+  return args;
 }
 
-// ---------------------------------------------------------
-// 8. STACK SUMMARY ITEMS GENERATOR
-// ---------------------------------------------------------
+export function buildCliCommand(config: StackConfiguration): string {
+  return `npx flatron ${buildCliArgs(config).join(" ")}`;
+}
+
 export interface SummaryChip {
   id: string;
   category: "project" | "backend" | "frontend" | "advanced";
@@ -987,7 +1074,6 @@ export interface SummaryChip {
 export function generateStackSummary(config: StackConfiguration): SummaryChip[] {
   const chips: SummaryChip[] = [];
 
-  // Project
   const modeLabel =
     config.projectType === "fullstack"
       ? "Full Stack"
@@ -1134,123 +1220,190 @@ export function generateStackSummary(config: StackConfiguration): SummaryChip[] 
   return chips;
 }
 
-// ---------------------------------------------------------
-// 9. NORMALIZED MANIFEST GENERATOR (.fullstack-app.json)
-// ---------------------------------------------------------
-export function buildManifestJson(config: StackConfiguration): string {
-  const isBackend = config.projectType !== "frontend";
-  const isFrontend = config.projectType !== "backend";
+export const CLI_GENERATOR_VERSION = "1.1.0";
+export const MODULE_GENERATOR_VERSION = "4.0.0";
 
-  const manifest = {
-    generatorVersion: "1.1.0",
-    projectName: config.projectName || "nexus-app",
-    paths: {
-      backend: isBackend ? (config.projectType === "fullstack" ? "Backend" : ".") : null,
-      frontend: isFrontend ? (config.projectType === "fullstack" ? "Frontend" : ".") : null,
-    },
-    backend: isBackend
-      ? {
-          enabled: true,
-          dotnet: "10",
-          targetFramework: "net10.0",
-          presentation: config.backend.presentation.toLowerCase().replace(" ", "-"),
-          architecture:
-            config.backend.architecture === "CQRS + MediatR"
-              ? "cqrs-mediatr"
-              : "services",
-          orm:
-            config.backend.orm === "EF Core + Dapper"
-              ? "efcore-dapper"
-              : config.backend.orm.toLowerCase().replace(" ", ""),
-          database: config.backend.database.toLowerCase().replace(" ", ""),
-          mapping:
-            config.backend.mapping === "AutoMapper" ? "automapper" : "manual",
-          authentication:
-            config.backend.auth === "Identity + JWT"
-              ? "identity-jwt"
-              : config.backend.auth === "Identity + Cookies"
-                ? "identity"
-                : "none",
-          realtime: config.backend.signalR ? "signalr" : "none",
-          logging:
-            config.backend.logging === "Built-in ILogger" ? "ilogger" : "serilog",
-          backgroundJobs: config.backend.hangfire ? "hangfire" : "none",
-        }
-      : {
-          enabled: false,
-          dotnet: null,
-          targetFramework: null,
-          presentation: null,
-          architecture: null,
-          orm: null,
-          database: null,
-          mapping: null,
-          authentication: null,
-          realtime: null,
-        },
-    frontend: isFrontend
-      ? {
-          enabled: true,
-          library: config.frontend.framework.toLowerCase(),
-          framework:
-            config.frontend.framework === "Angular"
-              ? null
-              : config.frontend.tooling.toLowerCase().replace(".", ""),
-          language: config.frontend.language.toLowerCase(),
-          styling:
-            config.frontend.styling === "Tailwind CSS" ? "tailwind" : "bootstrap",
-          state:
-            config.frontend.state === "None"
-              ? "none"
-              : config.frontend.state.toLowerCase().replace(" ", "-"),
-          httpClient:
-            config.frontend.httpClient === "Angular Http"
-              ? "httpclient"
-              : config.frontend.httpClient.toLowerCase(),
-          forms:
-            config.frontend.forms === "React Hook Form + Zod"
-              ? "react-hook-form-zod"
-              : config.frontend.forms === "Angular Reactive Forms"
-                ? "reactive-forms"
-                : "none",
-          componentSystem:
-            config.frontend.framework === "Angular"
-              ? "none"
-              : config.frontend.ui === "shadcn/ui"
-                ? "shadcn"
-                : config.frontend.ui === "Material UI"
-                  ? "mui"
-                  : config.frontend.ui === "Ant Design"
-                    ? "antd"
-                    : "none",
-          localization: config.frontend.includeI18n,
-          realtime: config.backend.signalR ? "signalr" : "none",
-        }
-      : {
-          enabled: false,
-          library: null,
-          framework: null,
-          language: null,
-          styling: null,
-          state: null,
-          httpClient: null,
-          forms: null,
-          componentSystem: null,
-          localization: false,
-          realtime: null,
-        },
-    packageManager: config.packageManager || "npm",
-    modules: {
-      auth: { enabled: false },
-      users: { enabled: false },
-      permissions: { enabled: false },
-      audit: { enabled: false },
-      notifications: { enabled: false },
-      localization: { enabled: false },
-      richText: { enabled: false },
-      dashboard: { enabled: false },
-    },
+
+interface ManifestModule {
+  enabled: boolean;
+  version?: string;
+}
+
+const MANIFEST_MODULE_KEYS = [
+  "auth",
+  "users",
+  "permissions",
+  "audit",
+  "notifications",
+  "localization",
+  "richText",
+  "dashboard",
+] as const;
+
+type ManifestModuleKey = (typeof MANIFEST_MODULE_KEYS)[number];
+
+export interface ProjectManifest {
+  generatorVersion: string;
+  projectName: string;
+  paths: { backend: string | null; frontend: string | null };
+  backend: {
+    enabled: boolean;
+    dotnet: string | null;
+    targetFramework: string | null;
+    presentation: string | null;
+    architecture: string | null;
+    orm: string | null;
+    database: string | null;
+    mapping: string | null;
+    authentication: string | null;
+    realtime: string | null;
+    logging?: string;
+    backgroundJobs?: string;
   };
+  frontend: {
+    enabled: boolean;
+    library: string | null;
+    framework: string | null;
+    language: string | null;
+    styling: string | null;
+    state: string | null;
+    httpClient: string | null;
+    forms: string | null;
+    componentSystem: string | null;
+    localization: boolean;
+    realtime: string | null;
+  };
+  packageManager: string;
+  modules: Record<ManifestModuleKey, ManifestModule>;
+}
 
-  return JSON.stringify(manifest, null, 2);
+function buildManifestBackend(
+  config: StackConfiguration,
+): ProjectManifest["backend"] {
+  if (config.projectType === "frontend") {
+    return {
+      enabled: false,
+      dotnet: null,
+      targetFramework: null,
+      presentation: null,
+      architecture: null,
+      orm: null,
+      database: null,
+      mapping: null,
+      authentication: null,
+      realtime: null,
+    };
+  }
+  const b = config.backend;
+  return {
+    enabled: true,
+    dotnet: "10",
+    targetFramework: "net10.0",
+    presentation: PRESENTATION_VALUES[b.presentation],
+    architecture:
+      b.architecture === "CQRS + MediatR" ? "cqrs-mediatr" : "services",
+    orm: b.orm === "EF Core + Dapper" ? "efcore-dapper" : ORM_FLAGS[b.orm],
+    database: DATABASE_VALUES[b.database],
+    mapping: b.mapping === "AutoMapper" ? "automapper" : "manual",
+    authentication:
+      b.auth === "Identity + JWT"
+        ? "identity-jwt"
+        : b.auth === "Identity + Cookies"
+          ? "identity"
+          : "none",
+    realtime: b.signalR ? "signalr" : "none",
+    logging: b.logging === "Built-in ILogger" ? "ilogger" : "serilog",
+    backgroundJobs: b.hangfire ? "hangfire" : "none",
+  };
+}
+
+function buildManifestFrontend(
+  config: StackConfiguration,
+): ProjectManifest["frontend"] {
+  if (config.projectType === "backend") {
+    return {
+      enabled: false,
+      library: null,
+      framework: null,
+      language: null,
+      styling: null,
+      state: null,
+      httpClient: null,
+      forms: null,
+      componentSystem: null,
+      localization: false,
+      realtime: null,
+    };
+  }
+  const f = config.frontend;
+  return {
+    enabled: true,
+    library: f.framework.toLowerCase(),
+    framework: f.framework === "Angular" ? null : TOOLING_FLAGS[f.tooling],
+    language: f.language.toLowerCase(),
+    styling: STYLING_VALUES[f.styling],
+    state: STATE_VALUES[f.state],
+    httpClient:
+      f.httpClient === "Angular Http" ? "httpclient" : HTTP_FLAGS[f.httpClient],
+    forms:
+      f.forms === "React Hook Form + Zod"
+        ? "react-hook-form-zod"
+        : f.forms === "Angular Reactive Forms"
+          ? "reactive-forms"
+          : "none",
+    componentSystem: UI_VALUES[f.ui],
+    localization: f.includeI18n,
+    realtime:
+      config.projectType === "fullstack" && config.backend.signalR
+        ? "signalr"
+        : "none",
+  };
+}
+
+export function buildManifest(config: StackConfiguration): ProjectManifest {
+  const isFullstack = config.projectType === "fullstack";
+  const backend = buildManifestBackend(config);
+  const frontend = buildManifestFrontend(config);
+
+  const installed: ManifestModuleKey[] = [];
+  if (backend.enabled && config.backend.auth !== "None") {
+    installed.push("auth");
+  }
+  if (isFullstack) {
+    installed.push("dashboard");
+    if (
+      frontend.localization &&
+      validateModuleCompatibility("localization", { backend, frontend })
+        .compatible
+    ) {
+      installed.push("localization");
+    }
+  }
+
+  const modules = Object.fromEntries(
+    MANIFEST_MODULE_KEYS.map((key): [ManifestModuleKey, ManifestModule] => [
+      key,
+      installed.includes(key)
+        ? { enabled: true, version: MODULE_GENERATOR_VERSION }
+        : { enabled: false },
+    ]),
+  ) as Record<ManifestModuleKey, ManifestModule>;
+
+  return {
+    generatorVersion: CLI_GENERATOR_VERSION,
+    projectName:
+      toProjectPascalCase(config.projectName || "nexus-app") || "NexusApp",
+    paths: {
+      backend: backend.enabled ? (isFullstack ? "Backend" : ".") : null,
+      frontend: frontend.enabled ? (isFullstack ? "Frontend" : ".") : null,
+    },
+    backend,
+    frontend,
+    packageManager: config.packageManager || "npm",
+    modules,
+  };
+}
+
+export function buildManifestJson(config: StackConfiguration): string {
+  return JSON.stringify(buildManifest(config), null, 2);
 }
